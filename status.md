@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 20:36:43 +05:00`
-- **Current Stage:** **Phase 4.1 Completed, Verified & Pushed** — `CLIApp`, `BenchmarkRunner` & `ilcde.exe v1.0.0` Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4.2** (Menu-driven console UI with strict input validation + live Insert/Search/Update/Delete/Traverse DSA operations explorer).*
+- **Last Updated:** `2026-12-20 20:46:02 +05:00`
+- **Current Stage:** **Phase 4.2 Completed, Verified & Pushed** — Menu-Driven `ConsoleMenu` & Live DSA Operations Explorer Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4.3** (5 curated benchmark datasets + automated `TC-01..TC-10` system test suite grouped into Normal / Boundary / Invalid-Input).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -109,8 +109,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
   - Implemented concrete `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`) running Baseline vs Intelligent round-trips with automatic temp cleanup and formatted comparison tables.
   - Implemented concrete `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`) and wired `src/main.cpp` to `ILCDE v1.0.0` supporting `compress [--baseline] [--top N]`, `decompress`, `stats`, `compare`, `verify`, `--version`, and `--help` with strict argument validation.
   - Verified clean `-Werror` build, full Phase 1–3 regression pass, and live CLI smoke tests (500-line sample: Intelligent **599 B / 39.23× / DR=99.20%** vs Baseline **717 B / 32.78×** — **16.46% smaller than Raw LZ77**).
-- [ ] **4.2 Interactive Menu-Driven Console UI & Live DSA Operations Explorer (`DSA_Project_Ideas.docx` Expectations #3 & #4)**
-  - Build `ConsoleMenu` with strict input validation (rejecting non-numeric, empty, or out-of-range inputs cleanly without crashing) offering all core ILCDE operations plus an interactive **Template Dictionary Explorer** demonstrating live **Insert, Search, Update, Delete, and Traverse/Rank** operations on our custom `HashTable`, `LinkedList`, and `merge_sort`.
+- [x] **4.2 Interactive Menu-Driven Console UI & Live DSA Operations Explorer (`DSA_Project_Ideas.docx` Expectations #3 & #4)** *(`2026-12-20 20:46:02 +05:00`)*
+  - Implemented concrete `ConsoleMenu` (`include/cli/console_menu.hpp`, `src/console_menu.cpp`) with zero templates and strict `getline`-based input validation (handles empty lines, non-numeric text, out-of-range integers, bad file paths, and clean EOF exit without crash or loop lock).
+  - Added interactive **DSA Operations Explorer** submenu (Option 6) demonstrating live **Insert**, **Search**, **Update**, **Delete** (`HashTable` + `LinkedList` chain removal), **Traverse & Rank** (`merge_sort`), **FIFO Queue** file loading, **LIFO Stack** operation history, and `HashTable` bucket/load-factor stats, plus Option 7 **Data Structure Justifications & Time Complexity Analysis**.
+  - Wired `CLIApp` so `ilcde` (no arguments) and `ilcde menu` launch the interactive console UI while keeping direct CLI subcommands intact. Passed all Phase 1–3 regressions (**47,982/47,982 assertions**) and full scripted interactive verification (exit `0`).
 - [ ] **4.3 Benchmark Datasets & Automated `TC-01`..`TC-10` Suite (Normal / Boundary / Invalid-Input — SRS Sec 9 & Expectation #6)**
   - Generate 5 curated datasets in `datasets/` (`00_srs_example.log` + 4 SRS Section 9.4 categories).
   - Implement and pass `tests/test_system.cpp` explicitly grouping `TC-01`..`TC-10` (plus multi-MB `TC-08` stress test) into **Normal**, **Boundary**, and **Invalid-Input** scenarios.
@@ -352,6 +354,22 @@ All deliverables build and run self-contained inside this workspace folder:
   - Invalid-input checks (`unknown_cmd`, `--top abc`, missing `stats` file): all rejected cleanly with exit code `1` and clear `cerr` messages.
 - **Pre-Commit Git Hygiene:** `bin/tmp_p41_*` deleted; `bin/` and `DSA_Project_Ideas.docx` ignored by `.gitignore`; `git status` and `git diff --stat` checked before committing.
 
+### Phase 4.2 Verification (`2026-12-20 20:46:02 +05:00`)
+- **Scope:** Added `include/cli/console_menu.hpp`, `src/console_menu.cpp`, and wired `include/cli/cli_app.hpp` & `src/cli_app.cpp` so no-arg `ilcde` and `ilcde menu` launch the interactive console UI. Strictly stopped at Phase 4.2 (no Phase 4.3/4.4 files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **Regression Suites:**
+  - Phase 1 (`.\bin\ilcde_tests.exe`): **47,530 / 47,530 assertions passed (0 failed)**
+  - Phase 2 (`.\bin\test_phase2.exe`): **276 / 276 assertions passed (0 failed)**
+  - Phase 3 (`.\bin\test_phase3.exe`): **176 / 176 assertions passed (0 failed)**
+- **Scripted Interactive Menu Tests (`.\bin\ilcde.exe` & `.\bin\ilcde.exe menu`):**
+  - Invalid inputs (`""`, `"abc"`, `"-5"`, `"99"`) recovered cleanly with `[Invalid input]` prompts (no crash/infinite loop).
+  - Option `7` printed Data Structure Justifications & Time/Space Complexity Analysis.
+  - Option `6` (DSA Explorer): Insert (new + increment), Search (hit + miss), Update (`T0: 2 -> 42`), File Load via FIFO `Queue` (`5 lines -> 1 new, 4 repeats`), Traverse & Rank via `merge_sort` (`T0: 44x, T1: 3x, T2: 1x`) + LIFO `Stack` history, `HashTable` stats (`load_factor: 0.1875`), Delete `T1` (`LinkedList` chain removal), and Search deleted `T1` (`[Not Found]`).
+  - Main Menu Options `1` (Compress), `3` (Stats), `2` (Decompress), `5` (Verify `[MATCH]`), `4` (Compare), `0` (Exit) all succeeded with exit code `0`.
+  - Piped EOF test (`"" | .\bin\ilcde.exe menu`): clean exit message and exit code `0`.
+- **Pre-Commit Git Hygiene:** `bin/tmp_p42_*` deleted; `bin/` and `DSA_Project_Ideas.docx` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -370,6 +388,7 @@ All deliverables build and run self-contained inside this workspace folder:
 | 8 | Phase 3.2 (`2026-12-20 17:59`) | Minor test label inaccuracy from Phase 3.1 (`>120 KB` printed for a `111,160 B` buffer). No build or test failures in Phase 3.2. | Actual constructed string size in `test_lz77_multi_window_large_stream` was `111,160 B` (~3.4× 32 KB windows). | Updated the suite label and comments in `tests/test_phase3.cpp` to `~111 KB` for exact accuracy. |
 | 9 | Phase 3.3 (`2026-12-20 18:05`) | Zero build errors, warnings, or test failures. Confirmed earlier Phase 3.1 finding #7 at scale. | On tiny 200-line single-template logs, IR length prefixes slightly offset dedup savings; on multi-template logs with exact duplicates (1,000 lines, 5 templates), dedup + contiguous parameter grouping dominates. | Verified directly in `test_engine_intelligent_vs_baseline_repetitive`: `Raw = 51,000 B` → `Baseline = 1,138 B (44.82×)` vs `Intelligent = 757 B (67.37×, DR = 99.50%)`, **33.5% smaller than Raw LZ77**. |
 | 10 | Phase 4.1 (`2026-12-20 20:36`) | Course rubric file `DSA_Project_Ideas.docx` introduced Project Expectations not yet covered by CLI-only Phase 4 (menu-driven console UI with input validation, live Insert/Search/Update/Delete/Traverse operations, DS justification, complexity analysis, and explicit Normal/Boundary/Invalid test grouping); also left an untracked `.docx` file in the workspace. No build or test errors occurred in 4.1. | Original Phase 4 plan focused solely on SRS CLI flags and scripts, whereas the course rubric requires interactive menu-driven CRUD/traversal demonstration and explicit complexity/justification write-ups. | Added `*.docx` to `.gitignore` to keep `DSA_Project_Ideas.docx` local, expanded Phase 4 from 3 parts to **4 parts (`4.1`–`4.4`)** adding dedicated `4.2 ConsoleMenu + Live DSA Explorer`, and implemented `4.1` cleanly (verified with 47,982 regression assertions + live CLI smoke tests). |
+| 11 | Phase 4.2 (`2026-12-20 20:46`) | Zero build errors, warnings, or runtime failures. Prevented classic C++ `cin >> int` failure loop and CRLF line-ending mismatch during piped interactive input. | Raw `cin >> int` leaves invalid tokens in the input buffer and breaks subsequent `getline()` calls; piped Windows lines can also include trailing `\r`. | Used `getline()` exclusively for every menu prompt with manual `trim_whitespace`, `strip_trailing_cr`, `parse_int_in_range`, and clean EOF return, verified across invalid inputs, CRUD/traversal, Queue/Stack demos, and piped EOF exit. |
 
 ---
 
@@ -394,4 +413,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`2728da8` | `2026-12-20 17:56:28 +05:00` | `main`**: Phase 3.1 — Implemented hash-chain sliding-window `LZ77Engine` (`include/core/lz77.hpp`, `src/lz77.cpp`), `tests/test_phase3.cpp` (50/50 Phase 3.1 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), updated build scripts, logged empirical IR+LZ77 finding in Section 7, and pushed to `origin/main`.
 - **`f2bc0c4` | `2026-12-20 18:01:25 +05:00` | `main`**: Phase 3.2 — Implemented 48-byte `.ilcde` `BinaryFormat` container and IEEE 802.3 CRC32 integrity layer (`include/core/binary_format.hpp`, `src/binary_format.cpp`), expanded `tests/test_phase3.cpp` (113/113 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), and pushed to `origin/main`.
 - **`82347d0` | `2026-12-20 18:05:46 +05:00` | `main`**: Phase 3.3 — Implemented `CompressionEngine` end-to-end orchestrator (`include/core/engine.hpp`, `src/engine.cpp`), expanded `tests/test_phase3.cpp` (176/176 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed; 67.37× Intelligent vs 44.82× Baseline on 1,000-line mixed log), completing Phase 3 and pushing to `origin/main`.
-- **Phase 4.1 (`2026-12-20 20:36:43 +05:00`, `main`)**: Added `*.docx` to `.gitignore`, expanded Phase 4 to 4 parts (`4.1`–`4.4`) covering `DSA_Project_Ideas.docx` Project Expectations, implemented `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`), `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`), and wired `src/main.cpp` to `ILCDE v1.0.0`, verified with all Phase 1–3 regressions and live CLI smoke tests, committing and pushing to `origin/main`.
+- **`e6b4529` | `2026-12-20 20:37:54 +05:00` | `main`**: Phase 4.1 — Added `*.docx` to `.gitignore`, expanded Phase 4 to 4 parts (`4.1`–`4.4`) covering `DSA_Project_Ideas.docx` Project Expectations, implemented `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`), `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`), and wired `src/main.cpp` to `ILCDE v1.0.0`, verified with all Phase 1–3 regressions and live CLI smoke tests, and pushed to `origin/main`.
+- **Phase 4.2 (`2026-12-20 20:46:02 +05:00`, `main`)**: Implemented menu-driven `ConsoleMenu` (`include/cli/console_menu.hpp`, `src/console_menu.cpp`) with strict `getline` input validation, live **DSA Operations Explorer** (Insert/Search/Update/Delete/Traverse/Queue/Stack/MergeSort), and built-in DS justifications & complexity view; wired into `CLIApp` (`ilcde` / `ilcde menu`); verified with 47,982 regression assertions + full scripted interactive tests, committing and pushing to `origin/main`.

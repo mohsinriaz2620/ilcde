@@ -23,6 +23,7 @@
 #include <string>
 
 #include "cli/benchmark.hpp"
+#include "cli/console_menu.hpp"
 #include "core/binary_format.hpp"
 #include "core/deduplicator.hpp"
 #include "core/engine.hpp"
@@ -250,28 +251,31 @@ void CLIApp::print_version() {
 void CLIApp::print_usage() {
     cout << "ILCDE v1.0.0 - Intelligent Log Compression and Deduplication Engine\n"
          << "Usage:\n"
+         << "  ilcde                       (launch interactive menu-driven UI)\n"
+         << "  ilcde menu                  (launch interactive menu-driven UI)\n"
          << "  ilcde compress <input.log> <output.ilcde> [--baseline] [--top N]\n"
          << "  ilcde decompress <input.ilcde> <output.log>\n"
          << "  ilcde stats <input.ilcde>\n"
          << "  ilcde compare <input.log>\n"
          << "  ilcde verify <file_a> <file_b>\n"
          << "  ilcde --version | -v\n"
-         << "  ilcde --help | -h\n"
-         << "\n"
-         << "Note: Interactive menu-driven console UI arrives in Phase 4.2.\n";
+         << "  ilcde --help | -h\n";
 }
 
 /*
  * Method: CLIApp::run
- *   Dispatches argv[1] to the matching subcommand handler or prints help/errors.
+ *   Dispatches argv[1] to the matching subcommand handler, or launches the
+ *   interactive menu-driven ConsoleMenu when called with no args or 'menu'.
  */
 int CLIApp::run(int argc, char* argv[]) {
     if (argc < 2) {
-        print_usage();
-        return 0;
+        return ConsoleMenu::run_interactive();
     }
 
     const string cmd = argv[1];
+    if (cmd == "menu" || cmd == "--menu") {
+        return ConsoleMenu::run_interactive();
+    }
     if (cmd == "--version" || cmd == "-v") {
         print_version();
         return 0;

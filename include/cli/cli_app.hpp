@@ -6,6 +6,8 @@
  *   and byte-exact verification (SRS FR-12, FR-13, FR-14, NFR-03, UC-01..04).
  *
  * Supported Commands:
+ *   ilcde                  (launches interactive menu-driven console UI)
+ *   ilcde menu             (launches interactive menu-driven console UI)
  *   ilcde compress <input.log> <output.ilcde> [--baseline] [--top N]
  *   ilcde decompress <input.ilcde> <output.log>
  *   ilcde stats <input.ilcde>
