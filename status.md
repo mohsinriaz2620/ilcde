@@ -7,7 +7,7 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 12:36:03 +05:00`
+- **Last Updated:** `2026-12-20 12:57:00 +05:00`
 - **Current Stage:** **Phase 1 Completed (Refactored per Coding Style Guidelines — Waiting for User Approval Before Phase 2)**
 - **Next Immediate Action:** *Paused strictly at end of Phase 1 per user instruction.* When approved, begin **Phase 2 (Sub-steps 2.1–2.3)**.
 - **Reference Docs:**
@@ -36,7 +36,7 @@ Stored permanently in `AGENTS.md` (auto-loaded by Antigravity on every turn) and
 | **C++ Compiler** | `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) on `PATH` | Full C++17 support (`-std=c++17 -O3 -Wall -Wextra`) verified working out-of-the-box. |
 | **Build Tools** | Neither `cmake` nor `make` is on Windows `PATH` | Provide `scripts/build.ps1` (direct `g++` build on Windows) alongside `Makefile` and `scripts/build.sh` (for Linux). |
 | **Git Status** | Local `.git` initialized on branch `main`; user configured (`Mohsin Riaz <mohsinriaz2620@gmail.com>`) | Local commits work immediately after each phase/sub-phase. |
-| **GitHub Remote** | **No remote linked yet** (`git remote -v` is empty; `gh` CLI not installed) | Commit cleanly to local `main` now; as soon as a GitHub repo URL is provided, link via `git remote add origin <URL>` and `git push -u origin main`. |
+| **GitHub Remote** | **`origin` linked** to `https://github.com/mohsinriaz2620/ilcde.git` | Empty remote verified (`git ls-remote origin`); pushing local `main` commits with original timestamps preserved. |
 
 ---
 
@@ -185,4 +185,5 @@ All deliverables build and run self-contained inside this workspace folder:
 ### Commit History Log
 - **`c2a160b` | `2026-12-20 12:15:00 +05:00` | `main`**: Phase 1.1 — Added `SRS.md`, `docs/ARCHITECTURE.md`, `status.md`, and `.gitignore`.
 - **`cbe289e` | `2026-12-20 12:21:39 +05:00` | `main`**: Phase 1.2–1.3 — Implemented custom C++17 data structures (`include/ds/*.hpp`), cross-platform build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`), `src/main.cpp` stub, `tests/test_ds.cpp` (47,534/47,534 assertions passed), and timestamped verification log in `status.md`.
-- **Phase 1 refactor (`2026-12-20 12:36:03 +05:00`, `main`)**: Added `AGENTS.md` persistent style rules, simplified template usage (non-template `HashTable`, plain `new[]`/`delete[]`, no iterator/functor/variadic templates), standardized `<iostream>` and flat `namespace ilcde`, added `/* ... */` block comments across all Phase 1 files, synced `docs/ARCHITECTURE.md`, and verified 47,530/47,530 assertions passing.
+- **`cadbf78` | `2026-12-20 12:36:48 +05:00` | `main`**: Phase 1 refactor — Added `AGENTS.md` persistent style rules, simplified template usage (non-template `HashTable`, plain `new[]`/`delete[]`, no iterator/functor/variadic templates), standardized `<iostream>` and flat `namespace ilcde`, added `/* ... */` block comments across all Phase 1 files, synced `docs/ARCHITECTURE.md`, and verified 47,530/47,530 assertions passing.
+- **Docs (`2026-12-20 12:57:00 +05:00`, `main`)**: Linked GitHub remote `origin` (`https://github.com/mohsinriaz2620/ilcde.git`), updated `status.md`, and pushed `main` upstream.
