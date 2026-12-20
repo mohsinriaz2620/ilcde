@@ -20,3 +20,6 @@ tmp_*/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Course / reference documents (keep local)
+*.docx

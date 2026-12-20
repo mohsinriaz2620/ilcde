@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 18:05:02 +05:00`
-- **Current Stage:** **Phase 3 Completed (Sub-steps 3.1, 3.2, 3.3 Done, Verified & Pushed)** — Full Intelligent & Baseline Compression/Decompression Engine Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4** (Sub-steps 4.1–4.3: Full CLI, 4 Benchmark Datasets + `TC-01..TC-10`, and Automated Demo Script).*
+- **Last Updated:** `2026-12-20 20:36:43 +05:00`
+- **Current Stage:** **Phase 4.1 Completed, Verified & Pushed** — `CLIApp`, `BenchmarkRunner` & `ilcde.exe v1.0.0` Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4.2** (Menu-driven console UI with strict input validation + live Insert/Search/Update/Delete/Traverse DSA operations explorer).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -100,17 +100,23 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
 
 ---
 
-### Phase 4: CLI, Baseline Benchmarking, Test Suite (`TC-01`..`TC-10`) & Demonstration
-*SDLC Stage: System Integration, Verification, Performance Evaluation & Delivery (SRS Member 4)*  
+### Phase 4: CLI, Menu-Driven Console UI, System Testing & Final Delivery
+*SDLC Stage: System Integration, Course Rubric Compliance, Verification & Delivery (SRS Member 4 + `DSA_Project_Ideas.docx` Project Expectations)*  
 *SRS Mapping: `FR-12`, `FR-13`, `FR-14`, `NFR-03`..`NFR-06`, `UC-01`..`UC-04`, `TC-01`..`TC-10`, Sections 8–12*
 
-- [ ] **4.1 Full CLI & Analytics Reporting (`FR-12`, `FR-13`, `NFR-03`, `UC-01`..`UC-04`)**
-  - Implement `ilcde` CLI supporting `compress`, `decompress`, `compare`, and `stats`, displaying Compression Ratio ($CR$), Space Saved ($SS\%$), Deduplication Rate ($DR\%$), Throughput (MB/s), and top templates sorted via `MergeSort`.
-- [ ] **4.2 Benchmark Datasets & Automated `TC-01`..`TC-10` Verification (SRS Section 9)**
-  - Generate all 4 benchmark datasets in `datasets/` (*Highly Repetitive*, *Template + Variables*, *Mostly Unique*, *Mixed Realistic*) plus the SRS Section 1.2 sample.
-  - Implement and run automated verification covering all 10 SRS test scenarios (`TC-01` through `TC-10`).
-- [ ] **4.3 Automated In-Folder Demonstration & Final Documentation (SRS Section 12)**
-  - Create `scripts/demo.ps1` executing the 4-act live showcase (SRS walkthrough, SHA-256 byte-exact proof, Baseline vs Intelligent benchmark matrix, fault-injection tests) and write `README.md` + test report summary.
+- [x] **4.1 Full CLI & Baseline vs Intelligent Benchmark Comparator (`FR-12`, `FR-13`, `FR-14`, `UC-01`..`UC-04`)** *(`2026-12-20 20:36:43 +05:00`)*
+  - Added `*.docx` to `.gitignore` so `DSA_Project_Ideas.docx` remains strictly local.
+  - Implemented concrete `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`) running Baseline vs Intelligent round-trips with automatic temp cleanup and formatted comparison tables.
+  - Implemented concrete `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`) and wired `src/main.cpp` to `ILCDE v1.0.0` supporting `compress [--baseline] [--top N]`, `decompress`, `stats`, `compare`, `verify`, `--version`, and `--help` with strict argument validation.
+  - Verified clean `-Werror` build, full Phase 1–3 regression pass, and live CLI smoke tests (500-line sample: Intelligent **599 B / 39.23× / DR=99.20%** vs Baseline **717 B / 32.78×** — **16.46% smaller than Raw LZ77**).
+- [ ] **4.2 Interactive Menu-Driven Console UI & Live DSA Operations Explorer (`DSA_Project_Ideas.docx` Expectations #3 & #4)**
+  - Build `ConsoleMenu` with strict input validation (rejecting non-numeric, empty, or out-of-range inputs cleanly without crashing) offering all core ILCDE operations plus an interactive **Template Dictionary Explorer** demonstrating live **Insert, Search, Update, Delete, and Traverse/Rank** operations on our custom `HashTable`, `LinkedList`, and `merge_sort`.
+- [ ] **4.3 Benchmark Datasets & Automated `TC-01`..`TC-10` Suite (Normal / Boundary / Invalid-Input — SRS Sec 9 & Expectation #6)**
+  - Generate 5 curated datasets in `datasets/` (`00_srs_example.log` + 4 SRS Section 9.4 categories).
+  - Implement and pass `tests/test_system.cpp` explicitly grouping `TC-01`..`TC-10` (plus multi-MB `TC-08` stress test) into **Normal**, **Boundary**, and **Invalid-Input** scenarios.
+- [ ] **4.4 Automated Demo Script & Final Documentation (SRS Sec 12 & Expectations #2 & #5)**
+  - Create `scripts/demo.ps1` / `scripts/demo.sh` running the automated end-to-end showcase (SRS walkthrough, SHA-256 byte-exact proof, 4-dataset benchmark matrix, all test binaries).
+  - Write `README.md` and `docs/TEST_REPORT.md` including the **Data Structure Justification Matrix** and complete **Time & Space Complexity Analysis**.
 
 ---
 
@@ -327,6 +333,25 @@ All deliverables build and run self-contained inside this workspace folder:
 
 - **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p33_*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 4.1 Verification (`2026-12-20 20:36:43 +05:00`)
+- **Scope:** Added `*.docx` to `.gitignore`, expanded Phase 4 plan to 4 parts (`4.1`–`4.4`), implemented `include/cli/benchmark.hpp`, `src/benchmark.cpp`, `include/cli/cli_app.hpp`, `src/cli_app.cpp`, and wired `src/main.cpp` to `CLIApp::run`. Strictly stopped at Phase 4.1 (no Phase 4.2/4.3/4.4 files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **Regression Suites:**
+  - Phase 1 (`.\bin\ilcde_tests.exe`): **47,530 / 47,530 assertions passed (0 failed)**
+  - Phase 2 (`.\bin\test_phase2.exe`): **276 / 276 assertions passed (0 failed)**
+  - Phase 3 (`.\bin\test_phase3.exe`): **176 / 176 assertions passed (0 failed)**
+- **Live CLI Smoke Tests (500-line multi-template sample, `23,500 B` CRLF):**
+  - `--version`: `ILCDE v1.0.0 - Intelligent Log Compression and Deduplication Engine` (Exit `0`)
+  - `compress --top 5`: `23,500 B` → `IR = 1,395 B` → `599 B` (`39.23x`, `97.45%` saved, `DR = 99.20%`, 4 templates ranked) (Exit `0`)
+  - `compress --baseline`: `23,500 B` → `717 B` (`32.78x`, `96.95%` saved) (Exit `0`)
+  - `stats`: `O(1)` 48-byte header read matches `599 B` / `39.23x` / `97.45%` (Exit `0`)
+  - `decompress`: Restored `23,500 B`, CRC32 `0x162a60cd` verified (Exit `0`)
+  - `verify`: `[MATCH] Files are 100% byte-for-byte identical.` (Exit `0`)
+  - `compare`: Printed aligned table showing Intelligent saved **118 B more than Baseline (16.46% smaller archive)**; both `PASS` byte-exact (Exit `0`)
+  - Invalid-input checks (`unknown_cmd`, `--top abc`, missing `stats` file): all rejected cleanly with exit code `1` and clear `cerr` messages.
+- **Pre-Commit Git Hygiene:** `bin/tmp_p41_*` deleted; `bin/` and `DSA_Project_Ideas.docx` ignored by `.gitignore`; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -344,6 +369,7 @@ All deliverables build and run self-contained inside this workspace folder:
 | 7 | Phase 3.1 (`2026-12-20 17:55`) | On the 200-line single-template test sample, `Intelligent (IR+LZ77)` was `1,534 B` vs `Baseline (Raw+LZ77)` at `1,509 B` (+25 B). (Build & all tests passed cleanly on first attempt.) | `IRSerializer` stores a 1-byte VarInt length prefix before each extracted parameter string and a 1-byte record header, plus a small header/template dictionary, which slightly outweighs savings when a tiny 200-line log has only 1 template already fitting inside a single 32 KB LZ77 window. | Recorded transparently per SRS Section 9.4 (which warns against assuming intelligent dedup always beats raw compression on every small/uniform sample). Will compare both across all 4 larger multi-template datasets in Phase 4 (`compare` CLI benchmark) to quantify where dedup wins vs where metadata overhead dominates. |
 | 8 | Phase 3.2 (`2026-12-20 17:59`) | Minor test label inaccuracy from Phase 3.1 (`>120 KB` printed for a `111,160 B` buffer). No build or test failures in Phase 3.2. | Actual constructed string size in `test_lz77_multi_window_large_stream` was `111,160 B` (~3.4× 32 KB windows). | Updated the suite label and comments in `tests/test_phase3.cpp` to `~111 KB` for exact accuracy. |
 | 9 | Phase 3.3 (`2026-12-20 18:05`) | Zero build errors, warnings, or test failures. Confirmed earlier Phase 3.1 finding #7 at scale. | On tiny 200-line single-template logs, IR length prefixes slightly offset dedup savings; on multi-template logs with exact duplicates (1,000 lines, 5 templates), dedup + contiguous parameter grouping dominates. | Verified directly in `test_engine_intelligent_vs_baseline_repetitive`: `Raw = 51,000 B` → `Baseline = 1,138 B (44.82×)` vs `Intelligent = 757 B (67.37×, DR = 99.50%)`, **33.5% smaller than Raw LZ77**. |
+| 10 | Phase 4.1 (`2026-12-20 20:36`) | Course rubric file `DSA_Project_Ideas.docx` introduced Project Expectations not yet covered by CLI-only Phase 4 (menu-driven console UI with input validation, live Insert/Search/Update/Delete/Traverse operations, DS justification, complexity analysis, and explicit Normal/Boundary/Invalid test grouping); also left an untracked `.docx` file in the workspace. No build or test errors occurred in 4.1. | Original Phase 4 plan focused solely on SRS CLI flags and scripts, whereas the course rubric requires interactive menu-driven CRUD/traversal demonstration and explicit complexity/justification write-ups. | Added `*.docx` to `.gitignore` to keep `DSA_Project_Ideas.docx` local, expanded Phase 4 from 3 parts to **4 parts (`4.1`–`4.4`)** adding dedicated `4.2 ConsoleMenu + Live DSA Explorer`, and implemented `4.1` cleanly (verified with 47,982 regression assertions + live CLI smoke tests). |
 
 ---
 
@@ -367,4 +393,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`38a7b11` | `2026-12-20 17:45:03 +05:00` | `main`**: Docs — Added permanent issues/problems/solutions logging rule to `AGENTS.md` and backfilled all 6 Phase 1–2 issues and solutions in `status.md` Section 7. Pushed to `origin/main`.
 - **`2728da8` | `2026-12-20 17:56:28 +05:00` | `main`**: Phase 3.1 — Implemented hash-chain sliding-window `LZ77Engine` (`include/core/lz77.hpp`, `src/lz77.cpp`), `tests/test_phase3.cpp` (50/50 Phase 3.1 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), updated build scripts, logged empirical IR+LZ77 finding in Section 7, and pushed to `origin/main`.
 - **`f2bc0c4` | `2026-12-20 18:01:25 +05:00` | `main`**: Phase 3.2 — Implemented 48-byte `.ilcde` `BinaryFormat` container and IEEE 802.3 CRC32 integrity layer (`include/core/binary_format.hpp`, `src/binary_format.cpp`), expanded `tests/test_phase3.cpp` (113/113 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), and pushed to `origin/main`.
-- **Phase 3.3 (`2026-12-20 18:05:02 +05:00`, `main`)**: Implemented `CompressionEngine` end-to-end orchestrator (`include/core/engine.hpp`, `src/engine.cpp`), expanded `tests/test_phase3.cpp` (176/176 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed; 67.37× Intelligent vs 44.82× Baseline on 1,000-line mixed log), completing Phase 3 and pushing to `origin/main`.
+- **`82347d0` | `2026-12-20 18:05:46 +05:00` | `main`**: Phase 3.3 — Implemented `CompressionEngine` end-to-end orchestrator (`include/core/engine.hpp`, `src/engine.cpp`), expanded `tests/test_phase3.cpp` (176/176 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed; 67.37× Intelligent vs 44.82× Baseline on 1,000-line mixed log), completing Phase 3 and pushing to `origin/main`.
+- **Phase 4.1 (`2026-12-20 20:36:43 +05:00`, `main`)**: Added `*.docx` to `.gitignore`, expanded Phase 4 to 4 parts (`4.1`–`4.4`) covering `DSA_Project_Ideas.docx` Project Expectations, implemented `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`), `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`), and wired `src/main.cpp` to `ILCDE v1.0.0`, verified with all Phase 1–3 regressions and live CLI smoke tests, committing and pushing to `origin/main`.
