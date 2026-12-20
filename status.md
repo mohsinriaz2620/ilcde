@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 14:51:47 +05:00`
-- **Current Stage:** **Phase 2.1 Completed & Verified** — Core Types & Binary-Exact `InputHandler` Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 2.2** (`Preprocessor` tokenizer & escape-safe variable normalizer).*
+- **Last Updated:** `2026-12-20 15:08:38 +05:00`
+- **Current Stage:** **Phase 2.2 Completed, Verified & Pushed** — Deterministic `Preprocessor` Tokenizer & Escape-Safe Normalizer Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 2.3** (`PatternDeduplicator` & `IRSerializer`).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -25,7 +25,7 @@ Stored permanently in `AGENTS.md` (auto-loaded by Antigravity on every turn) and
 1. **Simple C++ & Limited Template Usage:** Prefer concrete non-template classes, structs, and functions whenever types are fixed (e.g., `HashTable`, `InputHandler`). Use `template` only when genuinely necessary and helpful (`DynamicArray<T>`, `LinkedList<T>`, `Queue<T>`, `Stack<T>`, `merge_sort<T>`). Avoid variadic templates (`emplace_back`), functor/comparator/predicate/hasher template parameters, raw `::operator new` / placement `new` / manual `~T()`, custom iterator boilerplate, and unnecessary advanced boilerplate in Phase 2–4 modules (`noexcept`, `constexpr`, rvalue `&&`/`std::move`, `string_view`).
 2. **Standard Libraries & Namespaces:** Include standard headers such as `<iostream>`, `<fstream>`, and `<string>` (with `cout`-based `print()` / `print_stats()` / `print_summary()` helpers). Use a single flat `namespace ilcde` (`using namespace std;` inside `namespace ilcde` in headers; `using namespace std;` and `using namespace ilcde;` in `.cpp` and test files).
 3. **Explanatory Block Comments (`/* ... */`):** Every `.hpp` and `.cpp` file must start with a structured `/* ... */` header comment (purpose, SRS mapping, key idea, complexity), and every class, struct, and non-trivial method must have clear `/* ... */` block comments explaining the logic.
-4. **Phase Gate & Separate Sub-Phase Commits:** Never move past the current phase or sub-phase without explicit user approval. For multi-part phases (like Phase 2's `2.1`, `2.2`, `2.3`), make a **separate verified, timestamped Git commit** for each sub-part. Always build with `-Wall -Wextra -Werror`, run tests, log exact timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), and check `git status` / `git diff --stat` before every local Git commit.
+4. **Phase Gate, Separate Sub-Phase Commits & Auto-Push:** Never move past the current phase or sub-phase without explicit user approval. For multi-part phases (like Phase 2's `2.1`, `2.2`, `2.3`), make a **separate verified, timestamped Git commit** for each sub-part. Always build with `-Wall -Wextra -Werror`, run tests, log exact timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), check `git status` / `git diff --stat` before committing, and **push to GitHub (`git push origin main`) after every verified commit**.
 
 ---
 
@@ -69,8 +69,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
   - Added concrete `include/core/types.hpp` (`LineEnding`, `ParamType`, `SENTINEL_CHAR`, `RawLogEntry`, `NormalizedEntry`, `DedupRecord`, `DeduplicatedStream`) with zero templates and full `/* ... */` block comments.
   - Implemented `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`) with `.log`/`.txt` extension validation, binary-exact reading/writing, `NONE`/`LF`/`CRLF`/`CR` tagging, multi-file reading, and `Queue` pipeline loading.
   - Updated `scripts/build.ps1`, `scripts/build.sh`, and `Makefile` to build `bin/test_phase2`, and passed `tests/test_phase2.cpp` (**73/73 assertions**, 0 failures) plus Phase 1 regression (**47,530/47,530 assertions**).
-- [ ] **2.2 Deterministic Tokenizer & Variable Normalizer (`FR-03`, `FR-04`)**
-  - Implement fast finite-state recognizers (no slow `std::regex`) for `{TIME}`, `{UUID}`, `{IP}` (IPv4), `{HEX}`, and `{ID}` (numeric), using `0x1F <type>` sentinels (`0x1F 0x00` escape for literal `0x1F`) so arbitrary log characters reconstruct losslessly.
+- [x] **2.2 Deterministic Tokenizer & Variable Normalizer (`FR-03`, `FR-04`)** *(`2026-12-20 15:08:38 +05:00`)*
+  - Implemented concrete `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`) with zero templates and no `std::regex`.
+  - Recognizes `{TIME}` (ISO-8601, slash date, Apache CLF, Syslog, `HH:MM:SS[.fff]`, `HH:MM`), `{UUID}`, `{IP}` (IPv4 with octet `0..255` validation), `{HEX}`, and `{ID}` (signed/float numbers) using `0x1F + type` sentinels (`0x1F 0x00` escape for literal `0x1F`) plus `format_template_for_display` and error-checked reconstruction.
+  - Added 4 Phase 2.2 test suites in `tests/test_phase2.cpp`; passed **147/147 Phase 2 assertions** (0 failures) and **47,530/47,530 Phase 1 regression assertions**.
 - [ ] **2.3 Fingerprinting, Two-Tier Deduplicator & IR Serializer (`FR-05`, `FR-06`, `FR-07`, `FR-08`)**
   - Implement FNV-1a template fingerprinting + `TemplateDictionary` (custom `HashTable`).
   - Implement Tier-1 exact-line deduplication (`EXACT_DUP` back-references) and Tier-2 template deduplication (`TEMPLATE_INST` + contiguous variable parameter stream) via `IRSerializer` (encode + decode round-trip tests).
@@ -191,6 +193,28 @@ All deliverables build and run self-contained inside this workspace folder:
 
 - **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p2_*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 2.2 Verification (`2026-12-20 15:08:38 +05:00`)
+- **Scope:** Added `include/core/preprocessor.hpp`, `src/preprocessor.cpp`, 4 Phase 2.2 suites in `tests/test_phase2.cpp`, and saved global GitHub auto-push rule in `AGENTS.md`. Pushed Phase 2.1 (`ab629c4`) to `origin/main`. Strictly stopped at Phase 2.2 (no Phase 2.3 files added).
+- **Issue Caught & Fixed During Verification:** `match_ipv4` and `match_number` initially allowed matching middle/trailing segments of multi-dot tokens (e.g., `999.1.2.3`, `1.2.3.4.5`, `1.2.3`). Added a lookbehind check rejecting positions immediately preceded by `.` + digit, keeping those tokens completely intact.
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **Phase 1 Regression (`.\bin\ilcde_tests.exe`):** **47,530 / 47,530 assertions passed (0 failed)**
+- **Phase 2 Test Output (`.\bin\test_phase2.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `P2.1 Extension Validation & Error Handling (FR-01/FR-14)` | 19 / 19 | 0.9308 | PASS |
+| `P2.1 Empty File Handling (TC-07)` | 8 / 8 | 3.1573 | PASS |
+| `P2.1 Line Endings & Byte-Exact Identity (TC-09/NFR-02)` | 32 / 32 | 11.8555 | PASS |
+| `P2.1 Multi-File Reading & Queue Pipeline (FR-01/FR-02)` | 14 / 14 | 14.0605 | PASS |
+| `P2.2 Preprocessor SRS Examples (FR-03/FR-04)` | 22 / 22 | 0.1180 | PASS |
+| `P2.2 Preprocessor All Variable Types (TC-02/TC-03)` | 22 / 22 | 0.0333 | PASS |
+| `P2.2 Preprocessor Escape Safety & Errors (TC-09)` | 19 / 19 | 0.0244 | PASS |
+| `P2.2 File -> Queue -> Preprocessor Round-Trip` | 11 / 11 | 7.2097 | PASS |
+| **Total** | **147 / 147 (0 failed)** | **~37.3895** | **PASS** |
+
+- **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p2*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Agent Handoff & Git Commit Protocol
@@ -200,11 +224,12 @@ All deliverables build and run self-contained inside this workspace folder:
 3. Implement only the active phase/sub-step (never advance phases without user approval), compile with `-std=c++17 -O3 -Wall -Wextra -Werror`, and run all relevant unit/system tests.
 4. Log exact compiler, build, and test verification results in **Section 6 (Verification & Test Results Log)** of `status.md`, and update checkboxes in **Section 3**.
 5. Run `git status` and `git diff --stat` to verify no untracked binaries, temp outputs, or unintended files exist **before** committing to local Git.
-6. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`). Each commit preserves its own timestamp and counts per day when later pushed to GitHub. If `git remote -v` has an `origin` configured, push to GitHub upon user confirmation.
+6. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`), then push to GitHub (`git push origin main`) after every verified commit when `origin` is configured. Each commit preserves its own timestamp and counts per day on GitHub.
 
 ### Commit History Log
 - **`c2a160b` | `2026-12-20 12:15:00 +05:00` | `main`**: Phase 1.1 — Added `SRS.md`, `docs/ARCHITECTURE.md`, `status.md`, and `.gitignore`.
 - **`cbe289e` | `2026-12-20 12:21:39 +05:00` | `main`**: Phase 1.2–1.3 — Implemented custom C++17 data structures (`include/ds/*.hpp`), cross-platform build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`), `src/main.cpp` stub, `tests/test_ds.cpp` (47,534/47,534 assertions passed), and timestamped verification log in `status.md`.
 - **`cadbf78` | `2026-12-20 12:36:48 +05:00` | `main`**: Phase 1 refactor — Added `AGENTS.md` persistent style rules, simplified template usage (non-template `HashTable`, plain `new[]`/`delete[]`, no iterator/functor/variadic templates), standardized `<iostream>` and flat `namespace ilcde`, added `/* ... */` block comments across all Phase 1 files, synced `docs/ARCHITECTURE.md`, and verified 47,530/47,530 assertions passing.
 - **`9075e99` | `2026-12-20 12:57:34 +05:00` | `main`**: Docs — Linked GitHub remote `origin` (`https://github.com/mohsinriaz2620/ilcde.git`), updated `status.md`, and pushed `main` upstream.
-- **Phase 2.1 (`2026-12-20 14:51:47 +05:00`, `main`)**: Implemented core types (`include/core/types.hpp`), binary-exact `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`), `tests/test_phase2.cpp` (73/73 assertions passed + 47,530/47,530 Phase 1 regression passed), updated build scripts and global style rules in `AGENTS.md`.
+- **`ab629c4` | `2026-12-20 14:52:24 +05:00` | `main`**: Phase 2.1 — Implemented core types (`include/core/types.hpp`), binary-exact `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`), `tests/test_phase2.cpp` (73/73 assertions passed + 47,530/47,530 Phase 1 regression passed), updated build scripts and global style rules in `AGENTS.md`. Pushed to `origin/main`.
+- **Phase 2.2 (`2026-12-20 15:08:38 +05:00`, `main`)**: Implemented deterministic escape-safe `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`), expanded `tests/test_phase2.cpp` (147/147 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed), added GitHub auto-push rule to `AGENTS.md`, committing and pushing to `origin/main`.

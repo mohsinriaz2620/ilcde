@@ -44,3 +44,4 @@ These rules apply to **every file and every phase** in this repository. All agen
   3. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), test metrics, and fixes inside `status.md`.
   4. Run `git status` and `git diff --stat` to confirm clean staging and that `bin/` stays ignored.
   5. Commit cleanly to local Git (`main`). Each commit retains its own timestamp and counts per day when pushed to GitHub.
+  6. **Push to GitHub (`git push origin main`)** after every verified sub-phase / phase commit whenever `origin` is configured.

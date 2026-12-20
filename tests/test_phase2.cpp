@@ -2,12 +2,18 @@
  * File: tests/test_phase2.cpp
  * Purpose:
  *   Unit test suite for Phase 2 core pipeline modules.
- *   Currently tests Phase 2.1 (core types and binary-exact InputHandler):
+ *   Tests Phase 2.1 (core types and binary-exact InputHandler) and
+ *   Phase 2.2 (deterministic Preprocessor tokenizer & variable normalizer):
  *     - Supported extension validation (.log/.txt) and FR-14 error handling
  *     - 0-byte empty file handling (SRS TC-07)
  *     - Byte-exact preservation of LF, CRLF, CR, NONE, blank lines, and
  *       unusual characters including literal "{IP}" and embedded '\0' (TC-09)
  *     - Multi-file sequential reading and FIFO Queue buffering (FR-01, FR-02)
+ *     - SRS Section 1.2 / 2.2 / FR-04 / 6.2.C template recognition examples
+ *     - All variable types: TIME (ISO/Apache/Syslog/Clock), UUID, IPv4,
+ *       HEX, signed/float ID, and identifier preservation (eth0, sha256)
+ *     - Escape-safe 0x1F sentinel handling, error detection, and end-to-end
+ *       InputHandler -> Queue -> Preprocessor -> Reconstruct round-trip
  *
  * Note:
  *   Written with ZERO templates (uses concrete TestFunc function pointers)
@@ -20,6 +26,7 @@
 #include <string>
 
 #include "core/input_handler.hpp"
+#include "core/preprocessor.hpp"
 #include "core/types.hpp"
 #include "ds/dynamic_array.hpp"
 #include "ds/queue.hpp"
@@ -274,22 +281,279 @@ void test_multi_file_and_queue_pipeline() {
     remove(p2.c_str());
 }
 
+/*
+ * Test Suite: test_preprocessor_srs_examples
+ *   Verifies that the exact log examples from SRS Section 1.2, Section 2.2.C,
+ *   FR-04, and Section 6.2.C produce identical shared templates, readable
+ *   placeholder strings, exact slot counts, and lossless reconstructions.
+ */
+void test_preprocessor_srs_examples() {
+    /* SRS Section 1.2 */
+    RawLogEntry s1("[10:01:00] ERROR Connection timeout at server 192.168.1.10", LE_LF);
+    RawLogEntry s2("[10:02:00] ERROR Connection timeout at server 192.168.1.11", LE_LF);
+    RawLogEntry s3("[10:03:00] ERROR Connection timeout at server 192.168.1.12", LE_LF);
+
+    NormalizedEntry n1, n2, n3;
+    Preprocessor::normalize_entry(s1, n1);
+    Preprocessor::normalize_entry(s2, n2);
+    Preprocessor::normalize_entry(s3, n3);
+
+    CHECK(n1.normalized_template == n2.normalized_template);
+    CHECK(n2.normalized_template == n3.normalized_template);
+    CHECK(Preprocessor::format_template_for_display(n1.normalized_template) ==
+          "[{TIME}] ERROR Connection timeout at server {IP}");
+    CHECK(Preprocessor::count_template_slots(n1.normalized_template) == 2);
+    CHECK(n1.params.size() == 2);
+    CHECK(n1.params[0] == "10:01:00" && n1.params[1] == "192.168.1.10");
+    CHECK(n3.params[0] == "10:03:00" && n3.params[1] == "192.168.1.12");
+
+    RawLogEntry rebuilt;
+    string err;
+    CHECK(Preprocessor::reconstruct_entry(n1, rebuilt, err));
+    CHECK(rebuilt.content == s1.content && rebuilt.ending == s1.ending);
+    CHECK(Preprocessor::reconstruct_entry(n2, rebuilt, err));
+    CHECK(rebuilt.content == s2.content);
+
+    /* SRS Section 2.2.C */
+    RawLogEntry u1("User 102 logged in from 192.168.1.5", LE_CRLF);
+    RawLogEntry u2("User 103 logged in from 192.168.1.8", LE_CRLF);
+    NormalizedEntry nu1, nu2;
+    Preprocessor::normalize_entry(u1, nu1);
+    Preprocessor::normalize_entry(u2, nu2);
+    CHECK(nu1.normalized_template == nu2.normalized_template);
+    CHECK(Preprocessor::format_template_for_display(nu1.normalized_template) ==
+          "User {ID} logged in from {IP}");
+    CHECK(Preprocessor::reconstruct_entry(nu1, rebuilt, err));
+    CHECK(rebuilt.content == u1.content && rebuilt.ending == LE_CRLF);
+
+    /* SRS FR-04 */
+    RawLogEntry f1("Connection established with user 101", LE_LF);
+    RawLogEntry f2("Connection established with user 102", LE_LF);
+    NormalizedEntry nf1, nf2;
+    Preprocessor::normalize_entry(f1, nf1);
+    Preprocessor::normalize_entry(f2, nf2);
+    CHECK(nf1.normalized_template == nf2.normalized_template);
+    CHECK(Preprocessor::format_template_for_display(nf1.normalized_template) ==
+          "Connection established with user {ID}");
+
+    /* SRS Section 6.2.C (HH:MM short clock time) */
+    RawLogEntry c1("[10:00] User 101 logged in", LE_LF);
+    NormalizedEntry nc1;
+    Preprocessor::normalize_entry(c1, nc1);
+    CHECK(Preprocessor::format_template_for_display(nc1.normalized_template) ==
+          "[{TIME}] User {ID} logged in");
+    CHECK(nc1.params.size() == 2);
+    CHECK(nc1.params[0] == "10:00" && nc1.params[1] == "101");
+    CHECK(Preprocessor::reconstruct_entry(nc1, rebuilt, err));
+    CHECK(rebuilt.content == c1.content);
+}
+
+/*
+ * Test Suite: test_preprocessor_all_variable_types
+ *   Checks ISO-8601, slash date, Apache CLF, Syslog (2-digit and space-padded
+ *   1-digit day), UUID, IPv4+port, invalid IPv4/multi-dot rejection, hex
+ *   literals, signed/float IDs, and preservation of word-embedded tokens.
+ */
+void test_preprocessor_all_variable_types() {
+    NormalizedEntry norm;
+    RawLogEntry rebuilt;
+    string err;
+
+    /* ISO-8601 with fractional seconds and Z */
+    RawLogEntry iso1("2026-12-20T15:04:09.123Z INFO req=550e8400-e29b-41d4-a716-446655440000", LE_LF);
+    Preprocessor::normalize_entry(iso1, norm);
+    CHECK(Preprocessor::format_template_for_display(norm.normalized_template) ==
+          "{TIME} INFO req={UUID}");
+    CHECK(norm.params[0] == "2026-12-20T15:04:09.123Z");
+    CHECK(norm.params[1] == "550e8400-e29b-41d4-a716-446655440000");
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err) && rebuilt.content == iso1.content);
+
+    /* ISO-8601 with space separator and +HH:MM timezone */
+    RawLogEntry iso2("2026-12-20 15:04:09+05:00 WARN addr=0x7ffee4b2 offset=-42 ms=12.75", LE_LF);
+    Preprocessor::normalize_entry(iso2, norm);
+    CHECK(Preprocessor::format_template_for_display(norm.normalized_template) ==
+          "{TIME} WARN addr={HEX} offset={ID} ms={ID}");
+    CHECK(norm.params.size() == 4);
+    CHECK(norm.params[0] == "2026-12-20 15:04:09+05:00");
+    CHECK(norm.params[1] == "0x7ffee4b2");
+    CHECK(norm.params[2] == "-42");
+    CHECK(norm.params[3] == "12.75");
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err) && rebuilt.content == iso2.content);
+
+    /* Slash date */
+    RawLogEntry slash("Date=2026/12/20 peer=10.0.0.8:8080", LE_LF);
+    Preprocessor::normalize_entry(slash, norm);
+    CHECK(Preprocessor::format_template_for_display(norm.normalized_template) ==
+          "Date={TIME} peer={IP}:{ID}");
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err) && rebuilt.content == slash.content);
+
+    /* Apache Common Log format */
+    RawLogEntry apache("127.0.0.1 - - [20/Dec/2026:15:04:09 +0500] GET /index", LE_LF);
+    Preprocessor::normalize_entry(apache, norm);
+    CHECK(Preprocessor::format_template_for_display(norm.normalized_template) ==
+          "{IP} - - [{TIME}] GET /index");
+    CHECK(norm.params[1] == "20/Dec/2026:15:04:09 +0500");
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err) && rebuilt.content == apache.content);
+
+    /* Syslog format (2-digit day and space-padded 1-digit day) */
+    RawLogEntry sys1("Dec 20 15:04:09 web01 kernel: ready", LE_LF);
+    RawLogEntry sys2("Dec  5 08:01:02 web01 kernel: ready", LE_LF);
+    NormalizedEntry ns1, ns2;
+    Preprocessor::normalize_entry(sys1, ns1);
+    Preprocessor::normalize_entry(sys2, ns2);
+    CHECK(ns1.normalized_template == ns2.normalized_template);
+    CHECK(Preprocessor::format_template_for_display(ns1.normalized_template) ==
+          "{TIME} web01 kernel: ready");
+    CHECK(Preprocessor::reconstruct_entry(ns2, rebuilt, err) && rebuilt.content == sys2.content);
+
+    /* Invalid IPv4, multi-dot version, and embedded identifiers stay intact */
+    RawLogEntry keep("eth0 sha256 v2 3f8a9b badip=999.1.2.3 five=1.2.3.4.5 ver=1.2.3", LE_LF);
+    Preprocessor::normalize_entry(keep, norm);
+    CHECK(norm.params.empty());
+    CHECK(norm.normalized_template == keep.content);
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err) && rebuilt.content == keep.content);
+}
+
+/*
+ * Test Suite: test_preprocessor_escape_safety_and_errors
+ *   Verifies that literal "{IP}", "{TIME}", raw 0x1F sentinel bytes,
+ *   embedded '\0' bytes, empty lines, and UTF-8 bytes survive normalization
+ *   and reconstruction verbatim (TC-09), and checks malformed-template errors.
+ */
+void test_preprocessor_escape_safety_and_errors() {
+    string tricky = "literal {IP} {TIME} {ID} ";
+    tricky.push_back(SENTINEL_CHAR);
+    tricky.push_back(SENTINEL_CHAR);
+    tricky += " ip=192.168.0.1 nul=";
+    tricky.push_back('\0');
+    tricky += " utf8=\xC3\xA9";
+
+    RawLogEntry raw(tricky, LE_CRLF);
+    NormalizedEntry norm;
+    Preprocessor::normalize_entry(raw, norm);
+
+    /* Only the real IPv4 address should occupy a parameter slot. */
+    CHECK(Preprocessor::count_template_slots(norm.normalized_template) == 1);
+    CHECK(norm.params.size() == 1);
+    CHECK(norm.params[0] == "192.168.0.1");
+
+    RawLogEntry rebuilt;
+    string err;
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err));
+    CHECK(rebuilt.content.size() == tricky.size());
+    CHECK(rebuilt.content == tricky);
+    CHECK(rebuilt.ending == LE_CRLF);
+
+    /* Empty string line */
+    RawLogEntry empty_raw("", LE_LF);
+    Preprocessor::normalize_entry(empty_raw, norm);
+    CHECK(norm.normalized_template.empty());
+    CHECK(norm.params.empty());
+    CHECK(Preprocessor::reconstruct_entry(norm, rebuilt, err));
+    CHECK(rebuilt.content.empty() && rebuilt.ending == LE_LF);
+
+    /* Malformed sentinel error checks */
+    DynamicArray<string> pool;
+    string out;
+    size_t cursor = 0;
+
+    string truncated = "abc";
+    truncated.push_back(SENTINEL_CHAR);
+    CHECK(!Preprocessor::reconstruct_line(truncated, pool, cursor, out, err));
+    CHECK(!err.empty());
+
+    string bad_tag = "abc";
+    bad_tag.push_back(SENTINEL_CHAR);
+    bad_tag.push_back((char)99);
+    cursor = 0;
+    CHECK(!Preprocessor::reconstruct_line(bad_tag, pool, cursor, out, err));
+    CHECK(!err.empty());
+
+    string missing_param = "user=";
+    missing_param.push_back(SENTINEL_CHAR);
+    missing_param.push_back((char)PARAM_ID);
+    cursor = 0;
+    CHECK(!Preprocessor::reconstruct_line(missing_param, pool, cursor, out, err));
+    CHECK(!err.empty());
+
+    /* Extra unused param in NormalizedEntry must be flagged. */
+    NormalizedEntry mismatch;
+    mismatch.normalized_template = "no slots here";
+    mismatch.params.push_back("extra");
+    CHECK(!Preprocessor::reconstruct_entry(mismatch, rebuilt, err));
+    CHECK(!err.empty());
+}
+
+/*
+ * Test Suite: test_phase2_file_to_preprocessor_roundtrip
+ *   End-to-end verification combining Phase 2.1 (InputHandler + Queue) and
+ *   Phase 2.2 (Preprocessor) across mixed line endings and variable fields.
+ */
+void test_phase2_file_to_preprocessor_roundtrip() {
+    const string path = "bin/tmp_p22_roundtrip.log";
+    string sample = "";
+    sample += "[10:01:00] ERROR Connection timeout at server 192.168.1.10\r\n";
+    sample += "[10:02:00] ERROR Connection timeout at server 192.168.1.11\n";
+    sample += "2026-12-20T15:04:09Z INFO user=101 uuid=550e8400-e29b-41d4-a716-446655440000\r\n";
+    sample += "literal {IP} raw_sep=";
+    sample.push_back(SENTINEL_CHAR);
+    sample += " addr=0xDEAD no_trailing_nl";
+
+    string err;
+    CHECK(InputHandler::write_raw_bytes(path, sample, err));
+
+    DynamicArray<RawLogEntry> loaded;
+    size_t orig_size = 0;
+    CHECK(InputHandler::read_log_file(path, loaded, orig_size, err));
+    CHECK(orig_size == sample.size());
+
+    Queue<RawLogEntry> q;
+    InputHandler::enqueue_entries(loaded, q);
+
+    DynamicArray<RawLogEntry> queued_entries;
+    while (!q.empty()) {
+        queued_entries.push_back(q.dequeue());
+    }
+
+    DynamicArray<NormalizedEntry> normalized;
+    Preprocessor::normalize_all(queued_entries, normalized);
+    CHECK(normalized.size() == 4);
+    CHECK(normalized[0].normalized_template == normalized[1].normalized_template);
+
+    DynamicArray<RawLogEntry> restored_entries;
+    for (size_t i = 0; i < normalized.size(); ++i) {
+        RawLogEntry r;
+        CHECK(Preprocessor::reconstruct_entry(normalized[i], r, err));
+        restored_entries.push_back(r);
+    }
+
+    string rebuilt_bytes = InputHandler::entries_to_bytes(restored_entries);
+    CHECK(rebuilt_bytes.size() == sample.size());
+    CHECK(rebuilt_bytes == sample);
+
+    remove(path.c_str());
+}
+
 }  // namespace
 
 /*
  * Function: main
- *   Executes all Phase 2.1 unit test suites and exits 0 only if every
- *   assertion passes.
+ *   Executes all Phase 2.1 and Phase 2.2 unit test suites and exits 0 only
+ *   if every assertion passes.
  */
 int main() {
-    cout << "=== ILCDE Phase 2.1 Core Types & InputHandler Test Suite ===\n";
+    cout << "=== ILCDE Phase 2 (2.1 + 2.2) Unit Test Suite ===\n";
     bool all_ok = true;
-    all_ok &= run_suite("Extension Validation & Error Handling (FR-01/FR-14)", test_extension_and_error_handling);
-    all_ok &= run_suite("Empty File Handling (TC-07)", test_empty_file);
-    all_ok &= run_suite("Line Endings & Byte-Exact Identity (TC-09/NFR-02)", test_line_endings_and_byte_identity);
-    all_ok &= run_suite("Multi-File Reading & Queue Pipeline (FR-01/FR-02)", test_multi_file_and_queue_pipeline);
+    all_ok &= run_suite("P2.1 Extension Validation & Error Handling (FR-01/FR-14)", test_extension_and_error_handling);
+    all_ok &= run_suite("P2.1 Empty File Handling (TC-07)", test_empty_file);
+    all_ok &= run_suite("P2.1 Line Endings & Byte-Exact Identity (TC-09/NFR-02)", test_line_endings_and_byte_identity);
+    all_ok &= run_suite("P2.1 Multi-File Reading & Queue Pipeline (FR-01/FR-02)", test_multi_file_and_queue_pipeline);
+    all_ok &= run_suite("P2.2 Preprocessor SRS Examples (FR-03/FR-04)", test_preprocessor_srs_examples);
+    all_ok &= run_suite("P2.2 Preprocessor All Variable Types (TC-02/TC-03)", test_preprocessor_all_variable_types);
+    all_ok &= run_suite("P2.2 Preprocessor Escape Safety & Errors (TC-09)", test_preprocessor_escape_safety_and_errors);
+    all_ok &= run_suite("P2.2 File -> Queue -> Preprocessor Round-Trip", test_phase2_file_to_preprocessor_roundtrip);
 
-    cout << "------------------------------------------------------------\n"
+    cout << "-------------------------------------------------\n"
          << "Total assertions: " << g_total_assertions
          << ", Failed: " << g_failed_assertions << '\n';
     return all_ok ? 0 : 1;
