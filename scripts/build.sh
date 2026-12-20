@@ -22,4 +22,10 @@ echo "[BUILD] Compiling ilcde..."
 echo "[BUILD] Compiling ilcde_tests..."
 "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_ds.cpp" -o "${BIN_DIR}/ilcde_tests"
 
-echo "[BUILD] Success: ${BIN_DIR}/ilcde and ${BIN_DIR}/ilcde_tests"
+if [[ -f "${PROJECT_ROOT}/tests/test_phase2.cpp" ]]; then
+    echo "[BUILD] Compiling test_phase2..."
+    "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_phase2.cpp" -o "${BIN_DIR}/test_phase2"
+    echo "[BUILD] Success: ${BIN_DIR}/ilcde, ${BIN_DIR}/ilcde_tests, and ${BIN_DIR}/test_phase2"
+else
+    echo "[BUILD] Success: ${BIN_DIR}/ilcde and ${BIN_DIR}/ilcde_tests"
+fi

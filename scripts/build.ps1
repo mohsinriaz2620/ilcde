@@ -7,11 +7,12 @@ New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 $Compiler = "g++"
 $Flags = @("-std=c++17", "-O3", "-Wall", "-Wextra", "-Werror", "-I$ProjectRoot\include")
 
-$SrcFiles = @(Get-ChildItem -Path (Join-Path $ProjectRoot "src") -Filter "*.cpp" | ForEach-Object { $_.FullName })
+$SrcFiles = @(Get-ChildItem -Path (Join-Path $ProjectRoot "src") -Filter "*.cpp" | Sort-Object Name | ForEach-Object { $_.FullName })
 $LibSrcFiles = @($SrcFiles | Where-Object { (Split-Path $_ -Leaf) -ne "main.cpp" })
 
 $AppOut = Join-Path $BinDir "ilcde.exe"
-$TestOut = Join-Path $BinDir "ilcde_tests.exe"
+$DsTestOut = Join-Path $BinDir "ilcde_tests.exe"
+$P2TestOut = Join-Path $BinDir "test_phase2.exe"
 
 Write-Host "[BUILD] Compiling ilcde.exe..."
 $AppArgs = @($Flags) + $SrcFiles + @("-o", $AppOut)
@@ -20,12 +21,23 @@ if ($LASTEXITCODE -ne 0) {
     throw "Failed to build ilcde.exe (exit code $LASTEXITCODE)"
 }
 
-$TestSrc = Join-Path $ProjectRoot "tests\test_ds.cpp"
+$DsTestSrc = Join-Path $ProjectRoot "tests\test_ds.cpp"
 Write-Host "[BUILD] Compiling ilcde_tests.exe..."
-$TestArgs = @($Flags) + $LibSrcFiles + @($TestSrc, "-o", $TestOut)
-& $Compiler @TestArgs
+$DsTestArgs = @($Flags) + $LibSrcFiles + @($DsTestSrc, "-o", $DsTestOut)
+& $Compiler @DsTestArgs
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to build ilcde_tests.exe (exit code $LASTEXITCODE)"
 }
 
-Write-Host "[BUILD] Success: $AppOut and $TestOut"
+$P2TestSrc = Join-Path $ProjectRoot "tests\test_phase2.cpp"
+if (Test-Path $P2TestSrc) {
+    Write-Host "[BUILD] Compiling test_phase2.exe..."
+    $P2TestArgs = @($Flags) + $LibSrcFiles + @($P2TestSrc, "-o", $P2TestOut)
+    & $Compiler @P2TestArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build test_phase2.exe (exit code $LASTEXITCODE)"
+    }
+    Write-Host "[BUILD] Success: $AppOut, $DsTestOut, and $P2TestOut"
+} else {
+    Write-Host "[BUILD] Success: $AppOut and $DsTestOut"
+}
