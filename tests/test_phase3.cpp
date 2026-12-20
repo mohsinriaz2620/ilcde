@@ -3,13 +3,17 @@
  * Purpose:
  *   Unit test suite for Phase 3 compression, binary container, and
  *   orchestration modules.
- *   Currently tests Phase 3.1 (LZ77Engine):
+ *   Tests Phase 3.1 (LZ77Engine) and Phase 3.2 (.ilcde BinaryFormat + CRC32):
  *     - Empty, 1-byte, 8-literal/9-literal group boundaries, binary bytes,
  *       and overlapping RLE matches (length > offset)
  *     - High-entropy incompressible data overhead bound (<= 13%, SRS TC-04)
- *     - Multi-window (> 120 KB, ~4x 32 KB window) wrap-around stability
+ *     - Multi-window (~111 KB, ~3.4x 32 KB window) wrap-around stability
  *     - Compound Phase 2 IR + Phase 3.1 LZ77 compression metrics & round-trip
  *     - Malformed/corrupted LZ77 stream rejection checks
+ *     - Official IEEE 802.3 CRC32 test vectors & single-bit flip detection
+ *     - 48-byte .ilcde container packing/unpacking (Intelligent/Baseline/Empty)
+ *     - Header-only disk inspection & comprehensive corruption rejection (TC-06)
+ *     - Full IR + LZ77 + .ilcde disk container round-trip with dual CRC32
  *
  * Note:
  *   Written with ZERO templates (uses concrete TestFunc function pointers)
@@ -18,9 +22,11 @@
 
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <iostream>
 #include <string>
 
+#include "core/binary_format.hpp"
 #include "core/deduplicator.hpp"
 #include "core/input_handler.hpp"
 #include "core/ir_serializer.hpp"
@@ -336,23 +342,253 @@ void test_lz77_corruption_detection() {
     CHECK(!LZ77Engine::decompress(bad_pad, 1, out, err));
 }
 
+/*
+ * Test Suite: test_crc32_standard_vectors
+ *   Verifies BinaryFormat::compute_crc32 against standard IEEE 802.3 test
+ *   vectors, binary bytes, and single-bit flip sensitivity.
+ */
+void test_crc32_standard_vectors() {
+    CHECK(BinaryFormat::compute_crc32_str("") == 0x00000000U);
+    CHECK(BinaryFormat::compute_crc32_str("123456789") == 0xCBF43926U);
+    CHECK(BinaryFormat::compute_crc32_str("The quick brown fox jumps over the lazy dog") == 0x414FA339U);
+
+    string base = "ILCDE checksum check";
+    string flipped = base;
+    flipped[5] = (char)(flipped[5] ^ 0x01);
+    CHECK(BinaryFormat::compute_crc32_str(base) != BinaryFormat::compute_crc32_str(flipped));
+
+    string bin;
+    bin.push_back('\x00');
+    bin.push_back('\x7F');
+    bin.push_back('\xFF');
+    CHECK(BinaryFormat::compute_crc32_str(bin) != 0);
+}
+
+/*
+ * Test Suite: test_binary_format_modes_and_header_io
+ *   Tests Intelligent-mode, Baseline-mode, and 0-byte empty-file archive
+ *   packing/unpacking, exact 48-byte little-endian header layout, and
+ *   disk-based read_header_only inspection.
+ */
+void test_binary_format_modes_and_header_io() {
+    string archive;
+    string payload;
+    string err;
+    ArchiveHeader packed_hdr;
+    ArchiveHeader unpacked_hdr;
+
+    /* 1. Empty-file archive (TC-07) */
+    CHECK(BinaryFormat::pack_archive(true, 0, 0, 0, 0, "", archive, &packed_hdr, err));
+    CHECK(archive.size() == ARCHIVE_HEADER_SIZE);
+    CHECK(archive.substr(0, 4) == "ILCD");
+    CHECK(packed_hdr.is_empty_file());
+    CHECK(packed_hdr.is_intelligent_mode());
+    CHECK(BinaryFormat::unpack_archive(archive, unpacked_hdr, payload, err));
+    CHECK(unpacked_hdr.is_empty_file() && payload.empty());
+
+    /* 2. Intelligent-mode archive */
+    const string fake_comp = "compressed_payload_bytes";
+    const uint32_t orig_crc = BinaryFormat::compute_crc32_str("original raw log");
+    CHECK(BinaryFormat::pack_archive(true, 1000, 25, 400, orig_crc, fake_comp, archive, &packed_hdr, err));
+    CHECK(archive.size() == ARCHIVE_HEADER_SIZE + fake_comp.size());
+    CHECK(packed_hdr.version == ARCHIVE_VERSION);
+    CHECK(packed_hdr.is_intelligent_mode());
+    CHECK(!packed_hdr.is_empty_file());
+    CHECK(packed_hdr.compressed_size == fake_comp.size());
+    CHECK(packed_hdr.payload_crc32 == BinaryFormat::compute_crc32_str(fake_comp));
+
+    CHECK(BinaryFormat::unpack_archive(archive, unpacked_hdr, payload, err));
+    CHECK(unpacked_hdr.original_size == 1000);
+    CHECK(unpacked_hdr.entry_count == 25);
+    CHECK(unpacked_hdr.ir_size == 400);
+    CHECK(unpacked_hdr.original_crc32 == orig_crc);
+    CHECK(payload == fake_comp);
+
+    /* 3. Baseline-mode archive & disk read_header_only */
+    CHECK(BinaryFormat::pack_archive(false, 500, 10, 500, 0x11223344U, fake_comp, archive, &packed_hdr, err));
+    CHECK(!packed_hdr.is_intelligent_mode());
+
+    const string path = "bin/tmp_p32_hdr.ilcde";
+    CHECK(InputHandler::write_raw_bytes(path, archive, err));
+    CHECK(BinaryFormat::read_header_only(path, unpacked_hdr, err));
+    CHECK(!unpacked_hdr.is_intelligent_mode());
+    CHECK(unpacked_hdr.original_size == 500);
+    CHECK(unpacked_hdr.entry_count == 10);
+    CHECK(unpacked_hdr.original_crc32 == 0x11223344U);
+    CHECK(unpacked_hdr.compressed_size == fake_comp.size());
+
+    remove(path.c_str());
+}
+
+/*
+ * Test Suite: test_binary_format_corruption_rejection
+ *   Verifies that corrupted or tampered .ilcde archives are rejected across
+ *   all header invariants, length checks, and payload CRC32 checks (TC-06).
+ */
+void test_binary_format_corruption_rejection() {
+    string archive;
+    string payload;
+    string err;
+    ArchiveHeader hdr;
+
+    const string valid_payload = "sample_lz77_payload";
+    CHECK(BinaryFormat::pack_archive(true, 128, 4, 80, 0xAABBCCDDU, valid_payload, archive, nullptr, err));
+
+    /* Smaller than 48-byte header */
+    CHECK(!BinaryFormat::unpack_archive(archive.substr(0, 20), hdr, payload, err));
+
+    /* Bad magic */
+    string bad = archive;
+    bad[0] = 'X';
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Unsupported version (0 and 2) */
+    bad = archive;
+    bad[4] = 0;
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+    bad[4] = 2;
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Unknown flag bit (0x80) */
+    bad = archive;
+    bad[5] = (char)(bad[5] | 0x80);
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Non-zero reserved byte */
+    bad = archive;
+    bad[6] = 1;
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Empty-file flag set with non-zero metadata */
+    bad = archive;
+    bad[5] = (char)(ARCHIVE_FLAG_INTELLIGENT | ARCHIVE_FLAG_EMPTY_FILE);
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* entry_count == 0 on non-empty archive */
+    bad = archive;
+    for (int i = 16; i < 24; ++i) {
+        bad[(size_t)i] = 0;
+    }
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* entry_count > original_size */
+    bad = archive;
+    bad[16] = (char)200; /* 200 entries > 128 original_size */
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Truncated payload */
+    CHECK(!BinaryFormat::unpack_archive(archive.substr(0, archive.size() - 1), hdr, payload, err));
+
+    /* Trailing extra byte */
+    bad = archive;
+    bad.push_back('\x99');
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+
+    /* Single-bit flip in compressed payload triggers payload_crc32 failure */
+    bad = archive;
+    bad[ARCHIVE_HEADER_SIZE + 3] = (char)(bad[ARCHIVE_HEADER_SIZE + 3] ^ 0x01);
+    CHECK(!BinaryFormat::unpack_archive(bad, hdr, payload, err));
+    CHECK(!err.empty());
+
+    /* Truncated disk file rejected by read_header_only */
+    const string path = "bin/tmp_p32_trunc.ilcde";
+    CHECK(InputHandler::write_raw_bytes(path, archive.substr(0, archive.size() - 2), err));
+    CHECK(!BinaryFormat::read_header_only(path, hdr, err));
+    CHECK(!BinaryFormat::read_header_only("bin/no_such_archive_999.ilcde", hdr, err));
+    remove(path.c_str());
+
+    /* Packing empty file with non-empty payload must fail */
+    string dummy;
+    CHECK(!BinaryFormat::pack_archive(true, 0, 0, 0, 0, "x", dummy, nullptr, err));
+}
+
+/*
+ * Test Suite: test_phase3_ir_lz77_container_roundtrip
+ *   Full disk round-trip combining InputHandler, PatternDeduplicator,
+ *   IRSerializer, LZ77Engine, and BinaryFormat (.ilcde with dual CRC32).
+ */
+void test_phase3_ir_lz77_container_roundtrip() {
+    DynamicArray<RawLogEntry> logs;
+    for (int i = 0; i < 60; ++i) {
+        string sec = (i < 10 ? "0" : "") + to_string(i);
+        logs.push_back(RawLogEntry("[17:57:" + sec + "] WARN Retry on host 10.0.0." +
+                                   to_string(1 + (i % 8)) + " attempt=" + to_string(i % 4), LE_CRLF));
+    }
+    logs.push_back(RawLogEntry("literal {IP} sentinel=\x1F end", LE_NONE));
+
+    string original_bytes = InputHandler::entries_to_bytes(logs);
+    uint32_t original_crc = BinaryFormat::compute_crc32_str(original_bytes);
+
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(logs, stream);
+
+    string ir_bytes;
+    string err;
+    CHECK(IRSerializer::serialize(stream, ir_bytes, err));
+
+    string lz77_bytes;
+    LZ77Engine::compress(ir_bytes, lz77_bytes);
+
+    string archive_bytes;
+    ArchiveHeader packed_hdr;
+    CHECK(BinaryFormat::pack_archive(true,
+                                     (uint64_t)original_bytes.size(),
+                                     (uint64_t)logs.size(),
+                                     (uint64_t)ir_bytes.size(),
+                                     original_crc,
+                                     lz77_bytes,
+                                     archive_bytes,
+                                     &packed_hdr,
+                                     err));
+
+    const string path = "bin/tmp_p32_e2e.ilcde";
+    CHECK(InputHandler::write_raw_bytes(path, archive_bytes, err));
+
+    string read_back_archive;
+    CHECK(InputHandler::read_raw_bytes(path, read_back_archive, err));
+
+    ArchiveHeader unpacked_hdr;
+    string unpacked_payload;
+    CHECK(BinaryFormat::unpack_archive(read_back_archive, unpacked_hdr, unpacked_payload, err));
+
+    string decoded_ir;
+    CHECK(LZ77Engine::decompress(unpacked_payload, (size_t)unpacked_hdr.ir_size, decoded_ir, err));
+
+    DeduplicatedStream decoded_stream;
+    CHECK(IRSerializer::deserialize(decoded_ir, decoded_stream, err));
+
+    DynamicArray<RawLogEntry> rebuilt_entries;
+    CHECK(PatternDeduplicator::expand_to_entries(decoded_stream, rebuilt_entries, err));
+
+    string rebuilt_bytes = InputHandler::entries_to_bytes(rebuilt_entries);
+    CHECK(rebuilt_bytes.size() == (size_t)unpacked_hdr.original_size);
+    CHECK(BinaryFormat::compute_crc32_str(rebuilt_bytes) == unpacked_hdr.original_crc32);
+    CHECK(rebuilt_bytes == original_bytes);
+
+    remove(path.c_str());
+}
+
 }  // namespace
 
 /*
  * Function: main
- *   Executes all Phase 3.1 LZ77Engine unit test suites and exits 0 only if
- *   every assertion passes.
+ *   Executes all Phase 3.1 and Phase 3.2 unit test suites and exits 0 only
+ *   if every assertion passes.
  */
 int main() {
-    cout << "=== ILCDE Phase 3.1 LZ77Engine Unit Test Suite ===\n";
+    cout << "=== ILCDE Phase 3 (3.1 + 3.2) Unit Test Suite ===\n";
     bool all_ok = true;
     all_ok &= run_suite("P3.1 Basic Inputs & Overlapping RLE (FR-09)", test_lz77_basic_and_overlapping_rle);
     all_ok &= run_suite("P3.1 Incompressible Overhead Bound (TC-04)", test_lz77_incompressible_overhead_bound);
-    all_ok &= run_suite("P3.1 Multi-Window >120 KB Wrap-Around (NFR-01)", test_lz77_multi_window_large_stream);
+    all_ok &= run_suite("P3.1 Multi-Window (~111 KB) Wrap-Around (NFR-01)", test_lz77_multi_window_large_stream);
     all_ok &= run_suite("P3.1 Phase 2 IR + LZ77 Compound Pipeline", test_lz77_with_phase2_ir_pipeline);
     all_ok &= run_suite("P3.1 Corruption & Bounds Rejection Checks", test_lz77_corruption_detection);
+    all_ok &= run_suite("P3.2 IEEE 802.3 CRC32 Standard Vectors", test_crc32_standard_vectors);
+    all_ok &= run_suite("P3.2 BinaryFormat Modes & Header-Only I/O (FR-10)", test_binary_format_modes_and_header_io);
+    all_ok &= run_suite("P3.2 BinaryFormat Corruption Rejection (TC-06)", test_binary_format_corruption_rejection);
+    all_ok &= run_suite("P3.2 Full IR + LZ77 + .ilcde Container Round-Trip", test_phase3_ir_lz77_container_roundtrip);
 
-    cout << "--------------------------------------------------\n"
+    cout << "-------------------------------------------------\n"
          << "Total assertions: " << g_total_assertions
          << ", Failed: " << g_failed_assertions << '\n';
     return all_ok ? 0 : 1;
