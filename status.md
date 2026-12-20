@@ -7,12 +7,24 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 12:21:02 +05:00`
-- **Current Stage:** **Phase 1 Completed (Sub-steps 1.1, 1.2, 1.3 Done & Verified)** — Custom DSA Foundation & Build System Ready
-- **Next Immediate Action:** **Phase 2 (Sub-steps 2.1–2.3)** — Implement `InputHandler`, deterministic escape-safe `Preprocessor` (`{TIME}`, `{UUID}`, `{IP}`, `{HEX}`, `{ID}`), `PatternDetector`, two-tier `Deduplicator`, and `IRSerializer` + round-trip unit tests.
+- **Last Updated:** `2026-12-20 12:36:03 +05:00`
+- **Current Stage:** **Phase 1 Completed (Refactored per Coding Style Guidelines — Waiting for User Approval Before Phase 2)**
+- **Next Immediate Action:** *Paused strictly at end of Phase 1 per user instruction.* When approved, begin **Phase 2 (Sub-steps 2.1–2.3)**.
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
+  - Coding Style & Agent Rules (Persistent Memory): `AGENTS.md`
+
+---
+
+## Coding Style & Implementation Constraints (Persistent Project Memory)
+
+Stored permanently in `AGENTS.md` (auto-loaded by Antigravity on every turn) and mirrored here for collaborators:
+
+1. **Limit Template Usage:** Prefer concrete non-template classes (e.g., `HashTable` for `string -> int`). Use only a single basic `template <typename T>` for generic element storage (`DynamicArray`, `LinkedList`, `Queue`, `Stack`, `merge_sort`). Avoid variadic templates (`emplace_back`), functor/comparator/predicate/hasher template parameters, raw `::operator new` / placement `new` / manual `~T()`, and custom `Iterator`/`ConstIterator` boilerplate.
+2. **Standard Libraries & Namespaces:** Include standard headers such as `<iostream>` and `<string>` (with `cout`-based `print()` / `print_stats()` helpers). Use a single flat `namespace ilcde` (`using namespace std;` inside `namespace ilcde` in headers; `using namespace std;` and `using namespace ilcde;` in `.cpp` files).
+3. **Explanatory Block Comments (`/* ... */`):** Every `.hpp` and `.cpp` file must start with a structured `/* ... */` header comment (purpose, SRS mapping, key idea, complexity), and every class, struct, and non-trivial method must have clear `/* ... */` block comments explaining the logic.
+4. **Phase Gate Discipline:** Never move past the current phase without explicit user approval. Verify builds (`-Wall -Wextra -Werror`), run tests, log exact timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), and check `git status` / `git diff --stat` before every local Git commit.
 
 ---
 
@@ -39,11 +51,12 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
 - [x] **1.1 Architecture, Binary Spec & Project Scaffold** *(`2026-12-20 12:15:00 +05:00`)*
   - Designed layered pipeline architecture, `.ilcde` 48-byte binary header, collision-free `0x1F` placeholder sentinel scheme, and 4-act demonstration plan in `docs/ARCHITECTURE.md`.
   - Created workspace folders (`include/ds`, `include/core`, `include/cli`, `src`, `tests`, `datasets`, `scripts`, `docs`) and `.gitignore`.
-- [x] **1.2 Custom Data Structures Implementation (`include/ds/`)** *(`2026-12-20 12:21:02 +05:00`)*
-  - Implemented `DynamicArray<T>`, `LinkedList<T>`, `HashTable<K,V>` (64-bit FNV-1a + separate chaining + explicit key equality collision check), `Queue<T>` (circular ring buffer), `Stack<T>`, and `MergeSort` (`O(N log N)` stable sort) with zero STL container wrapping.
-- [x] **1.3 Build System & DSA Unit Test Suite** *(`2026-12-20 12:21:02 +05:00`)*
+- [x] **1.2 Custom Data Structures Implementation (`include/ds/`)** *(`2026-12-20 12:21:02 +05:00`, refactored `2026-12-20 12:36:03 +05:00`)*
+  - Implemented `DynamicArray<T>`, `LinkedList<T>`, concrete non-template `HashTable` (`string -> int`, 64-bit FNV-1a + separate chaining + explicit key collision check), `Queue<T>` (circular ring buffer), `Stack<T>`, and `merge_sort<T>` (`O(N log N)` stable sort) inside flat `namespace ilcde`.
+  - Refactored to limited templates, standard `new[]`/`delete[]` memory management, `<iostream>` print helpers, and comprehensive `/* ... */` block comments (`AGENTS.md`).
+- [x] **1.3 Build System & DSA Unit Test Suite** *(`2026-12-20 12:21:02 +05:00`, refactored `2026-12-20 12:36:03 +05:00`)*
   - Created `scripts/build.ps1`, `scripts/build.sh`, `Makefile`, and minimal `src/main.cpp` stub (`--version` / `--help`).
-  - Wrote and passed `tests/test_ds.cpp` (**47,534/47,534 assertions**, 0 failures) covering FNV-1a vectors, forced hash collisions, dynamic resizing, non-default-constructible storage, queue wrap-around, and merge sort stability.
+  - Refactored `tests/test_ds.cpp` with zero templates (plain `TestFunc` function pointers) and passed **47,530/47,530 assertions** (0 failures) covering FNV-1a vectors, forced hash collisions, dynamic resizing, queue wrap-around, and merge sort stability.
 
 ---
 
@@ -139,17 +152,37 @@ All deliverables build and run self-contained inside this workspace folder:
 - **Binary Smoke Test (`.\bin\ilcde.exe --version`):** `ILCDE v0.1.0 - Phase 1 Foundation Build` (Exit 0)
 - **Pre-Commit Git Hygiene:** `bin/` ignored by `.gitignore`; `git status` and `git diff --stat` checked before committing.
 
+### Phase 1 Coding Style Refactor Verification (`2026-12-20 12:36:03 +05:00`)
+- **Scope:** Refactored all Phase 1 C++ files (`include/ds/*.hpp`, `src/main.cpp`, `tests/test_ds.cpp`) to obey `AGENTS.md` (non-template `HashTable`, limited single-`T` templates elsewhere, no variadic/functor templates or placement `new`, `<iostream>` + flat `namespace ilcde` + `using namespace std;`, comprehensive `/* ... */` block comments). Zero Phase 2 files added.
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **Unit Test Output (`.\bin\ilcde_tests.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `DynamicArray` | 24 / 24 | 0.1200 | PASS |
+| `LinkedList` | 27 / 27 | 0.0019 | PASS |
+| `HashTable (Non-Template, FNV-1a + Collisions)` | 10,214 / 10,214 | 1.3841 | PASS |
+| `Queue (Circular Buffer Wrap-Around)` | 13,009 / 13,009 | 0.1373 | PASS |
+| `Stack` | 4,004 / 4,004 | 0.0334 | PASS |
+| `MergeSort (10k + Stability)` | 20,252 / 20,252 | 0.8746 | PASS |
+| **Total** | **47,530 / 47,530 (0 failed)** | **~2.5513** | **PASS** |
+
+- **Binary Smoke Test (`.\bin\ilcde.exe --version`):** `ILCDE v0.1.0 - Phase 1 Foundation Build` (Exit 0)
+- **Pre-Commit Git Hygiene:** `bin/` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Agent Handoff & Git Commit Protocol
 
-1. Before starting work, check **Section 1** and **Section 3** of `status.md`.
+1. Before starting work, check **Section 1** and **Section 3** of `status.md` and follow all coding style rules in `AGENTS.md`.
 2. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`) for every completed sub-step and log entry.
-3. Implement only the active phase/sub-step, compile with `-std=c++17 -O3 -Wall -Wextra -Werror`, and run all relevant unit/system tests.
+3. Implement only the active phase/sub-step (never advance phases without user approval), compile with `-std=c++17 -O3 -Wall -Wextra -Werror`, and run all relevant unit/system tests.
 4. Log exact compiler, build, and test verification results in **Section 6 (Verification & Test Results Log)** of `status.md`, and update checkboxes in **Section 3**.
 5. Run `git status` and `git diff --stat` to verify no untracked binaries, temp outputs, or unintended files exist **before** committing to local Git.
 6. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`). Each commit preserves its own timestamp and counts per day when later pushed to GitHub. If `git remote -v` has an `origin` configured, push to GitHub upon user confirmation.
 
 ### Commit History Log
 - **`c2a160b` | `2026-12-20 12:15:00 +05:00` | `main`**: Phase 1.1 — Added `SRS.md`, `docs/ARCHITECTURE.md`, `status.md`, and `.gitignore`.
-- **Phase 1.2–1.3 (`2026-12-20 12:21:02 +05:00`, `main`)**: Implemented custom C++17 data structures (`include/ds/*.hpp`), cross-platform build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`), `src/main.cpp` stub, `tests/test_ds.cpp` (47,534/47,534 assertions passed), and timestamped verification log in `status.md`.
+- **`cbe289e` | `2026-12-20 12:21:39 +05:00` | `main`**: Phase 1.2–1.3 — Implemented custom C++17 data structures (`include/ds/*.hpp`), cross-platform build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`), `src/main.cpp` stub, `tests/test_ds.cpp` (47,534/47,534 assertions passed), and timestamped verification log in `status.md`.
+- **Phase 1 refactor (`2026-12-20 12:36:03 +05:00`, `main`)**: Added `AGENTS.md` persistent style rules, simplified template usage (non-template `HashTable`, plain `new[]`/`delete[]`, no iterator/functor/variadic templates), standardized `<iostream>` and flat `namespace ilcde`, added `/* ... */` block comments across all Phase 1 files, synced `docs/ARCHITECTURE.md`, and verified 47,530/47,530 assertions passing.

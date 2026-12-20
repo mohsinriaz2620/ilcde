@@ -1,104 +1,70 @@
+/*
+ * File: include/ds/linked_list.hpp
+ * Purpose:
+ *   Custom singly linked list implementation for ILCDE.
+ *   Used primarily for separate-chaining collision resolution inside
+ *   HashTable buckets (SRS Section 6.1.B).
+ *
+ * Key Idea:
+ *   Maintains both head_ and tail_ pointers so insertions at either end
+ *   run in O(1) time. Traversals use simple textbook Node* pointers via
+ *   get_head() instead of custom iterator wrapper classes.
+ *
+ * Complexity Summary:
+ *   - push_front / push_back: O(1)
+ *   - contains / remove:      O(n)
+ *   - Space:                  O(n)
+ */
+
 #ifndef ILCDE_DS_LINKED_LIST_HPP
 #define ILCDE_DS_LINKED_LIST_HPP
 
 #include <cstddef>
-#include <iterator>
+#include <iostream>
 #include <utility>
 
-namespace ilcde::ds {
+namespace ilcde {
 
+using namespace std;
+
+/*
+ * Class: LinkedList<T>
+ *   Simple singly linked list storing nodes of type T.
+ *   Supports deep copy, move semantics, indexed removal, value removal,
+ *   pointer traversal, and console printing via cout.
+ */
 template <typename T>
 class LinkedList {
-private:
+public:
+    /*
+     * Struct: Node
+     *   One element in the singly linked chain, holding the stored value
+     *   and a pointer to the next node (or nullptr at the tail).
+     */
     struct Node {
-        T value;
+        T data;
         Node* next;
 
-        template <typename... Args>
-        explicit Node(Node* next_node, Args&&... args)
-            : value(std::forward<Args>(args)...), next(next_node) {}
+        Node(const T& val, Node* nxt = nullptr) : data(val), next(nxt) {}
     };
 
-public:
-    class ConstIterator;
-
-    class Iterator {
-    public:
-        using iterator_category = std::forward_iterator_tag;
-        using value_type = T;
-        using difference_type = std::ptrdiff_t;
-        using pointer = T*;
-        using reference = T&;
-
-        explicit Iterator(Node* node) noexcept : node_(node) {}
-
-        T& operator*() const noexcept { return node_->value; }
-        T* operator->() const noexcept { return &node_->value; }
-
-        Iterator& operator++() noexcept {
-            node_ = node_->next;
-            return *this;
-        }
-
-        Iterator operator++(int) noexcept {
-            Iterator tmp(*this);
-            node_ = node_->next;
-            return tmp;
-        }
-
-        bool operator==(const Iterator& other) const noexcept { return node_ == other.node_; }
-        bool operator!=(const Iterator& other) const noexcept { return node_ != other.node_; }
-
-    private:
-        friend class ConstIterator;
-        Node* node_;
-    };
-
-    class ConstIterator {
-    public:
-        using iterator_category = std::forward_iterator_tag;
-        using value_type = T;
-        using difference_type = std::ptrdiff_t;
-        using pointer = const T*;
-        using reference = const T&;
-
-        explicit ConstIterator(const Node* node) noexcept : node_(node) {}
-        ConstIterator(const Iterator& it) noexcept : node_(it.node_) {}
-
-        const T& operator*() const noexcept { return node_->value; }
-        const T* operator->() const noexcept { return &node_->value; }
-
-        ConstIterator& operator++() noexcept {
-            node_ = node_->next;
-            return *this;
-        }
-
-        ConstIterator operator++(int) noexcept {
-            ConstIterator tmp(*this);
-            node_ = node_->next;
-            return tmp;
-        }
-
-        bool operator==(const ConstIterator& other) const noexcept { return node_ == other.node_; }
-        bool operator!=(const ConstIterator& other) const noexcept { return node_ != other.node_; }
-
-    private:
-        const Node* node_;
-    };
-
+    /* Default constructor: initializes an empty list. */
     LinkedList() noexcept : head_(nullptr), tail_(nullptr), size_(0) {}
 
+    /* Copy constructor: deep-copies every node in original order. */
     LinkedList(const LinkedList& other) : head_(nullptr), tail_(nullptr), size_(0) {
-        try {
-            for (const Node* curr = other.head_; curr != nullptr; curr = curr->next) {
-                push_back(curr->value);
-            }
-        } catch (...) {
-            clear();
-            throw;
+        Node* curr = other.head_;
+        while (curr != nullptr) {
+            push_back(curr->data);
+            curr = curr->next;
         }
     }
 
+    /*
+     * Copy assignment operator:
+     *   Guarded against self-assignment; copies nodes into a temporary
+     *   list and swaps pointers for clean exception safety.
+     */
     LinkedList& operator=(const LinkedList& other) {
         if (this == &other) {
             return *this;
@@ -108,6 +74,7 @@ public:
         return *this;
     }
 
+    /* Move constructor: steals head_, tail_, and size_ in O(1). */
     LinkedList(LinkedList&& other) noexcept
         : head_(other.head_), tail_(other.tail_), size_(other.size_) {
         other.head_ = nullptr;
@@ -115,6 +82,7 @@ public:
         other.size_ = 0;
     }
 
+    /* Move assignment operator: frees existing nodes and takes 'other'. */
     LinkedList& operator=(LinkedList&& other) noexcept {
         if (this == &other) {
             return *this;
@@ -129,18 +97,25 @@ public:
         return *this;
     }
 
+    /* Destructor: deletes every dynamically allocated node. */
     ~LinkedList() noexcept {
         clear();
     }
 
+    /* Swaps list pointers and size with another LinkedList in O(1). */
     void swap(LinkedList& other) noexcept {
         std::swap(head_, other.head_);
         std::swap(tail_, other.tail_);
         std::swap(size_, other.size_);
     }
 
+    /*
+     * Method: push_front
+     *   Allocates a new node and links it before the current head_.
+     *   Updates tail_ as well when inserting into an empty list.
+     */
     void push_front(const T& value) {
-        Node* node = new Node(head_, value);
+        Node* node = new Node(value, head_);
         head_ = node;
         if (tail_ == nullptr) {
             tail_ = node;
@@ -148,17 +123,13 @@ public:
         ++size_;
     }
 
-    void push_front(T&& value) {
-        Node* node = new Node(head_, std::move(value));
-        head_ = node;
-        if (tail_ == nullptr) {
-            tail_ = node;
-        }
-        ++size_;
-    }
-
+    /*
+     * Method: push_back
+     *   Allocates a new node and attaches it after tail_.
+     *   If the list is empty, both head_ and tail_ point to the new node.
+     */
     void push_back(const T& value) {
-        Node* node = new Node(nullptr, value);
+        Node* node = new Node(value, nullptr);
         if (tail_ == nullptr) {
             head_ = node;
             tail_ = node;
@@ -169,58 +140,54 @@ public:
         ++size_;
     }
 
-    void push_back(T&& value) {
-        Node* node = new Node(nullptr, std::move(value));
-        if (tail_ == nullptr) {
-            head_ = node;
-            tail_ = node;
+    /*
+     * Method: get_head
+     *   Exposes the starting Node* pointer for direct textbook traversal:
+     *   for (Node* curr = list.get_head(); curr != nullptr; curr = curr->next)
+     */
+    Node* get_head() noexcept { return head_; }
+    const Node* get_head() const noexcept { return head_; }
+
+    /*
+     * Method: remove_at
+     *   Unlinks and deletes the node at 0-based position 'index'.
+     *   Carefully updates head_ if deleting index 0 and tail_ if deleting
+     *   the last node. Returns false if index is out of bounds.
+     */
+    bool remove_at(size_t index) {
+        if (index >= size_) {
+            return false;
+        }
+        Node* prev = nullptr;
+        Node* curr = head_;
+        for (size_t i = 0; i < index; ++i) {
+            prev = curr;
+            curr = curr->next;
+        }
+        if (prev == nullptr) {
+            head_ = curr->next;
         } else {
-            tail_->next = node;
-            tail_ = node;
+            prev->next = curr->next;
         }
-        ++size_;
+        if (curr == tail_) {
+            tail_ = prev;
+        }
+        delete curr;
+        --size_;
+        return true;
     }
 
-    template <typename... Args>
-    T& emplace_back(Args&&... args) {
-        Node* node = new Node(nullptr, std::forward<Args>(args)...);
-        if (tail_ == nullptr) {
-            head_ = node;
-            tail_ = node;
-        } else {
-            tail_->next = node;
-            tail_ = node;
-        }
-        ++size_;
-        return node->value;
-    }
-
-    template <typename Predicate>
-    T* find_if(Predicate pred) {
-        for (Node* curr = head_; curr != nullptr; curr = curr->next) {
-            if (pred(curr->value)) {
-                return &curr->value;
-            }
-        }
-        return nullptr;
-    }
-
-    template <typename Predicate>
-    const T* find_if(Predicate pred) const {
-        for (const Node* curr = head_; curr != nullptr; curr = curr->next) {
-            if (pred(curr->value)) {
-                return &curr->value;
-            }
-        }
-        return nullptr;
-    }
-
-    template <typename Predicate>
-    bool remove_first(Predicate pred) {
+    /*
+     * Method: remove_value
+     *   Searches linearly for the first node matching 'target' (operator==),
+     *   unlinks and deletes it, and keeps head_/tail_ consistent.
+     *   Returns true if a node was removed, false otherwise.
+     */
+    bool remove_value(const T& target) {
         Node* prev = nullptr;
         Node* curr = head_;
         while (curr != nullptr) {
-            if (pred(curr->value)) {
+            if (curr->data == target) {
                 if (prev == nullptr) {
                     head_ = curr->next;
                 } else {
@@ -239,12 +206,25 @@ public:
         return false;
     }
 
+    /* Checks whether a node equal to 'target' exists in the list. */
+    bool contains(const T& target) const {
+        const Node* curr = head_;
+        while (curr != nullptr) {
+            if (curr->data == target) {
+                return true;
+            }
+            curr = curr->next;
+        }
+        return false;
+    }
+
+    /* Deletes all nodes and resets head_, tail_, and size_ to empty. */
     void clear() noexcept {
         Node* curr = head_;
         while (curr != nullptr) {
-            Node* next = curr->next;
+            Node* next_node = curr->next;
             delete curr;
-            curr = next;
+            curr = next_node;
         }
         head_ = nullptr;
         tail_ = nullptr;
@@ -254,21 +234,26 @@ public:
     size_t size() const noexcept { return size_; }
     bool empty() const noexcept { return size_ == 0; }
 
-    Iterator begin() noexcept { return Iterator(head_); }
-    Iterator end() noexcept { return Iterator(nullptr); }
-
-    ConstIterator begin() const noexcept { return ConstIterator(head_); }
-    ConstIterator end() const noexcept { return ConstIterator(nullptr); }
-
-    ConstIterator cbegin() const noexcept { return ConstIterator(head_); }
-    ConstIterator cend() const noexcept { return ConstIterator(nullptr); }
+    /*
+     * Method: print
+     *   Prints the linked chain in textbook format: head -> a -> b -> NULL.
+     */
+    void print() const {
+        cout << "head -> ";
+        const Node* curr = head_;
+        while (curr != nullptr) {
+            cout << curr->data << " -> ";
+            curr = curr->next;
+        }
+        cout << "NULL\n";
+    }
 
 private:
-    Node* head_;
-    Node* tail_;
-    size_t size_;
+    Node* head_;   /* First node in the chain (nullptr if empty). */
+    Node* tail_;   /* Last node in the chain (nullptr if empty).  */
+    size_t size_;  /* Total number of nodes currently stored.     */
 };
 
-}  // namespace ilcde::ds
+}  // namespace ilcde
 
 #endif  // ILCDE_DS_LINKED_LIST_HPP

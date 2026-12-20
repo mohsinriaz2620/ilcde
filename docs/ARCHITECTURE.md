@@ -82,16 +82,16 @@ proj/
 
 ## 3. Custom Data Structures Design (`include/ds/`)
 
-To satisfy SRS Section 2.5 Constraint #2 and Section 6.1, core containers are implemented manually:
+To satisfy SRS Section 2.5 Constraint #2 and Section 6.1, core containers are implemented manually inside a single flat `namespace ilcde` with minimal templates and standard `new`/`delete`:
 
-| Data Structure | Implementation Details | Role in ILCDE |Complexity |
+| Data Structure | Implementation Details | Role in ILCDE | Complexity |
 |---|---|---|---|
-| `DynamicArray<T>` | Manual heap buffer (`new`/`delete`), 2x geometric growth, move semantics, random access | Token buffers, template table, parameter lists, byte streams | $O(1)$ amortized push, $O(1)$ index |
-| `LinkedList<T>` | Node-based singly linked list with tail pointer and iterator support | Collision chains inside `HashTable` buckets | $O(1)$ insert, $O(k)$ bucket scan |
-| `HashTable<K,V>` | Bucket array of `LinkedList<Node>`, 64-bit FNV-1a hash, auto-rehash at load factor $> 0.75$, explicit key equality check (`FR-05`) | `TemplateDictionary` lookup & `ExactDuplicate` index | $O(1)$ avg lookup/insert |
-| `Queue<T>` | Circular ring-buffer FIFO queue | Sequential log entry batching between `InputHandler` and `Preprocessor` | $O(1)$ enqueue/dequeue |
-| `Stack<T>` | Array-backed LIFO stack | Variable-length integer decoding, path/token reversal | $O(1)$ push/pop |
-| `MergeSort` | Top-down/bottom-up stable merge sort over `DynamicArray<T>` | Sorting discovered templates by frequency and space saved (`Section 6.1.D`) | $O(N \log N)$ worst-case |
+| `DynamicArray<T>` | Standard heap array (`new T[]`/`delete[]`), 2x geometric growth, Rule of 5, `print()` | Token buffers, template table, parameter lists, byte streams | $O(1)$ amortized push, $O(1)$ index |
+| `LinkedList<T>` | Node-based singly linked list with `head_`/`tail_` pointers, `get_head()`, `remove_at()`, `remove_value()` | Collision chains inside `HashTable` buckets | $O(1)$ insert, $O(k)$ bucket scan |
+| `HashTable` (non-template) | Concrete `string -> int` table backed by `DynamicArray<LinkedList<HashEntry>>`, 64-bit FNV-1a hash, auto-rehash at load factor $> 0.75$, explicit key equality check (`FR-05`) | `TemplateDictionary` lookup & `ExactDuplicate` index | $O(1)$ avg lookup/insert |
+| `Queue<T>` | Circular ring-buffer FIFO queue (`new T[]`/`delete[]`) | Sequential log entry batching between `InputHandler` and `Preprocessor` | $O(1)$ enqueue/dequeue |
+| `Stack<T>` | Array-backed LIFO stack using `DynamicArray<T>` | Variable-length integer decoding, path/token reversal | $O(1)$ push/pop |
+| `merge_sort<T>` | Textbook stable merge sort over `DynamicArray<T>` using single temp array (`new T[]`) and `operator<` | Sorting discovered templates by frequency and space saved (`Section 6.1.D`) | $O(N \log N)$ worst-case |
 
 ---
 
