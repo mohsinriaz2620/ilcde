@@ -7,8 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Current Stage:** **Phase 1 (Sub-step 1.1 Completed)** — Architecture, Binary Format, SDLC Plan & Folder Scaffold Ready
-- **Next Immediate Action:** **Phase 1 (Sub-step 1.2 & 1.3)** — Implement custom C++17 data structures (`DynamicArray`, `LinkedList`, `HashTable`, `Queue`, `Stack`, `MergeSort`), build scripts (`scripts/build.ps1` + `Makefile`), and DSA unit tests.
+- **Last Updated:** `2026-12-20 12:21:02 +05:00`
+- **Current Stage:** **Phase 1 Completed (Sub-steps 1.1, 1.2, 1.3 Done & Verified)** — Custom DSA Foundation & Build System Ready
+- **Next Immediate Action:** **Phase 2 (Sub-steps 2.1–2.3)** — Implement `InputHandler`, deterministic escape-safe `Preprocessor` (`{TIME}`, `{UUID}`, `{IP}`, `{HEX}`, `{ID}`), `PatternDetector`, two-tier `Deduplicator`, and `IRSerializer` + round-trip unit tests.
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -35,14 +36,14 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
 *SDLC Stage: Requirements Analysis, Architectural Design & Core Foundation*  
 *SRS Mapping: Sections 1, 2.5 (Constraint #2), 3, 6.1, 7*
 
-- [x] **1.1 Architecture, Binary Spec & Project Scaffold** *(Completed 2026-12-20)*
+- [x] **1.1 Architecture, Binary Spec & Project Scaffold** *(`2026-12-20 12:15:00 +05:00`)*
   - Designed layered pipeline architecture, `.ilcde` 48-byte binary header, collision-free `0x1F` placeholder sentinel scheme, and 4-act demonstration plan in `docs/ARCHITECTURE.md`.
   - Created workspace folders (`include/ds`, `include/core`, `include/cli`, `src`, `tests`, `datasets`, `scripts`, `docs`) and `.gitignore`.
-- [ ] **1.2 Custom Data Structures Implementation (`include/ds/`)**
-  - Implement `DynamicArray<T>`, `LinkedList<T>`, `HashTable<K,V>` (64-bit FNV-1a + separate chaining + explicit collision key check), `Queue<T>`, `Stack<T>`, and `MergeSort` (`O(N log N)` stable sort).
-- [ ] **1.3 Build System & DSA Unit Test Suite**
-  - Create `scripts/build.ps1`, `scripts/build.sh`, and `Makefile`.
-  - Write and pass `tests/test_ds.cpp` covering hash collisions, dynamic resizing, queue wrap-around, and sorting stability.
+- [x] **1.2 Custom Data Structures Implementation (`include/ds/`)** *(`2026-12-20 12:21:02 +05:00`)*
+  - Implemented `DynamicArray<T>`, `LinkedList<T>`, `HashTable<K,V>` (64-bit FNV-1a + separate chaining + explicit key equality collision check), `Queue<T>` (circular ring buffer), `Stack<T>`, and `MergeSort` (`O(N log N)` stable sort) with zero STL container wrapping.
+- [x] **1.3 Build System & DSA Unit Test Suite** *(`2026-12-20 12:21:02 +05:00`)*
+  - Created `scripts/build.ps1`, `scripts/build.sh`, `Makefile`, and minimal `src/main.cpp` stub (`--version` / `--help`).
+  - Wrote and passed `tests/test_ds.cpp` (**47,534/47,534 assertions**, 0 failures) covering FNV-1a vectors, forced hash collisions, dynamic resizing, non-default-constructible storage, queue wrap-around, and merge sort stability.
 
 ---
 
@@ -114,12 +115,41 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ---
 
-## 6. Agent Handoff & Git Commit Protocol
+## 6. Verification & Test Results Log
+
+### Phase 1.2–1.3 Verification (`2026-12-20 12:21:02 +05:00`)
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+  - Outputs: `bin/ilcde.exe` (`ILCDE v0.1.0 - Phase 1 Foundation Build`) and `bin/ilcde_tests.exe`
+- **Issues Caught & Fixed During Verification:**
+  1. `scripts/build.ps1`: Single-item pipeline output was splatted character-by-character; wrapped `$SrcFiles` and `$LibSrcFiles` in `@(...)` arrays.
+  2. `include/ds/linked_list.hpp`: Added forward declaration `class ConstIterator;` before `class Iterator` so `friend class ConstIterator;` resolves to `LinkedList::ConstIterator`, eliminating UB `reinterpret_cast` conversion.
+- **Unit Test Output (`.\bin\ilcde_tests.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `DynamicArray` | 28 / 28 | 0.7334 | PASS |
+| `LinkedList` | 24 / 24 | 0.0042 | PASS |
+| `HashTable (FNV-1a + Forced Collisions)` | 10,217 / 10,217 | 1.4740 | PASS |
+| `Queue (Circular Buffer Wrap-Around)` | 13,009 / 13,009 | 0.1395 | PASS |
+| `Stack` | 4,004 / 4,004 | 0.0488 | PASS |
+| `MergeSort (10k + Stability)` | 20,252 / 20,252 | 0.7058 | PASS |
+| **Total** | **47,534 / 47,534 (0 failed)** | **~3.1057** | **PASS** |
+
+- **Binary Smoke Test (`.\bin\ilcde.exe --version`):** `ILCDE v0.1.0 - Phase 1 Foundation Build` (Exit 0)
+- **Pre-Commit Git Hygiene:** `bin/` ignored by `.gitignore`; `git status` and `git diff --stat` checked before committing.
+
+---
+
+## 7. Agent Handoff & Git Commit Protocol
 
 1. Before starting work, check **Section 1** and **Section 3** of `status.md`.
-2. Implement only the active phase/sub-step, compile with `-std=c++17 -Wall -Wextra -Werror`, and run unit/system tests.
-3. Update checkboxes, metrics, and findings in `status.md`.
-4. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`). If `git remote -v` has an `origin` configured, push to GitHub upon user confirmation.
+2. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`) for every completed sub-step and log entry.
+3. Implement only the active phase/sub-step, compile with `-std=c++17 -O3 -Wall -Wextra -Werror`, and run all relevant unit/system tests.
+4. Log exact compiler, build, and test verification results in **Section 6 (Verification & Test Results Log)** of `status.md`, and update checkboxes in **Section 3**.
+5. Run `git status` and `git diff --stat` to verify no untracked binaries, temp outputs, or unintended files exist **before** committing to local Git.
+6. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`). Each commit preserves its own timestamp and counts per day when later pushed to GitHub. If `git remote -v` has an `origin` configured, push to GitHub upon user confirmation.
 
 ### Commit History Log
-- **Phase 1.1 (`main`)**: Added `SRS.md`, `docs/ARCHITECTURE.md`, `status.md`, and `.gitignore` (local repo; awaiting GitHub remote URL if pushing upstream).
+- **`c2a160b` | `2026-12-20 12:15:00 +05:00` | `main`**: Phase 1.1 — Added `SRS.md`, `docs/ARCHITECTURE.md`, `status.md`, and `.gitignore`.
+- **Phase 1.2–1.3 (`2026-12-20 12:21:02 +05:00`, `main`)**: Implemented custom C++17 data structures (`include/ds/*.hpp`), cross-platform build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`), `src/main.cpp` stub, `tests/test_ds.cpp` (47,534/47,534 assertions passed), and timestamped verification log in `status.md`.
