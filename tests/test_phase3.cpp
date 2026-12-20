@@ -3,7 +3,8 @@
  * Purpose:
  *   Unit test suite for Phase 3 compression, binary container, and
  *   orchestration modules.
- *   Tests Phase 3.1 (LZ77Engine) and Phase 3.2 (.ilcde BinaryFormat + CRC32):
+ *   Tests Phase 3.1 (LZ77Engine), Phase 3.2 (.ilcde BinaryFormat + CRC32),
+ *   and Phase 3.3 (CompressionEngine end-to-end orchestrator):
  *     - Empty, 1-byte, 8-literal/9-literal group boundaries, binary bytes,
  *       and overlapping RLE matches (length > offset)
  *     - High-entropy incompressible data overhead bound (<= 13%, SRS TC-04)
@@ -14,6 +15,9 @@
  *     - 48-byte .ilcde container packing/unpacking (Intelligent/Baseline/Empty)
  *     - Header-only disk inspection & comprehensive corruption rejection (TC-06)
  *     - Full IR + LZ77 + .ilcde disk container round-trip with dual CRC32
+ *     - Engine Intelligent vs Baseline multi-template benchmark & byte proof
+ *     - Engine empty file (TC-07), unique log (TC-04), and special chars (TC-09)
+ *     - Engine Gate-1/Gate-2 corruption & extension error safety (NFR-07)
  *
  * Note:
  *   Written with ZERO templates (uses concrete TestFunc function pointers)
@@ -28,6 +32,7 @@
 
 #include "core/binary_format.hpp"
 #include "core/deduplicator.hpp"
+#include "core/engine.hpp"
 #include "core/input_handler.hpp"
 #include "core/ir_serializer.hpp"
 #include "core/lz77.hpp"
@@ -568,15 +573,262 @@ void test_phase3_ir_lz77_container_roundtrip() {
     remove(path.c_str());
 }
 
+/*
+ * Test Suite: test_engine_intelligent_vs_baseline_repetitive
+ *   Compresses a 1,000-line multi-template repetitive log with exact
+ *   duplicates through BOTH Intelligent and Baseline engine modes, verifies
+ *   metrics (CR, SS%, DR%), header inspection, and byte-exact restoration.
+ */
+void test_engine_intelligent_vs_baseline_repetitive() {
+    const string path_in = "bin/tmp_p33_rep.log";
+    const string path_intel = "bin/tmp_p33_intel.ilcde";
+    const string path_base = "bin/tmp_p33_base.ilcde";
+    const string path_out_intel = "bin/tmp_p33_out_intel.log";
+    const string path_out_base = "bin/tmp_p33_out_base.log";
+
+    string content;
+    content.reserve(80000);
+    for (int i = 0; i < 1000; ++i) {
+        string sec = (i % 60 < 10 ? "0" : "") + to_string(i % 60);
+        int mod = i % 5;
+        if (mod == 0) {
+            content += "[10:01:" + sec + "] ERROR Connection timeout at server 192.168.1." +
+                       to_string(10 + (i % 15)) + "\r\n";
+        } else if (mod == 1) {
+            content += "User " + to_string(100 + (i % 20)) + " logged in from 10.0.0." +
+                       to_string(1 + (i % 8)) + "\n";
+        } else if (mod == 2) {
+            content += "[10:00:00] INFO Healthcheck OK on cluster primary node\r\n";
+        } else if (mod == 3) {
+            content += "2026-12-20T18:03:24Z WARN Retry count=" + to_string(i % 4) +
+                       " addr=0xCAFE host=172.16.0." + to_string(1 + (i % 6)) + "\n";
+        } else {
+            content += "Connection established with user " + to_string(200 + (i % 10)) + "\r\n";
+        }
+    }
+
+    string err;
+    CHECK(InputHandler::write_raw_bytes(path_in, content, err));
+
+    CompressionStats intel_stats;
+    DeduplicatedStream stream;
+    CHECK(CompressionEngine::compress_file_intelligent(path_in, path_intel, &intel_stats, err, &stream));
+    CHECK(intel_stats.intelligent_mode);
+    CHECK(intel_stats.original_size == content.size());
+    CHECK(intel_stats.total_entries == 1000);
+    CHECK(intel_stats.unique_templates == 5);
+    CHECK(intel_stats.exact_dup_count + intel_stats.template_repeat_count == 995);
+    CHECK(intel_stats.dedup_rate_pct > 99.0);
+    CHECK(intel_stats.compression_ratio > 1.0);
+    CHECK(intel_stats.space_saved_pct > 0.0);
+    CHECK(stream.templates.size() == 5);
+
+    CompressionStats base_stats;
+    CHECK(CompressionEngine::compress_file_baseline(path_in, path_base, &base_stats, err));
+    CHECK(!base_stats.intelligent_mode);
+    CHECK(base_stats.original_size == content.size());
+    CHECK(base_stats.dedup_rate_pct == 0.0);
+
+    cout << "    [INFO] 1000-line mixed log: Raw=" << intel_stats.original_size
+         << " B | Baseline=" << base_stats.archive_total_size
+         << " B (" << base_stats.compression_ratio << "x)"
+         << " | Intelligent=" << intel_stats.archive_total_size
+         << " B (" << intel_stats.compression_ratio << "x, DR="
+         << intel_stats.dedup_rate_pct << "%)\n";
+
+    /* Header inspection check */
+    ArchiveHeader hdr;
+    CHECK(CompressionEngine::inspect_archive(path_intel, hdr, err));
+    CHECK(hdr.is_intelligent_mode());
+    CHECK(hdr.original_size == content.size());
+    CHECK(hdr.entry_count == 1000);
+
+    /* Decompress both and verify byte-exact equality */
+    DecompressionStats d_intel;
+    DecompressionStats d_base;
+    CHECK(CompressionEngine::decompress_file(path_intel, path_out_intel, &d_intel, err));
+    CHECK(CompressionEngine::decompress_file(path_base, path_out_base, &d_base, err));
+    CHECK(d_intel.restored_size == content.size());
+    CHECK(d_base.restored_size == content.size());
+    CHECK(d_intel.verified_crc32 == intel_stats.original_crc32);
+    CHECK(d_base.verified_crc32 == base_stats.original_crc32);
+
+    bool eq_intel = false;
+    bool eq_base = false;
+    CHECK(CompressionEngine::verify_files_byte_equal(path_in, path_out_intel, eq_intel, err) && eq_intel);
+    CHECK(CompressionEngine::verify_files_byte_equal(path_in, path_out_base, eq_base, err) && eq_base);
+
+    remove(path_in.c_str());
+    remove(path_intel.c_str());
+    remove(path_base.c_str());
+    remove(path_out_intel.c_str());
+    remove(path_out_base.c_str());
+}
+
+/*
+ * Test Suite: test_engine_unique_and_empty_files
+ *   Tests 0-byte empty file (TC-07) and a mostly unique log file (TC-04)
+ *   through both Intelligent and Baseline modes.
+ */
+void test_engine_unique_and_empty_files() {
+    string err;
+
+    /* 1. Empty file (TC-07) */
+    const string empty_in = "bin/tmp_p33_empty.log";
+    const string empty_intel = "bin/tmp_p33_empty_i.ilcde";
+    const string empty_base = "bin/tmp_p33_empty_b.ilcde";
+    const string empty_out_i = "bin/tmp_p33_empty_oi.log";
+    const string empty_out_b = "bin/tmp_p33_empty_ob.log";
+
+    CHECK(InputHandler::write_raw_bytes(empty_in, "", err));
+
+    CompressionStats ci, cb;
+    CHECK(CompressionEngine::compress_file_intelligent(empty_in, empty_intel, &ci, err));
+    CHECK(CompressionEngine::compress_file_baseline(empty_in, empty_base, &cb, err));
+    CHECK(ci.original_size == 0 && ci.archive_total_size == ARCHIVE_HEADER_SIZE);
+    CHECK(cb.original_size == 0 && cb.archive_total_size == ARCHIVE_HEADER_SIZE);
+
+    DecompressionStats di, db;
+    CHECK(CompressionEngine::decompress_file(empty_intel, empty_out_i, &di, err));
+    CHECK(CompressionEngine::decompress_file(empty_base, empty_out_b, &db, err));
+    CHECK(di.empty_file && di.restored_size == 0);
+    CHECK(db.empty_file && db.restored_size == 0);
+
+    bool eq = false;
+    CHECK(CompressionEngine::verify_files_byte_equal(empty_in, empty_out_i, eq, err) && eq);
+    CHECK(CompressionEngine::verify_files_byte_equal(empty_in, empty_out_b, eq, err) && eq);
+
+    remove(empty_in.c_str());
+    remove(empty_intel.c_str());
+    remove(empty_base.c_str());
+    remove(empty_out_i.c_str());
+    remove(empty_out_b.c_str());
+
+    /* 2. Mostly unique text log (TC-04) */
+    const string uniq_in = "bin/tmp_p33_uniq.txt";
+    const string uniq_arc = "bin/tmp_p33_uniq.ilcde";
+    const string uniq_out = "bin/tmp_p33_uniq_out.txt";
+
+    string uniq_content;
+    uint64_t rng = 0xDEADBEEFCAFE1234ULL;
+    for (int i = 0; i < 120; ++i) {
+        uniq_content += "msg_";
+        for (int c = 0; c < 48; ++c) {
+            rng = rng * 6364136223846793005ULL + 1442695040888963407ULL;
+            uniq_content.push_back((char)('a' + (int)((rng >> 40) % 26)));
+        }
+        uniq_content.push_back('\n');
+    }
+
+    CHECK(InputHandler::write_raw_bytes(uniq_in, uniq_content, err));
+    CHECK(CompressionEngine::compress_file_intelligent(uniq_in, uniq_arc, &ci, err));
+    CHECK(ci.unique_templates == 120);
+    CHECK(CompressionEngine::decompress_file(uniq_arc, uniq_out, &di, err));
+    CHECK(CompressionEngine::verify_files_byte_equal(uniq_in, uniq_out, eq, err) && eq);
+
+    remove(uniq_in.c_str());
+    remove(uniq_arc.c_str());
+    remove(uniq_out.c_str());
+}
+
+/*
+ * Test Suite: test_engine_special_chars_and_mixed_endings
+ *   Verifies lossless disk round-trip across mixed CRLF/LF/CR/NONE endings,
+ *   blank lines, literal "{IP}", raw 0x1F, embedded '\0', and UTF-8 (TC-09).
+ */
+void test_engine_special_chars_and_mixed_endings() {
+    const string path_in = "bin/tmp_p33_special.log";
+    const string path_arc_i = "bin/tmp_p33_sp_i.ilcde";
+    const string path_arc_b = "bin/tmp_p33_sp_b.ilcde";
+    const string path_out_i = "bin/tmp_p33_sp_oi.log";
+    const string path_out_b = "bin/tmp_p33_sp_ob.log";
+
+    string data;
+    data += "[10:01:00] ERROR Connection timeout at server 192.168.1.10\r\n";
+    data += "\r\n";
+    data += "literal {IP} {TIME} {UUID} utf8=\xC3\xA9 sep=";
+    data.push_back(SENTINEL_CHAR);
+    data += " nul=";
+    data.push_back('\0');
+    data += "\r";
+    data += "last line with no newline 99\nsecond\r\nfinal_no_nl";
+
+    string err;
+    CHECK(InputHandler::write_raw_bytes(path_in, data, err));
+    CHECK(CompressionEngine::compress_file_intelligent(path_in, path_arc_i, nullptr, err));
+    CHECK(CompressionEngine::compress_file_baseline(path_in, path_arc_b, nullptr, err));
+    CHECK(CompressionEngine::decompress_file(path_arc_i, path_out_i, nullptr, err));
+    CHECK(CompressionEngine::decompress_file(path_arc_b, path_out_b, nullptr, err));
+
+    bool eq = false;
+    CHECK(CompressionEngine::verify_files_byte_equal(path_in, path_out_i, eq, err) && eq);
+    CHECK(CompressionEngine::verify_files_byte_equal(path_in, path_out_b, eq, err) && eq);
+
+    remove(path_in.c_str());
+    remove(path_arc_i.c_str());
+    remove(path_arc_b.c_str());
+    remove(path_out_i.c_str());
+    remove(path_out_b.c_str());
+}
+
+/*
+ * Test Suite: test_engine_error_and_corruption_handling
+ *   Confirms extension validation, missing file handling, Gate-1 payload CRC32
+ *   rejection, and Gate-2 original CRC32 rejection (ensuring no corrupted
+ *   output file is ever written to disk per NFR-07).
+ */
+void test_engine_error_and_corruption_handling() {
+    string err;
+    const string path_in = "bin/tmp_p33_err_in.log";
+    const string path_arc = "bin/tmp_p33_err.ilcde";
+    const string path_bad_out = "bin/tmp_p33_must_not_exist.log";
+    remove(path_bad_out.c_str());
+
+    /* Unsupported extension & missing files */
+    CHECK(!CompressionEngine::compress_file_intelligent("bin/bad.csv", path_arc, nullptr, err));
+    CHECK(!CompressionEngine::compress_file_baseline("bin/bad.bin", path_arc, nullptr, err));
+    CHECK(!CompressionEngine::compress_file_intelligent("bin/missing_999.log", path_arc, nullptr, err));
+    CHECK(!CompressionEngine::decompress_file("bin/missing_999.ilcde", path_bad_out, nullptr, err));
+
+    /* Create valid archive */
+    CHECK(InputHandler::write_raw_bytes(path_in, "User 101 logged in from 192.168.1.5\n", err));
+    CHECK(CompressionEngine::compress_file_intelligent(path_in, path_arc, nullptr, err));
+
+    string arc_bytes;
+    CHECK(InputHandler::read_raw_bytes(path_arc, arc_bytes, err));
+
+    /* Gate 1 failure: flip a bit inside compressed payload */
+    string bad_payload = arc_bytes;
+    bad_payload[ARCHIVE_HEADER_SIZE] = (char)(bad_payload[ARCHIVE_HEADER_SIZE] ^ 0x01);
+    const string path_bad_arc = "bin/tmp_p33_bad.ilcde";
+    CHECK(InputHandler::write_raw_bytes(path_bad_arc, bad_payload, err));
+    CHECK(!CompressionEngine::decompress_file(path_bad_arc, path_bad_out, nullptr, err));
+    /* Ensure output file was never created */
+    string probe;
+    CHECK(!InputHandler::read_raw_bytes(path_bad_out, probe, err));
+
+    /* Gate 2 failure: tamper original_crc32 while keeping valid payload_crc32 */
+    string bad_orig_crc = arc_bytes;
+    bad_orig_crc[40] = (char)(bad_orig_crc[40] ^ 0xFF);
+    CHECK(InputHandler::write_raw_bytes(path_bad_arc, bad_orig_crc, err));
+    CHECK(!CompressionEngine::decompress_file(path_bad_arc, path_bad_out, nullptr, err));
+    CHECK(!InputHandler::read_raw_bytes(path_bad_out, probe, err));
+
+    remove(path_in.c_str());
+    remove(path_arc.c_str());
+    remove(path_bad_arc.c_str());
+    remove(path_bad_out.c_str());
+}
+
 }  // namespace
 
 /*
  * Function: main
- *   Executes all Phase 3.1 and Phase 3.2 unit test suites and exits 0 only
- *   if every assertion passes.
+ *   Executes all Phase 3.1, Phase 3.2, and Phase 3.3 unit/integration test
+ *   suites and exits 0 only if every assertion passes.
  */
 int main() {
-    cout << "=== ILCDE Phase 3 (3.1 + 3.2) Unit Test Suite ===\n";
+    cout << "=== ILCDE Phase 3 (3.1 + 3.2 + 3.3) Unit & Integration Suite ===\n";
     bool all_ok = true;
     all_ok &= run_suite("P3.1 Basic Inputs & Overlapping RLE (FR-09)", test_lz77_basic_and_overlapping_rle);
     all_ok &= run_suite("P3.1 Incompressible Overhead Bound (TC-04)", test_lz77_incompressible_overhead_bound);
@@ -587,8 +839,12 @@ int main() {
     all_ok &= run_suite("P3.2 BinaryFormat Modes & Header-Only I/O (FR-10)", test_binary_format_modes_and_header_io);
     all_ok &= run_suite("P3.2 BinaryFormat Corruption Rejection (TC-06)", test_binary_format_corruption_rejection);
     all_ok &= run_suite("P3.2 Full IR + LZ77 + .ilcde Container Round-Trip", test_phase3_ir_lz77_container_roundtrip);
+    all_ok &= run_suite("P3.3 Engine Intelligent vs Baseline (FR-11..13)", test_engine_intelligent_vs_baseline_repetitive);
+    all_ok &= run_suite("P3.3 Engine Empty (TC-07) & Unique (TC-04) Files", test_engine_unique_and_empty_files);
+    all_ok &= run_suite("P3.3 Engine Special Chars & Mixed Endings (TC-09)", test_engine_special_chars_and_mixed_endings);
+    all_ok &= run_suite("P3.3 Engine Error & Gate-1/Gate-2 Safety (NFR-07)", test_engine_error_and_corruption_handling);
 
-    cout << "-------------------------------------------------\n"
+    cout << "----------------------------------------------------------------\n"
          << "Total assertions: " << g_total_assertions
          << ", Failed: " << g_failed_assertions << '\n';
     return all_ok ? 0 : 1;

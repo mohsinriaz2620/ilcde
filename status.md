@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 17:59:45 +05:00`
-- **Current Stage:** **Phase 3.2 Completed, Verified & Pushed** — 48-Byte `.ilcde` Container & Dual IEEE CRC32 Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3.3** (`CompressionEngine` end-to-end Intelligent, Baseline, Decompress & Inspect orchestrator).*
+- **Last Updated:** `2026-12-20 18:05:02 +05:00`
+- **Current Stage:** **Phase 3 Completed (Sub-steps 3.1, 3.2, 3.3 Done, Verified & Pushed)** — Full Intelligent & Baseline Compression/Decompression Engine Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4** (Sub-steps 4.1–4.3: Full CLI, 4 Benchmark Datasets + `TC-01..TC-10`, and Automated Demo Script).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -93,8 +93,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
   - Implemented concrete `ArchiveHeader` and `BinaryFormat` (`include/core/binary_format.hpp`, `src/binary_format.cpp`) with zero templates, portable little-endian encoding, exact 48-byte `"ILCD"` header layout, mode/empty flags, and IEEE 802.3 CRC32 lookup table (`0xEDB88320U`).
   - Added strict header invariant validation, overflow-safe `read_header_only`, and payload CRC32 verification before unpacking (`TC-06`).
   - Added 4 Phase 3.2 suites in `tests/test_phase3.cpp`; passed **113/113 Phase 3 assertions**, **276/276 Phase 2**, and **47,530/47,530 Phase 1** regression assertions.
-- [ ] **3.3 End-to-End Compression & Decompression Orchestrator (`FR-11`, `NFR-02`)**
-  - Wire full `Engine::compress()`, `Engine::compressBaseline()`, and `Engine::decompress()`, verifying 100% byte-for-byte identity across CRLF/LF/empty/binary-edge inputs.
+- [x] **3.3 End-to-End Compression & Decompression Orchestrator (`FR-11`, `NFR-02`)** *(`2026-12-20 18:05:02 +05:00`)*
+  - Implemented concrete `CompressionStats`, `DecompressionStats`, and `CompressionEngine` (`include/core/engine.hpp`, `src/engine.cpp`) wiring `InputHandler`, `PatternDeduplicator`, `IRSerializer`, `LZ77Engine`, and `BinaryFormat` into Intelligent, Baseline, Decompress, Inspect, and Byte-Verification APIs.
+  - Enforced dual integrity gates during decompression (`payload_crc32` before unpacking; `original_size`, `entry_count`, and `original_crc32` before writing output to disk per `NFR-07`).
+  - Added 4 Phase 3.3 integration suites in `tests/test_phase3.cpp`; passed **176/176 Phase 3 assertions**, **276/276 Phase 2**, and **47,530/47,530 Phase 1** regression assertions. On a 1,000-line mixed log (`51,000 B`), Intelligent mode achieved **757 B (67.37×, DR=99.50%)** vs Baseline **1,138 B (44.82×)** — **33.5% smaller than Raw LZ77**.
 
 ---
 
@@ -295,6 +297,36 @@ All deliverables build and run self-contained inside this workspace folder:
 
 - **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p32_*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 3.3 Verification (`2026-12-20 18:05:02 +05:00`)
+- **Scope:** Added `include/core/engine.hpp`, `src/engine.cpp`, and 4 Phase 3.3 integration suites in `tests/test_phase3.cpp`. Strictly stopped at end of Phase 3 (no Phase 4 CLI/dataset/demo files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **End-to-End Benchmark Metric (1,000-line mixed log, 5 templates + exact duplicates):**
+  - `Raw = 51,000 B` | `Baseline (Raw+LZ77) = 1,138 B (44.82x)` | `Intelligent (Dedup+IR+LZ77) = 757 B (67.37x, DR = 99.50%)` (**33.5% smaller than Raw LZ77**)
+- **Regression Suites:**
+  - Phase 1 (`.\bin\ilcde_tests.exe`): **47,530 / 47,530 assertions passed (0 failed)**
+  - Phase 2 (`.\bin\test_phase2.exe`): **276 / 276 assertions passed (0 failed)**
+- **Phase 3 Complete Test Output (`.\bin\test_phase3.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `P3.1 Basic Inputs & Overlapping RLE (FR-09)` | 25 / 25 | 0.3316 | PASS |
+| `P3.1 Incompressible Overhead Bound (TC-04)` | 3 / 3 | 0.3189 | PASS |
+| `P3.1 Multi-Window (~111 KB) Wrap-Around (NFR-01)` | 4 / 4 | 1.1467 | PASS |
+| `P3.1 Phase 2 IR + LZ77 Compound Pipeline` | 8 / 8 | 0.7689 | PASS |
+| `P3.1 Corruption & Bounds Rejection Checks` | 10 / 10 | 0.0025 | PASS |
+| `P3.2 IEEE 802.3 CRC32 Standard Vectors` | 5 / 5 | 0.0021 | PASS |
+| `P3.2 BinaryFormat Modes & Header-Only I/O (FR-10)` | 29 / 29 | 2.7783 | PASS |
+| `P3.2 BinaryFormat Corruption Rejection (TC-06)` | 18 / 18 | 2.2190 | PASS |
+| `P3.2 Full IR + LZ77 + .ilcde Container Round-Trip` | 11 / 11 | 1.6620 | PASS |
+| `P3.3 Engine Intelligent vs Baseline (FR-11..13)` | 27 / 27 | 41.5172 | PASS |
+| `P3.3 Engine Empty (TC-07) & Unique (TC-04) Files` | 16 / 16 | 42.7193 | PASS |
+| `P3.3 Engine Special Chars & Mixed Endings (TC-09)` | 7 / 7 | 21.2407 | PASS |
+| `P3.3 Engine Error & Gate-1/Gate-2 Safety (NFR-07)` | 13 / 13 | 33.4458 | PASS |
+| **Total** | **176 / 176 (0 failed)** | **~148.1536** | **PASS** |
+
+- **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p33_*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -311,6 +343,7 @@ All deliverables build and run self-contained inside this workspace folder:
 | 6 | Phase 2.2 (`2026-12-20 15:08`) | `Preprocessor` failed 2 assertions on `badip=999.1.2.3 five=1.2.3.4.5 ver=1.2.3`. | `match_ipv4` and `match_number` only checked `!is_word_char(s[pos - 1])` at the start boundary. After skipping `999.1` because a `.` followed, the scanner treated `.` as a non-word delimiter and matched trailing segments (`.2.3`, `.4.5`, `.3`) as `{ID}`/`{IP}`. | Added a lookbehind guard (`if (pos >= 2 && s[pos - 1] == '.' && is_ascii_digit(s[pos - 2])) return 0;`) to both `match_ipv4` and `match_number` in `src/preprocessor.cpp`, keeping invalid IPs and multi-dot versions completely intact (147/147 Phase 2 assertions passing). |
 | 7 | Phase 3.1 (`2026-12-20 17:55`) | On the 200-line single-template test sample, `Intelligent (IR+LZ77)` was `1,534 B` vs `Baseline (Raw+LZ77)` at `1,509 B` (+25 B). (Build & all tests passed cleanly on first attempt.) | `IRSerializer` stores a 1-byte VarInt length prefix before each extracted parameter string and a 1-byte record header, plus a small header/template dictionary, which slightly outweighs savings when a tiny 200-line log has only 1 template already fitting inside a single 32 KB LZ77 window. | Recorded transparently per SRS Section 9.4 (which warns against assuming intelligent dedup always beats raw compression on every small/uniform sample). Will compare both across all 4 larger multi-template datasets in Phase 4 (`compare` CLI benchmark) to quantify where dedup wins vs where metadata overhead dominates. |
 | 8 | Phase 3.2 (`2026-12-20 17:59`) | Minor test label inaccuracy from Phase 3.1 (`>120 KB` printed for a `111,160 B` buffer). No build or test failures in Phase 3.2. | Actual constructed string size in `test_lz77_multi_window_large_stream` was `111,160 B` (~3.4× 32 KB windows). | Updated the suite label and comments in `tests/test_phase3.cpp` to `~111 KB` for exact accuracy. |
+| 9 | Phase 3.3 (`2026-12-20 18:05`) | Zero build errors, warnings, or test failures. Confirmed earlier Phase 3.1 finding #7 at scale. | On tiny 200-line single-template logs, IR length prefixes slightly offset dedup savings; on multi-template logs with exact duplicates (1,000 lines, 5 templates), dedup + contiguous parameter grouping dominates. | Verified directly in `test_engine_intelligent_vs_baseline_repetitive`: `Raw = 51,000 B` → `Baseline = 1,138 B (44.82×)` vs `Intelligent = 757 B (67.37×, DR = 99.50%)`, **33.5% smaller than Raw LZ77**. |
 
 ---
 
@@ -333,4 +366,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`a3f8954` | `2026-12-20 15:15:51 +05:00` | `main`**: Phase 2.3 — Implemented `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) and compact `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`), expanded `tests/test_phase2.cpp` (276/276 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed; 58.07% pre-LZ77 IR reduction on 100-line sample), completing Phase 2 and pushing to `origin/main`.
 - **`38a7b11` | `2026-12-20 17:45:03 +05:00` | `main`**: Docs — Added permanent issues/problems/solutions logging rule to `AGENTS.md` and backfilled all 6 Phase 1–2 issues and solutions in `status.md` Section 7. Pushed to `origin/main`.
 - **`2728da8` | `2026-12-20 17:56:28 +05:00` | `main`**: Phase 3.1 — Implemented hash-chain sliding-window `LZ77Engine` (`include/core/lz77.hpp`, `src/lz77.cpp`), `tests/test_phase3.cpp` (50/50 Phase 3.1 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), updated build scripts, logged empirical IR+LZ77 finding in Section 7, and pushed to `origin/main`.
-- **Phase 3.2 (`2026-12-20 17:59:45 +05:00`, `main`)**: Implemented 48-byte `.ilcde` `BinaryFormat` container and IEEE 802.3 CRC32 integrity layer (`include/core/binary_format.hpp`, `src/binary_format.cpp`), expanded `tests/test_phase3.cpp` (113/113 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), committing and pushing to `origin/main`.
+- **`f2bc0c4` | `2026-12-20 18:01:25 +05:00` | `main`**: Phase 3.2 — Implemented 48-byte `.ilcde` `BinaryFormat` container and IEEE 802.3 CRC32 integrity layer (`include/core/binary_format.hpp`, `src/binary_format.cpp`), expanded `tests/test_phase3.cpp` (113/113 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), and pushed to `origin/main`.
+- **Phase 3.3 (`2026-12-20 18:05:02 +05:00`, `main`)**: Implemented `CompressionEngine` end-to-end orchestrator (`include/core/engine.hpp`, `src/engine.cpp`), expanded `tests/test_phase3.cpp` (176/176 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed; 67.37× Intelligent vs 44.82× Baseline on 1,000-line mixed log), completing Phase 3 and pushing to `origin/main`.
