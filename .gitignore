@@ -1,0 +1,22 @@
+# Build outputs and object files
+bin/
+build/
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.so
+*.dll
+
+# Temporary compressed / restored test outputs
+*.ilcde
+*.restored.log
+temp_*/
+tmp_*/
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
