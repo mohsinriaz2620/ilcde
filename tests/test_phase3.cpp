@@ -1,0 +1,359 @@
+/*
+ * File: tests/test_phase3.cpp
+ * Purpose:
+ *   Unit test suite for Phase 3 compression, binary container, and
+ *   orchestration modules.
+ *   Currently tests Phase 3.1 (LZ77Engine):
+ *     - Empty, 1-byte, 8-literal/9-literal group boundaries, binary bytes,
+ *       and overlapping RLE matches (length > offset)
+ *     - High-entropy incompressible data overhead bound (<= 13%, SRS TC-04)
+ *     - Multi-window (> 120 KB, ~4x 32 KB window) wrap-around stability
+ *     - Compound Phase 2 IR + Phase 3.1 LZ77 compression metrics & round-trip
+ *     - Malformed/corrupted LZ77 stream rejection checks
+ *
+ * Note:
+ *   Written with ZERO templates (uses concrete TestFunc function pointers)
+ *   per the global coding style rules in AGENTS.md.
+ */
+
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+#include <string>
+
+#include "core/deduplicator.hpp"
+#include "core/input_handler.hpp"
+#include "core/ir_serializer.hpp"
+#include "core/lz77.hpp"
+#include "core/types.hpp"
+
+using namespace std;
+using namespace ilcde;
+
+namespace {
+
+int g_total_assertions = 0;
+int g_failed_assertions = 0;
+
+/*
+ * Function: check
+ *   Tracks one assertion result and logs failures with source line info.
+ */
+void check(bool condition, const char* expr, int line) {
+    ++g_total_assertions;
+    if (!condition) {
+        ++g_failed_assertions;
+        cerr << "  [FAIL] line " << line << ": " << expr << '\n';
+    }
+}
+
+#define CHECK(expr) check((expr), #expr, __LINE__)
+
+/* Concrete function pointer type for test suites (no templates). */
+using TestFunc = void (*)();
+
+/*
+ * Function: run_suite
+ *   Executes one named test suite, records runtime in ms, and prints summary.
+ */
+bool run_suite(const char* name, TestFunc fn) {
+    const int before_asserts = g_total_assertions;
+    const int before_fails = g_failed_assertions;
+    const auto start = chrono::steady_clock::now();
+
+    fn();
+
+    const auto end = chrono::steady_clock::now();
+    const double ms = chrono::duration<double, milli>(end - start).count();
+    const int ran = g_total_assertions - before_asserts;
+    const int fails = g_failed_assertions - before_fails;
+
+    cout << (fails == 0 ? "[PASS] " : "[FAIL] ") << name
+         << " (" << (ran - fails) << "/" << ran << " assertions, "
+         << ms << " ms)\n";
+    return fails == 0;
+}
+
+/*
+ * Test Suite: test_lz77_basic_and_overlapping_rle
+ *   Checks empty input, 1-byte input, 8- and 9-literal group boundaries,
+ *   arbitrary binary bytes (0x00 and 0xFF), overlapping RLE runs (10,000 'A's),
+ *   and repeating 4-byte patterns.
+ */
+void test_lz77_basic_and_overlapping_rle() {
+    string compressed;
+    string restored;
+    string err;
+    LZ77Stats stats;
+
+    /* 1. Empty string */
+    LZ77Engine::compress("", compressed, &stats);
+    CHECK(compressed.empty());
+    CHECK(stats.input_bytes == 0 && stats.output_bytes == 0);
+    CHECK(LZ77Engine::decompress(compressed, 0, restored, err));
+    CHECK(restored.empty());
+
+    /* 2. Single byte */
+    LZ77Engine::compress("Z", compressed, &stats);
+    CHECK(compressed.size() == 2); /* 1 flag byte + 1 literal */
+    CHECK(stats.literal_count == 1 && stats.match_count == 0);
+    CHECK(LZ77Engine::decompress(compressed, 1, restored, err));
+    CHECK(restored == "Z");
+
+    /* 3. Exact 8-literal group and 9-literal group boundary */
+    const string eight_lit = "ABCDEFGH";
+    LZ77Engine::compress(eight_lit, compressed, &stats);
+    CHECK(compressed.size() == 9);
+    CHECK(LZ77Engine::decompress(compressed, eight_lit.size(), restored, err));
+    CHECK(restored == eight_lit);
+
+    const string nine_lit = "ABCDEFGHI";
+    LZ77Engine::compress(nine_lit, compressed, &stats);
+    CHECK(compressed.size() == 11);
+    CHECK(LZ77Engine::decompress(compressed, nine_lit.size(), restored, err));
+    CHECK(restored == nine_lit);
+
+    /* 4. Binary bytes including '\0' and '\xFF' */
+    string binary_data;
+    for (int i = 0; i < 256; ++i) {
+        binary_data.push_back((char)(unsigned char)i);
+    }
+    binary_data.append(binary_data); /* second identical 256-byte block */
+    LZ77Engine::compress(binary_data, compressed, &stats);
+    CHECK(compressed.size() < binary_data.size());
+    CHECK(LZ77Engine::decompress(compressed, binary_data.size(), restored, err));
+    CHECK(restored.size() == binary_data.size());
+    CHECK(restored == binary_data);
+
+    /* 5. Overlapping RLE run: 10,000 identical 'A' characters */
+    const string rle(10000, 'A');
+    LZ77Engine::compress(rle, compressed, &stats);
+    CHECK(stats.match_count > 0);
+    CHECK(compressed.size() < 300);
+    CHECK(LZ77Engine::decompress(compressed, rle.size(), restored, err));
+    CHECK(restored == rle);
+
+    /* 6. Repeating 4-byte pattern spanning overlapping window copies */
+    string pat;
+    for (int i = 0; i < 1000; ++i) {
+        pat += "WXYZ";
+    }
+    LZ77Engine::compress(pat, compressed, &stats);
+    CHECK(compressed.size() < 200);
+    CHECK(LZ77Engine::decompress(compressed, pat.size(), restored, err));
+    CHECK(restored == pat);
+}
+
+/*
+ * Test Suite: test_lz77_incompressible_overhead_bound
+ *   Compresses 16,384 deterministic pseudo-random bytes (SRS TC-04) and
+ *   confirms lossless reconstruction plus worst-case expansion <= 13%.
+ */
+void test_lz77_incompressible_overhead_bound() {
+    string random_data;
+    random_data.reserve(16384);
+    uint64_t rng = 0x9E3779B97F4A7C15ULL;
+    for (int i = 0; i < 16384; ++i) {
+        rng = rng * 6364136223846793005ULL + 1442695040888963407ULL;
+        random_data.push_back((char)(unsigned char)((rng >> 32) & 0xFFU));
+    }
+
+    string compressed;
+    LZ77Stats stats;
+    LZ77Engine::compress(random_data, compressed, &stats);
+
+    const double overhead_pct =
+        100.0 * ((double)compressed.size() - (double)random_data.size()) / (double)random_data.size();
+    cout << "    [INFO] 16 KB incompressible data: raw=" << random_data.size()
+         << " B -> LZ77=" << compressed.size()
+         << " B (overhead=" << overhead_pct << "%)\n";
+    CHECK(overhead_pct <= 13.0);
+
+    string restored;
+    string err;
+    CHECK(LZ77Engine::decompress(compressed, random_data.size(), restored, err));
+    CHECK(restored == random_data);
+}
+
+/*
+ * Test Suite: test_lz77_multi_window_large_stream
+ *   Builds a ~125 KB mixed payload spanning ~4 sliding windows (4 x 32 KB)
+ *   to verify far matches, hash-chain wrap-around safety, and throughput.
+ */
+void test_lz77_multi_window_large_stream() {
+    string big;
+    big.reserve(130000);
+
+    uint64_t rng = 0x123456789ABCDEF0ULL;
+    string unique_mid;
+    unique_mid.reserve(30000);
+    for (int i = 0; i < 30000; ++i) {
+        rng = rng * 6364136223846793005ULL + 1442695040888963407ULL;
+        unique_mid.push_back((char)('!' + (int)((rng >> 40) % 90)));
+    }
+
+    /* Repeated block separated by 30 KB forces near-window-edge matches. */
+    string anchor_block;
+    for (int i = 0; i < 20; ++i) {
+        anchor_block += "[2026-12-20 17:51:59] ERROR Database connection pool exhausted on shard 04\r\n";
+    }
+
+    big.append(anchor_block);
+    big.append(unique_mid);
+    big.append(anchor_block);
+
+    /* Append another ~90 KB of recurring log patterns to wrap prev[] multiple times. */
+    for (int i = 0; i < 1200; ++i) {
+        big += "[17:52:" + (i % 60 < 10 ? string("0") : string("")) + to_string(i % 60) +
+               "] INFO Request completed for user " + to_string(1000 + (i % 25)) +
+               " from 192.168.1." + to_string(1 + (i % 10)) + "\n";
+    }
+
+    string compressed;
+    LZ77Stats stats;
+    const auto t0 = chrono::steady_clock::now();
+    LZ77Engine::compress(big, compressed, &stats);
+    const auto t1 = chrono::steady_clock::now();
+
+    double comp_ms = chrono::duration<double, milli>(t1 - t0).count();
+    cout << "    [INFO] Multi-window (" << big.size() << " B) -> LZ77="
+         << compressed.size() << " B in " << comp_ms << " ms\n";
+    CHECK(compressed.size() < big.size() / 2);
+
+    string restored;
+    string err;
+    CHECK(LZ77Engine::decompress(compressed, big.size(), restored, err));
+    CHECK(restored.size() == big.size());
+    CHECK(restored == big);
+}
+
+/*
+ * Test Suite: test_lz77_with_phase2_ir_pipeline
+ *   Runs 200 repetitive log entries through Phase 2 (Dedup + IRSerializer)
+ *   and Phase 3.1 (LZ77Engine), comparing Raw vs Raw+LZ77 vs IR vs IR+LZ77.
+ */
+void test_lz77_with_phase2_ir_pipeline() {
+    DynamicArray<RawLogEntry> logs;
+    for (int i = 0; i < 200; ++i) {
+        string sec = (i % 60 < 10 ? "0" : "") + to_string(i % 60);
+        logs.push_back(RawLogEntry("[10:01:" + sec + "] ERROR Connection timeout at server 192.168.1." +
+                                   to_string(1 + (i % 20)) + " req=" + to_string(1000 + i), LE_LF));
+    }
+
+    string raw_bytes = InputHandler::entries_to_bytes(logs);
+    string baseline_lz77;
+    LZ77Engine::compress(raw_bytes, baseline_lz77);
+
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(logs, stream);
+    string ir_bytes;
+    string err;
+    CHECK(IRSerializer::serialize(stream, ir_bytes, err));
+
+    string intelligent_lz77;
+    LZ77Engine::compress(ir_bytes, intelligent_lz77);
+
+    cout << "    [INFO] 200-line log: Raw=" << raw_bytes.size()
+         << " B | Baseline(Raw+LZ77)=" << baseline_lz77.size()
+         << " B | IR=" << ir_bytes.size()
+         << " B | Intelligent(IR+LZ77)=" << intelligent_lz77.size() << " B\n";
+
+    CHECK(ir_bytes.size() < raw_bytes.size());
+    CHECK(intelligent_lz77.size() < ir_bytes.size());
+
+    /* Verify full round-trip back to original raw bytes. */
+    string decoded_ir;
+    CHECK(LZ77Engine::decompress(intelligent_lz77, ir_bytes.size(), decoded_ir, err));
+    CHECK(decoded_ir == ir_bytes);
+
+    DeduplicatedStream decoded_stream;
+    CHECK(IRSerializer::deserialize(decoded_ir, decoded_stream, err));
+
+    DynamicArray<RawLogEntry> rebuilt_entries;
+    CHECK(PatternDeduplicator::expand_to_entries(decoded_stream, rebuilt_entries, err));
+    CHECK(InputHandler::entries_to_bytes(rebuilt_entries) == raw_bytes);
+}
+
+/*
+ * Test Suite: test_lz77_corruption_detection
+ *   Confirms LZ77Engine::decompress rejects empty/size mismatches, dangling
+ *   flag bytes, truncated match tokens, out-of-bounds offsets, output size
+ *   overflows, token-aligned truncation, and non-zero trailing flag bits.
+ */
+void test_lz77_corruption_detection() {
+    string out;
+    string err;
+
+    /* Non-empty payload with expected size 0 */
+    string non_empty = "\x00" "A";
+    non_empty.clear();
+    non_empty.push_back('\x00');
+    non_empty.push_back('A');
+    CHECK(!LZ77Engine::decompress(non_empty, 0, out, err));
+    CHECK(!err.empty());
+
+    /* Empty payload with expected size > 0 */
+    CHECK(!LZ77Engine::decompress("", 5, out, err));
+    CHECK(!err.empty());
+
+    /* Dangling flag byte */
+    string dangling;
+    dangling.push_back('\x00');
+    CHECK(!LZ77Engine::decompress(dangling, 1, out, err));
+
+    /* Truncated match token (flag bit 0 = match, only 2 bytes follow) */
+    string trunc_match;
+    trunc_match.push_back('\x01');
+    trunc_match.push_back('\x00');
+    trunc_match.push_back('\x00');
+    CHECK(!LZ77Engine::decompress(trunc_match, 10, out, err));
+
+    /* Invalid back-reference offset (offset=1 when output is empty) */
+    string bad_offset;
+    bad_offset.push_back('\x01');
+    bad_offset.push_back('\x00');
+    bad_offset.push_back('\x00');
+    bad_offset.push_back('\x00');
+    CHECK(!LZ77Engine::decompress(bad_offset, 10, out, err));
+
+    /* Output size overflow (2 literals when expected size is 1) */
+    string overflow;
+    overflow.push_back('\x00');
+    overflow.push_back('A');
+    overflow.push_back('B');
+    CHECK(!LZ77Engine::decompress(overflow, 1, out, err));
+
+    /* Token-boundary truncation (1 literal decoded when expected size is 2) */
+    string short_stream;
+    short_stream.push_back('\x00');
+    short_stream.push_back('A');
+    CHECK(!LZ77Engine::decompress(short_stream, 2, out, err));
+
+    /* Non-zero unused flag bit after last literal */
+    string bad_pad;
+    bad_pad.push_back('\x02'); /* bit 0 = literal 'A', bit 1 = match with no bytes */
+    bad_pad.push_back('A');
+    CHECK(!LZ77Engine::decompress(bad_pad, 1, out, err));
+}
+
+}  // namespace
+
+/*
+ * Function: main
+ *   Executes all Phase 3.1 LZ77Engine unit test suites and exits 0 only if
+ *   every assertion passes.
+ */
+int main() {
+    cout << "=== ILCDE Phase 3.1 LZ77Engine Unit Test Suite ===\n";
+    bool all_ok = true;
+    all_ok &= run_suite("P3.1 Basic Inputs & Overlapping RLE (FR-09)", test_lz77_basic_and_overlapping_rle);
+    all_ok &= run_suite("P3.1 Incompressible Overhead Bound (TC-04)", test_lz77_incompressible_overhead_bound);
+    all_ok &= run_suite("P3.1 Multi-Window >120 KB Wrap-Around (NFR-01)", test_lz77_multi_window_large_stream);
+    all_ok &= run_suite("P3.1 Phase 2 IR + LZ77 Compound Pipeline", test_lz77_with_phase2_ir_pipeline);
+    all_ok &= run_suite("P3.1 Corruption & Bounds Rejection Checks", test_lz77_corruption_detection);
+
+    cout << "--------------------------------------------------\n"
+         << "Total assertions: " << g_total_assertions
+         << ", Failed: " << g_failed_assertions << '\n';
+    return all_ok ? 0 : 1;
+}

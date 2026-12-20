@@ -25,7 +25,11 @@ echo "[BUILD] Compiling ilcde_tests..."
 if [[ -f "${PROJECT_ROOT}/tests/test_phase2.cpp" ]]; then
     echo "[BUILD] Compiling test_phase2..."
     "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_phase2.cpp" -o "${BIN_DIR}/test_phase2"
-    echo "[BUILD] Success: ${BIN_DIR}/ilcde, ${BIN_DIR}/ilcde_tests, and ${BIN_DIR}/test_phase2"
-else
-    echo "[BUILD] Success: ${BIN_DIR}/ilcde and ${BIN_DIR}/ilcde_tests"
 fi
+
+if [[ -f "${PROJECT_ROOT}/tests/test_phase3.cpp" ]]; then
+    echo "[BUILD] Compiling test_phase3..."
+    "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_phase3.cpp" -o "${BIN_DIR}/test_phase3"
+fi
+
+echo "[BUILD] Success: all targets built in ${BIN_DIR}"

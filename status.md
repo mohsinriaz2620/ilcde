@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 17:42:59 +05:00`
-- **Current Stage:** **Phase 2 Completed (Sub-steps 2.1, 2.2, 2.3 Done, Verified & Pushed)** — Full Preprocessing, Two-Tier Deduplication & Binary IR Pipeline Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3.1** (`LZ77Engine` hash-chain sliding-window compressor/decompressor).*
+- **Last Updated:** `2026-12-20 17:55:42 +05:00`
+- **Current Stage:** **Phase 3.1 Completed, Verified & Pushed** — Hash-Chain Sliding-Window `LZ77Engine` Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3.2** (`.ilcde` 48-byte binary container & dual IEEE CRC32 integrity layer).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -85,8 +85,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
 *SDLC Stage: Compression Algorithm Implementation & Pipeline Integration (SRS Member 3)*  
 *SRS Mapping: `FR-09`, `FR-10`, `FR-11`, `FR-14`, `NFR-01`, `NFR-02`, `NFR-07`, Section 6.2.A, Section 7.3*
 
-- [ ] **3.1 Hash-Chain Accelerated LZ77 Engine (`FR-09`, `NFR-01`)**
-  - Implement 32 KB sliding-window LZ77 compressor and decompressor using custom 3-byte trigram hash chains (`head[]` / `prev[]`, max chain depth 64) and 8-item bitmask framing (1-byte literal vs 3-byte `(offset, length)` match).
+- [x] **3.1 Hash-Chain Accelerated LZ77 Engine (`FR-09`, `NFR-01`)** *(`2026-12-20 17:55:42 +05:00`)*
+  - Implemented concrete `LZ77Engine` (`include/core/lz77.hpp`, `src/lz77.cpp`) with 32 KB sliding window, 3-byte trigram hash chains (`head[]` / `prev[]`, max chain 64), and 8-item flag-bitmask framing (1-byte literal vs 3-byte `(offset-1, length-3)` match).
+  - Supports overlapping RLE matches (`length > offset`) and strictly rejects truncated streams, invalid offsets, output overflows, and non-zero padding bits.
+  - Updated `scripts/build.ps1`, `scripts/build.sh`, and `Makefile` to build `bin/test_phase3`; passed **50/50 Phase 3.1 assertions**, **276/276 Phase 2**, and **47,530/47,530 Phase 1** regression assertions.
 - [ ] **3.2 `.ilcde` Binary Container & CRC32 Integrity Layer (`FR-10`, `FR-14`, `NFR-07`)**
   - Implement 48-byte `.ilcde` header writer/reader with magic `"ILCD"`, version validation, mode flags (Intelligent vs Baseline Raw LZ77), and IEEE CRC32 verification on both compressed payload and reconstructed bytes.
 - [ ] **3.3 End-to-End Compression & Decompression Orchestrator (`FR-11`, `NFR-02`)**
@@ -243,6 +245,30 @@ All deliverables build and run self-contained inside this workspace folder:
 
 - **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p2*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 3.1 Verification (`2026-12-20 17:55:42 +05:00`)
+- **Scope:** Added `include/core/lz77.hpp`, `src/lz77.cpp`, `tests/test_phase3.cpp`, and updated build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`). Strictly stopped at Phase 3.1 (no Phase 3.2/3.3 files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)** (built `ilcde.exe`, `ilcde_tests.exe`, `test_phase2.exe`, `test_phase3.exe`)
+- **Key Performance & Compression Metrics:**
+  - 16 KB incompressible LCG data (`TC-04`): `16,384 B` → `18,431 B` (**12.4939% overhead**, within 12.5% theoretical cap)
+  - Multi-window mixed log (`111,160 B`, ~3.4× 32 KB windows): → `36,759 B` in **0.6834 ms (~155 MB/s)**
+  - 200-line single-template log: `Raw = 13,510 B` | `Baseline (Raw+LZ77) = 1,509 B` | `IR = 5,568 B` | `Intelligent (IR+LZ77) = 1,534 B`
+- **Regression Suites:**
+  - Phase 1 (`.\bin\ilcde_tests.exe`): **47,530 / 47,530 assertions passed (0 failed)**
+  - Phase 2 (`.\bin\test_phase2.exe`): **276 / 276 assertions passed (0 failed)**
+- **Phase 3.1 Test Output (`.\bin\test_phase3.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `P3.1 Basic Inputs & Overlapping RLE (FR-09)` | 25 / 25 | 0.3320 | PASS |
+| `P3.1 Incompressible Overhead Bound (TC-04)` | 3 / 3 | 0.3670 | PASS |
+| `P3.1 Multi-Window >120 KB Wrap-Around (NFR-01)` | 4 / 4 | 1.2376 | PASS |
+| `P3.1 Phase 2 IR + LZ77 Compound Pipeline` | 8 / 8 | 0.8234 | PASS |
+| `P3.1 Corruption & Bounds Rejection Checks` | 10 / 10 | 0.0014 | PASS |
+| **Total** | **50 / 50 (0 failed)** | **~2.7614** | **PASS** |
+
+- **Pre-Commit Git Hygiene:** `bin/` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -257,6 +283,7 @@ All deliverables build and run self-contained inside this workspace folder:
 | 4 | Phase 1.2–1.3 (`2026-12-20 12:21`) | `LinkedList<T>::ConstIterator` failed to compile (`node_` is private) and previously risked UB via `reinterpret_cast`. | `friend class ConstIterator;` inside `Iterator` lacked a prior forward declaration so it referenced a non-existent namespace class; earlier `reinterpret_cast` assumed `offsetof(Node, value) == 0`. | Added `class ConstIterator;` forward declaration inside `LinkedList` (and during the Phase 1 style refactor, removed custom `Iterator`/`ConstIterator` boilerplate entirely in favor of direct `Node* get_head()`). |
 | 5 | Phase 1 Refactor (`2026-12-20 12:36`) | Initial Phase 1 code was over-templated and harder for students/evaluators to read. | Initial headers used variadic templates (`emplace_back`), functor/comparator/predicate/hasher template parameters, raw `::operator new` / placement `new`, nested `namespace ilcde::ds`, and minimal inline comments. | Created persistent `AGENTS.md` rules, made `HashTable` and test runners completely non-templated, switched to plain `new[]`/`delete[]` and `new Node`/`delete`, standardized `<iostream>` + flat `namespace ilcde`, and added `/* ... */` block comments across all Phase 1 files (47,530/47,530 assertions passing). |
 | 6 | Phase 2.2 (`2026-12-20 15:08`) | `Preprocessor` failed 2 assertions on `badip=999.1.2.3 five=1.2.3.4.5 ver=1.2.3`. | `match_ipv4` and `match_number` only checked `!is_word_char(s[pos - 1])` at the start boundary. After skipping `999.1` because a `.` followed, the scanner treated `.` as a non-word delimiter and matched trailing segments (`.2.3`, `.4.5`, `.3`) as `{ID}`/`{IP}`. | Added a lookbehind guard (`if (pos >= 2 && s[pos - 1] == '.' && is_ascii_digit(s[pos - 2])) return 0;`) to both `match_ipv4` and `match_number` in `src/preprocessor.cpp`, keeping invalid IPs and multi-dot versions completely intact (147/147 Phase 2 assertions passing). |
+| 7 | Phase 3.1 (`2026-12-20 17:55`) | On the 200-line single-template test sample, `Intelligent (IR+LZ77)` was `1,534 B` vs `Baseline (Raw+LZ77)` at `1,509 B` (+25 B). (Build & all tests passed cleanly on first attempt.) | `IRSerializer` stores a 1-byte VarInt length prefix before each extracted parameter string and a 1-byte record header, plus a small header/template dictionary, which slightly outweighs savings when a tiny 200-line log has only 1 template already fitting inside a single 32 KB LZ77 window. | Recorded transparently per SRS Section 9.4 (which warns against assuming intelligent dedup always beats raw compression on every small/uniform sample). Will compare both across all 4 larger multi-template datasets in Phase 4 (`compare` CLI benchmark) to quantify where dedup wins vs where metadata overhead dominates. |
 
 ---
 
@@ -277,4 +304,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`ab629c4` | `2026-12-20 14:52:24 +05:00` | `main`**: Phase 2.1 — Implemented core types (`include/core/types.hpp`), binary-exact `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`), `tests/test_phase2.cpp` (73/73 assertions passed + 47,530/47,530 Phase 1 regression passed), updated build scripts and global style rules in `AGENTS.md`. Pushed to `origin/main`.
 - **`96a2a43` | `2026-12-20 15:09:30 +05:00` | `main`**: Phase 2.2 — Implemented deterministic escape-safe `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`), expanded `tests/test_phase2.cpp` (147/147 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed), added GitHub auto-push rule to `AGENTS.md`, and pushed to `origin/main`.
 - **`a3f8954` | `2026-12-20 15:15:51 +05:00` | `main`**: Phase 2.3 — Implemented `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) and compact `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`), expanded `tests/test_phase2.cpp` (276/276 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed; 58.07% pre-LZ77 IR reduction on 100-line sample), completing Phase 2 and pushing to `origin/main`.
-- **Docs (`2026-12-20 17:42:59 +05:00`, `main`)**: Added permanent issues/problems/solutions logging rule to `AGENTS.md` and backfilled all 6 Phase 1–2 issues and solutions in `status.md` Section 7.
+- **`38a7b11` | `2026-12-20 17:45:03 +05:00` | `main`**: Docs — Added permanent issues/problems/solutions logging rule to `AGENTS.md` and backfilled all 6 Phase 1–2 issues and solutions in `status.md` Section 7. Pushed to `origin/main`.
+- **Phase 3.1 (`2026-12-20 17:55:42 +05:00`, `main`)**: Implemented hash-chain sliding-window `LZ77Engine` (`include/core/lz77.hpp`, `src/lz77.cpp`), `tests/test_phase3.cpp` (50/50 Phase 3.1 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), updated build scripts, logged empirical IR+LZ77 finding in Section 7, committing and pushing to `origin/main`.

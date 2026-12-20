@@ -13,6 +13,7 @@ $LibSrcFiles = @($SrcFiles | Where-Object { (Split-Path $_ -Leaf) -ne "main.cpp"
 $AppOut = Join-Path $BinDir "ilcde.exe"
 $DsTestOut = Join-Path $BinDir "ilcde_tests.exe"
 $P2TestOut = Join-Path $BinDir "test_phase2.exe"
+$P3TestOut = Join-Path $BinDir "test_phase3.exe"
 
 Write-Host "[BUILD] Compiling ilcde.exe..."
 $AppArgs = @($Flags) + $SrcFiles + @("-o", $AppOut)
@@ -37,7 +38,16 @@ if (Test-Path $P2TestSrc) {
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to build test_phase2.exe (exit code $LASTEXITCODE)"
     }
-    Write-Host "[BUILD] Success: $AppOut, $DsTestOut, and $P2TestOut"
-} else {
-    Write-Host "[BUILD] Success: $AppOut and $DsTestOut"
 }
+
+$P3TestSrc = Join-Path $ProjectRoot "tests\test_phase3.cpp"
+if (Test-Path $P3TestSrc) {
+    Write-Host "[BUILD] Compiling test_phase3.exe..."
+    $P3TestArgs = @($Flags) + $LibSrcFiles + @($P3TestSrc, "-o", $P3TestOut)
+    & $Compiler @P3TestArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build test_phase3.exe (exit code $LASTEXITCODE)"
+    }
+}
+
+Write-Host "[BUILD] Success: all targets built in $BinDir"
