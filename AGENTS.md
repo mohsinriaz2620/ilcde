@@ -41,7 +41,7 @@ These rules apply to **every file and every phase** in this repository. All agen
 - Before committing any work to local Git:
   1. Build with strict flags: `g++ -std=c++17 -O3 -Wall -Wextra -Werror -Iinclude` (zero warnings, zero errors).
   2. Run all relevant unit/system tests (including regression tests from prior phases) and verify 100% pass.
-  3. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), test metrics, and fixes inside `status.md`.
+  3. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), test metrics, and **every issue, bug, build error, environment limitation, or design problem encountered — along with its root cause and exact solution — inside the "Issues, Problems & Solutions Log" section of `status.md`**.
   4. Run `git status` and `git diff --stat` to confirm clean staging and that `bin/` stays ignored.
   5. Commit cleanly to local Git (`main`). Each commit retains its own timestamp and counts per day when pushed to GitHub.
   6. **Push to GitHub (`git push origin main`)** after every verified sub-phase / phase commit whenever `origin` is configured.

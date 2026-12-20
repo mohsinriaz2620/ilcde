@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 15:15:11 +05:00`
+- **Last Updated:** `2026-12-20 17:42:59 +05:00`
 - **Current Stage:** **Phase 2 Completed (Sub-steps 2.1, 2.2, 2.3 Done, Verified & Pushed)** — Full Preprocessing, Two-Tier Deduplication & Binary IR Pipeline Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3** (Sub-steps 3.1–3.3: LZ77 Engine, `.ilcde` Container + CRC32, End-to-End Orchestrator).*
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3.1** (`LZ77Engine` hash-chain sliding-window compressor/decompressor).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -26,6 +26,7 @@ Stored permanently in `AGENTS.md` (auto-loaded by Antigravity on every turn) and
 2. **Standard Libraries & Namespaces:** Include standard headers such as `<iostream>`, `<fstream>`, and `<string>` (with `cout`-based `print()` / `print_stats()` / `print_summary()` helpers). Use a single flat `namespace ilcde` (`using namespace std;` inside `namespace ilcde` in headers; `using namespace std;` and `using namespace ilcde;` in `.cpp` and test files).
 3. **Explanatory Block Comments (`/* ... */`):** Every `.hpp` and `.cpp` file must start with a structured `/* ... */` header comment (purpose, SRS mapping, key idea, complexity), and every class, struct, and non-trivial method must have clear `/* ... */` block comments explaining the logic.
 4. **Phase Gate, Separate Sub-Phase Commits & Auto-Push:** Never move past the current phase or sub-phase without explicit user approval. For multi-part phases (like Phase 2's `2.1`, `2.2`, `2.3`), make a **separate verified, timestamped Git commit** for each sub-part. Always build with `-Wall -Wextra -Werror`, run tests, log exact timestamps (`YYYY-MM-DD HH:MM:SS +05:00`), check `git status` / `git diff --stat` before committing, and **push to GitHub (`git push origin main`) after every verified commit**.
+5. **Issues, Problems & Solutions Logging Rule:** Every issue, bug, build error, environment limitation, or design problem faced in any phase/sub-phase — together with its root cause and exact solution — **must** be documented in the **Issues, Problems & Solutions Log** section of `status.md`.
 
 ---
 
@@ -244,12 +245,27 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ---
 
-## 7. Agent Handoff & Git Commit Protocol
+## 7. Issues, Problems & Solutions Log
+
+> Every bug, compiler/build error, environment limitation, or design issue faced across Phases 1–4 is logged here with its root cause and exact resolution.
+
+| # | Phase / Date | Problem / Issue Encountered | Root Cause | Solution Applied |
+|---|---|---|---|---|
+| 1 | Phase 1.1 (`2026-12-20`) | `cmake` and `make` were not available on Windows `PATH`. | MSYS2/MinGW-w64 provided `g++` 15.2.0 only without CMake/Make binaries. | Added native Windows `scripts/build.ps1` invoking `g++` directly alongside `Makefile` and `scripts/build.sh` for Linux portability. |
+| 2 | Phase 1.1 (`2026-12-20`) | `fatal: Unable to create '.git/index.lock': Permission denied` when running mutating Git commands. | Standard command sandbox restricts writes to `.git/index.lock` and `.git/config`. | Kept read-only Git checks (`status`, `diff`, `log`), builds, and test runs inside the sandbox, and executed mutating Git commands (`add`, `commit`, `remote`, `push`) individually outside the sandbox. |
+| 3 | Phase 1.2–1.3 (`2026-12-20 12:21`) | `scripts/build.ps1` failed linking `ilcde.exe` with `ld.exe: cannot find D`, `:`, `\`, `B`, `S`, ... | With only one source file (`src/main.cpp`), PowerShell returned a scalar string instead of an array, causing `@SrcFiles` splatting to split the path character-by-character into separate compiler arguments. | Wrapped `Get-ChildItem` and filter pipelines in `@(...)` arrays and explicitly built `$AppArgs = @($Flags) + $SrcFiles + @("-o", $AppOut)` (and same for test targets). |
+| 4 | Phase 1.2–1.3 (`2026-12-20 12:21`) | `LinkedList<T>::ConstIterator` failed to compile (`node_` is private) and previously risked UB via `reinterpret_cast`. | `friend class ConstIterator;` inside `Iterator` lacked a prior forward declaration so it referenced a non-existent namespace class; earlier `reinterpret_cast` assumed `offsetof(Node, value) == 0`. | Added `class ConstIterator;` forward declaration inside `LinkedList` (and during the Phase 1 style refactor, removed custom `Iterator`/`ConstIterator` boilerplate entirely in favor of direct `Node* get_head()`). |
+| 5 | Phase 1 Refactor (`2026-12-20 12:36`) | Initial Phase 1 code was over-templated and harder for students/evaluators to read. | Initial headers used variadic templates (`emplace_back`), functor/comparator/predicate/hasher template parameters, raw `::operator new` / placement `new`, nested `namespace ilcde::ds`, and minimal inline comments. | Created persistent `AGENTS.md` rules, made `HashTable` and test runners completely non-templated, switched to plain `new[]`/`delete[]` and `new Node`/`delete`, standardized `<iostream>` + flat `namespace ilcde`, and added `/* ... */` block comments across all Phase 1 files (47,530/47,530 assertions passing). |
+| 6 | Phase 2.2 (`2026-12-20 15:08`) | `Preprocessor` failed 2 assertions on `badip=999.1.2.3 five=1.2.3.4.5 ver=1.2.3`. | `match_ipv4` and `match_number` only checked `!is_word_char(s[pos - 1])` at the start boundary. After skipping `999.1` because a `.` followed, the scanner treated `.` as a non-word delimiter and matched trailing segments (`.2.3`, `.4.5`, `.3`) as `{ID}`/`{IP}`. | Added a lookbehind guard (`if (pos >= 2 && s[pos - 1] == '.' && is_ascii_digit(s[pos - 2])) return 0;`) to both `match_ipv4` and `match_number` in `src/preprocessor.cpp`, keeping invalid IPs and multi-dot versions completely intact (147/147 Phase 2 assertions passing). |
+
+---
+
+## 8. Agent Handoff & Git Commit Protocol
 
 1. Before starting work, check **Section 1** and **Section 3** of `status.md` and follow all coding style rules in `AGENTS.md`.
 2. Record exact local timestamps (`YYYY-MM-DD HH:MM:SS +05:00`) for every completed sub-step and log entry.
 3. Implement only the active phase/sub-step (never advance phases without user approval), compile with `-std=c++17 -O3 -Wall -Wextra -Werror`, and run all relevant unit/system tests.
-4. Log exact compiler, build, and test verification results in **Section 6 (Verification & Test Results Log)** of `status.md`, and update checkboxes in **Section 3**.
+4. Log exact compiler, build, and test verification results in **Section 6 (Verification & Test Results Log)**, log **every issue/problem faced and its solution** in **Section 7 (Issues, Problems & Solutions Log)**, and update checkboxes in **Section 3**.
 5. Run `git status` and `git diff --stat` to verify no untracked binaries, temp outputs, or unintended files exist **before** committing to local Git.
 6. Stage and commit changes to local Git (`git add ...` then `git commit -m "Phase X.Y: ..."`), then push to GitHub (`git push origin main`) after every verified commit when `origin` is configured. Each commit preserves its own timestamp and counts per day on GitHub.
 
@@ -260,4 +276,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`9075e99` | `2026-12-20 12:57:34 +05:00` | `main`**: Docs — Linked GitHub remote `origin` (`https://github.com/mohsinriaz2620/ilcde.git`), updated `status.md`, and pushed `main` upstream.
 - **`ab629c4` | `2026-12-20 14:52:24 +05:00` | `main`**: Phase 2.1 — Implemented core types (`include/core/types.hpp`), binary-exact `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`), `tests/test_phase2.cpp` (73/73 assertions passed + 47,530/47,530 Phase 1 regression passed), updated build scripts and global style rules in `AGENTS.md`. Pushed to `origin/main`.
 - **`96a2a43` | `2026-12-20 15:09:30 +05:00` | `main`**: Phase 2.2 — Implemented deterministic escape-safe `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`), expanded `tests/test_phase2.cpp` (147/147 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed), added GitHub auto-push rule to `AGENTS.md`, and pushed to `origin/main`.
-- **Phase 2.3 (`2026-12-20 15:15:11 +05:00`, `main`)**: Implemented `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) and compact `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`), expanded `tests/test_phase2.cpp` (276/276 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed; 58.07% pre-LZ77 IR reduction on 100-line sample), completing Phase 2 and pushing to `origin/main`.
+- **`a3f8954` | `2026-12-20 15:15:51 +05:00` | `main`**: Phase 2.3 — Implemented `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) and compact `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`), expanded `tests/test_phase2.cpp` (276/276 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed; 58.07% pre-LZ77 IR reduction on 100-line sample), completing Phase 2 and pushing to `origin/main`.
+- **Docs (`2026-12-20 17:42:59 +05:00`, `main`)**: Added permanent issues/problems/solutions logging rule to `AGENTS.md` and backfilled all 6 Phase 1–2 issues and solutions in `status.md` Section 7.
