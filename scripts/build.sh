@@ -32,4 +32,9 @@ if [[ -f "${PROJECT_ROOT}/tests/test_phase3.cpp" ]]; then
     "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_phase3.cpp" -o "${BIN_DIR}/test_phase3"
 fi
 
+if [[ -f "${PROJECT_ROOT}/tests/test_system.cpp" ]]; then
+    echo "[BUILD] Compiling test_system..."
+    "${CXX}" "${CXXFLAGS[@]}" "${LIB_SRC_FILES[@]}" "${PROJECT_ROOT}/tests/test_system.cpp" -o "${BIN_DIR}/test_system"
+fi
+
 echo "[BUILD] Success: all targets built in ${BIN_DIR}"

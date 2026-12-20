@@ -14,6 +14,7 @@ $AppOut = Join-Path $BinDir "ilcde.exe"
 $DsTestOut = Join-Path $BinDir "ilcde_tests.exe"
 $P2TestOut = Join-Path $BinDir "test_phase2.exe"
 $P3TestOut = Join-Path $BinDir "test_phase3.exe"
+$SysTestOut = Join-Path $BinDir "test_system.exe"
 
 Write-Host "[BUILD] Compiling ilcde.exe..."
 $AppArgs = @($Flags) + $SrcFiles + @("-o", $AppOut)
@@ -47,6 +48,16 @@ if (Test-Path $P3TestSrc) {
     & $Compiler @P3TestArgs
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to build test_phase3.exe (exit code $LASTEXITCODE)"
+    }
+}
+
+$SysTestSrc = Join-Path $ProjectRoot "tests\test_system.cpp"
+if (Test-Path $SysTestSrc) {
+    Write-Host "[BUILD] Compiling test_system.exe..."
+    $SysTestArgs = @($Flags) + $LibSrcFiles + @($SysTestSrc, "-o", $SysTestOut)
+    & $Compiler @SysTestArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build test_system.exe (exit code $LASTEXITCODE)"
     }
 }
 

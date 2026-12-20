@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 20:46:02 +05:00`
-- **Current Stage:** **Phase 4.2 Completed, Verified & Pushed** — Menu-Driven `ConsoleMenu` & Live DSA Operations Explorer Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4.3** (5 curated benchmark datasets + automated `TC-01..TC-10` system test suite grouped into Normal / Boundary / Invalid-Input).*
+- **Last Updated:** `2026-12-20 22:50:32 +05:00`
+- **Current Stage:** **Phase 4.3 Completed, Verified & Pushed** — 5 Curated Datasets & Automated `TC-01..TC-10` Suite Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 4.4** (Automated `demo.ps1`/`demo.sh`, `README.md`, and `docs/TEST_REPORT.md` — Final Deliverable).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -113,9 +113,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
   - Implemented concrete `ConsoleMenu` (`include/cli/console_menu.hpp`, `src/console_menu.cpp`) with zero templates and strict `getline`-based input validation (handles empty lines, non-numeric text, out-of-range integers, bad file paths, and clean EOF exit without crash or loop lock).
   - Added interactive **DSA Operations Explorer** submenu (Option 6) demonstrating live **Insert**, **Search**, **Update**, **Delete** (`HashTable` + `LinkedList` chain removal), **Traverse & Rank** (`merge_sort`), **FIFO Queue** file loading, **LIFO Stack** operation history, and `HashTable` bucket/load-factor stats, plus Option 7 **Data Structure Justifications & Time Complexity Analysis**.
   - Wired `CLIApp` so `ilcde` (no arguments) and `ilcde menu` launch the interactive console UI while keeping direct CLI subcommands intact. Passed all Phase 1–3 regressions (**47,982/47,982 assertions**) and full scripted interactive verification (exit `0`).
-- [ ] **4.3 Benchmark Datasets & Automated `TC-01`..`TC-10` Suite (Normal / Boundary / Invalid-Input — SRS Sec 9 & Expectation #6)**
-  - Generate 5 curated datasets in `datasets/` (`00_srs_example.log` + 4 SRS Section 9.4 categories).
-  - Implement and pass `tests/test_system.cpp` explicitly grouping `TC-01`..`TC-10` (plus multi-MB `TC-08` stress test) into **Normal**, **Boundary**, and **Invalid-Input** scenarios.
+- [x] **4.3 Benchmark Datasets & Automated `TC-01`..`TC-10` Suite (Normal / Boundary / Invalid-Input — SRS Sec 9 & Expectation #6)** *(`2026-12-20 22:50:32 +05:00`)*
+  - Created 5 curated datasets in `datasets/` (`00_srs_example.log`, `01_highly_repetitive.log`, `02_template_variables.log`, `03_mostly_unique.log`, `04_mixed_realistic.log`, ~379 KB total).
+  - Implemented `tests/test_system.cpp` (zero templates, 12 suites covering `TC-01..TC-10` + CLI + `ConsoleMenu` CRUD/traversal) explicitly grouped into **Normal**, **Boundary**, and **Invalid-Input** scenarios; updated `scripts/build.ps1`, `scripts/build.sh`, and `Makefile`.
+  - Passed **137/137 system assertions** (0 failures) plus all Phase 1–3 regressions (**48,119/48,119 total assertions across all 4 test binaries**). `TC-08` compressed `2,236,000 B` → `2,664 B` (**839.34×**, `99.88%` saved, `37.27 MB/s` comp / `54.08 MB/s` decomp).
 - [ ] **4.4 Automated Demo Script & Final Documentation (SRS Sec 12 & Expectations #2 & #5)**
   - Create `scripts/demo.ps1` / `scripts/demo.sh` running the automated end-to-end showcase (SRS walkthrough, SHA-256 byte-exact proof, 4-dataset benchmark matrix, all test binaries).
   - Write `README.md` and `docs/TEST_REPORT.md` including the **Data Structure Justification Matrix** and complete **Time & Space Complexity Analysis**.
@@ -370,6 +371,44 @@ All deliverables build and run self-contained inside this workspace folder:
   - Piped EOF test (`"" | .\bin\ilcde.exe menu`): clean exit message and exit code `0`.
 - **Pre-Commit Git Hygiene:** `bin/tmp_p42_*` deleted; `bin/` and `DSA_Project_Ideas.docx` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 4.3 Verification (`2026-12-20 22:50:32 +05:00`)
+- **Scope:** Added 5 curated datasets (`datasets/00..04_*.log`), `tests/test_system.cpp` (12 suites explicitly grouped under Normal, Boundary, and Invalid-Input), and updated build scripts (`scripts/build.ps1`, `scripts/build.sh`, `Makefile`). Strictly stopped at Phase 4.3 (no Phase 4.4 demo/README/TEST_REPORT files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)** (all 5 binaries built)
+- **Regression Suites:**
+  - Phase 1 (`.\bin\ilcde_tests.exe`): **47,530 / 47,530 assertions passed (0 failed)**
+  - Phase 2 (`.\bin\test_phase2.exe`): **276 / 276 assertions passed (0 failed)**
+  - Phase 3 (`.\bin\test_phase3.exe`): **176 / 176 assertions passed (0 failed)**
+- **4-Dataset `TC-10` Benchmark Matrix (`BenchmarkRunner`):**
+
+| Dataset | Raw Size | IR Size | Baseline (Raw LZ77) | Intelligent (ILCDE) | Dedup Rate |
+|---|---|---|---|---|---|
+| `01_highly_repetitive.log` | 114,657 B | 2,052 B | 1,839 B (62.35×) | **504 B (227.49×)** | 99.63% |
+| `02_template_variables.log` | 92,591 B | 43,791 B | 20,622 B (4.49×) | **20,276 B (4.57×)** | 99.17% |
+| `03_mostly_unique.log` | 35,628 B | 36,420 B | **11,850 B (3.01×)** | 12,923 B (2.76×) | 0.00% |
+| `04_mixed_realistic.log` | 136,368 B | 52,294 B | 19,489 B (7.00×) | **18,857 B (7.23×)** | 94.80% |
+
+- **Stress Test (`TC-08`, 40,000 lines):** `2,236,000 B` → `2,664 B` (**839.34×**, `99.88%` saved, **37.27 MB/s** compress, **54.08 MB/s** decompress).
+- **System Test Output (`.\bin\test_system.exe`):**
+
+| Group | Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|---|
+| Normal | `TC-01 Repeated Entries Deduplicated` | 8 / 8 | 169.1730 | PASS |
+| Normal | `TC-02 Different Timestamps -> Shared Template` | 9 / 9 | 33.9014 | PASS |
+| Normal | `TC-03 Different IPs & Variables Preserved` | 6 / 6 | 153.7490 | PASS |
+| Normal | `TC-05 Valid Archive Decompression (Byte-Exact)` | 32 / 32 | 256.4870 | PASS |
+| Normal | `TC-10 Baseline vs Intelligent 4-Dataset Matrix` | 16 / 16 | 409.5410 | PASS |
+| Normal | `Rubric ConsoleMenu CRUD, Queue, Stack & MergeSort` | 9 / 9 | 3.4392 | PASS |
+| Boundary | `TC-04 No Repeated Patterns & 1-Byte File` | 11 / 11 | 61.4601 | PASS |
+| Boundary | `TC-07 Empty 0-Byte File (Engine + CLI)` | 6 / 6 | 7.7900 | PASS |
+| Boundary | `TC-08 Large Repetitive Stress (~2.5 MB, 40k Lines)` | 8 / 8 | 200.0200 | PASS |
+| Boundary | `TC-09 Unusual Chars, Sentinels & Mixed Endings` | 4 / 4 | 39.7800 | PASS |
+| Invalid | `TC-06 Corrupted Archive Rejection (Gate 1 & Gate 2)` | 16 / 16 | 93.1500 | PASS |
+| Invalid | `Rubric Invalid CLI Flags & Menu Input Recovery` | 12 / 12 | 4.7700 | PASS |
+| **Total** | **12 suites (Normal / Boundary / Invalid-Input)** | **137 / 137 (0 failed)** | **~1,433.22** | **PASS** |
+
+- **Pre-Commit Git Hygiene:** Temporary `bin/tmp_sys_*` files deleted; `bin/` and `DSA_Project_Ideas.docx` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -389,6 +428,7 @@ All deliverables build and run self-contained inside this workspace folder:
 | 9 | Phase 3.3 (`2026-12-20 18:05`) | Zero build errors, warnings, or test failures. Confirmed earlier Phase 3.1 finding #7 at scale. | On tiny 200-line single-template logs, IR length prefixes slightly offset dedup savings; on multi-template logs with exact duplicates (1,000 lines, 5 templates), dedup + contiguous parameter grouping dominates. | Verified directly in `test_engine_intelligent_vs_baseline_repetitive`: `Raw = 51,000 B` → `Baseline = 1,138 B (44.82×)` vs `Intelligent = 757 B (67.37×, DR = 99.50%)`, **33.5% smaller than Raw LZ77**. |
 | 10 | Phase 4.1 (`2026-12-20 20:36`) | Course rubric file `DSA_Project_Ideas.docx` introduced Project Expectations not yet covered by CLI-only Phase 4 (menu-driven console UI with input validation, live Insert/Search/Update/Delete/Traverse operations, DS justification, complexity analysis, and explicit Normal/Boundary/Invalid test grouping); also left an untracked `.docx` file in the workspace. No build or test errors occurred in 4.1. | Original Phase 4 plan focused solely on SRS CLI flags and scripts, whereas the course rubric requires interactive menu-driven CRUD/traversal demonstration and explicit complexity/justification write-ups. | Added `*.docx` to `.gitignore` to keep `DSA_Project_Ideas.docx` local, expanded Phase 4 from 3 parts to **4 parts (`4.1`–`4.4`)** adding dedicated `4.2 ConsoleMenu + Live DSA Explorer`, and implemented `4.1` cleanly (verified with 47,982 regression assertions + live CLI smoke tests). |
 | 11 | Phase 4.2 (`2026-12-20 20:46`) | Zero build errors, warnings, or runtime failures. Prevented classic C++ `cin >> int` failure loop and CRLF line-ending mismatch during piped interactive input. | Raw `cin >> int` leaves invalid tokens in the input buffer and breaks subsequent `getline()` calls; piped Windows lines can also include trailing `\r`. | Used `getline()` exclusively for every menu prompt with manual `trim_whitespace`, `strip_trailing_cr`, `parse_int_in_range`, and clean EOF return, verified across invalid inputs, CRUD/traversal, Queue/Stack demos, and piped EOF exit. |
+| 12 | Phase 4.3 (`2026-12-20 22:50`) | Dataset generation script emitted `Cannot convert value "-7046029254386353131" to type "System.UInt64"` and `NaN` casts when building `03_mostly_unique.log`. Zero C++ build or test errors occurred. | PowerShell 5.1 parses 64-bit hex literal `0x9E3779B97F4A7C15` as a negative signed `Int64` before casting to `UInt64`, breaking the LCG loop. | Regenerated `03_mostly_unique.log` (400 completely unique alphabetic lines, `DR = 0.00%`) and `04_mixed_realistic.log` (2,000 mixed lines) using deterministic `[System.Random](42)` with UTF-8 no-BOM; verified 137/137 system assertions and 48,119/48,119 total assertions passing. |
 
 ---
 
@@ -414,4 +454,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`f2bc0c4` | `2026-12-20 18:01:25 +05:00` | `main`**: Phase 3.2 — Implemented 48-byte `.ilcde` `BinaryFormat` container and IEEE 802.3 CRC32 integrity layer (`include/core/binary_format.hpp`, `src/binary_format.cpp`), expanded `tests/test_phase3.cpp` (113/113 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed), and pushed to `origin/main`.
 - **`82347d0` | `2026-12-20 18:05:46 +05:00` | `main`**: Phase 3.3 — Implemented `CompressionEngine` end-to-end orchestrator (`include/core/engine.hpp`, `src/engine.cpp`), expanded `tests/test_phase3.cpp` (176/176 Phase 3 + 276/276 Phase 2 + 47,530/47,530 Phase 1 passed; 67.37× Intelligent vs 44.82× Baseline on 1,000-line mixed log), completing Phase 3 and pushing to `origin/main`.
 - **`e6b4529` | `2026-12-20 20:37:54 +05:00` | `main`**: Phase 4.1 — Added `*.docx` to `.gitignore`, expanded Phase 4 to 4 parts (`4.1`–`4.4`) covering `DSA_Project_Ideas.docx` Project Expectations, implemented `BenchmarkRunner` (`include/cli/benchmark.hpp`, `src/benchmark.cpp`), `CLIApp` (`include/cli/cli_app.hpp`, `src/cli_app.cpp`), and wired `src/main.cpp` to `ILCDE v1.0.0`, verified with all Phase 1–3 regressions and live CLI smoke tests, and pushed to `origin/main`.
-- **Phase 4.2 (`2026-12-20 20:46:02 +05:00`, `main`)**: Implemented menu-driven `ConsoleMenu` (`include/cli/console_menu.hpp`, `src/console_menu.cpp`) with strict `getline` input validation, live **DSA Operations Explorer** (Insert/Search/Update/Delete/Traverse/Queue/Stack/MergeSort), and built-in DS justifications & complexity view; wired into `CLIApp` (`ilcde` / `ilcde menu`); verified with 47,982 regression assertions + full scripted interactive tests, committing and pushing to `origin/main`.
+- **`f5e42b7` | `2026-12-20 22:43:08 +05:00` | `main`**: Phase 4.2 — Implemented menu-driven `ConsoleMenu` (`include/cli/console_menu.hpp`, `src/console_menu.cpp`) with strict `getline` input validation, live **DSA Operations Explorer** (Insert/Search/Update/Delete/Traverse/Queue/Stack/MergeSort), and built-in DS justifications & complexity view; wired into `CLIApp` (`ilcde` / `ilcde menu`); verified with 47,982 regression assertions + full scripted interactive tests, and pushed to `origin/main`.
+- **Phase 4.3 (`2026-12-20 22:50:32 +05:00`, `main`)**: Added 5 curated datasets (`datasets/00..04_*.log`), automated `tests/test_system.cpp` (12 suites covering `TC-01..TC-10` grouped under Normal / Boundary / Invalid-Input; 137/137 system + 47,982/47,982 prior regression assertions passed), updated build scripts, logged 4-dataset matrix & `TC-08` 839.34× stress result, committing and pushing to `origin/main`.

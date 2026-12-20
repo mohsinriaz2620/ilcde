@@ -7,6 +7,7 @@ LIB_SRCS := $(filter-out src/main.cpp,$(APP_SRCS))
 DS_TEST_SRC := tests/test_ds.cpp
 P2_TEST_SRC := tests/test_phase2.cpp
 P3_TEST_SRC := tests/test_phase3.cpp
+SYS_TEST_SRC := tests/test_system.cpp
 
 ifeq ($(OS),Windows_NT)
     EXE := .exe
@@ -18,10 +19,11 @@ APP_BIN := $(BIN_DIR)/ilcde$(EXE)
 DS_TEST_BIN := $(BIN_DIR)/ilcde_tests$(EXE)
 P2_TEST_BIN := $(BIN_DIR)/test_phase2$(EXE)
 P3_TEST_BIN := $(BIN_DIR)/test_phase3$(EXE)
+SYS_TEST_BIN := $(BIN_DIR)/test_system$(EXE)
 
 .PHONY: all test clean
 
-all: $(APP_BIN) $(DS_TEST_BIN) $(P2_TEST_BIN) $(P3_TEST_BIN)
+all: $(APP_BIN) $(DS_TEST_BIN) $(P2_TEST_BIN) $(P3_TEST_BIN) $(SYS_TEST_BIN)
 
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
@@ -38,10 +40,14 @@ $(P2_TEST_BIN): $(LIB_SRCS) $(P2_TEST_SRC) | $(BIN_DIR)
 $(P3_TEST_BIN): $(LIB_SRCS) $(P3_TEST_SRC) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) $(LIB_SRCS) $(P3_TEST_SRC) -o $(P3_TEST_BIN)
 
-test: $(DS_TEST_BIN) $(P2_TEST_BIN) $(P3_TEST_BIN)
+$(SYS_TEST_BIN): $(LIB_SRCS) $(SYS_TEST_SRC) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) $(LIB_SRCS) $(SYS_TEST_SRC) -o $(SYS_TEST_BIN)
+
+test: $(DS_TEST_BIN) $(P2_TEST_BIN) $(P3_TEST_BIN) $(SYS_TEST_BIN)
 	./$(DS_TEST_BIN)
 	./$(P2_TEST_BIN)
 	./$(P3_TEST_BIN)
+	./$(SYS_TEST_BIN)
 
 clean:
 	rm -rf $(BIN_DIR)

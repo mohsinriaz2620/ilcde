@@ -1,0 +1,1200 @@
+[08:00:00] ERROR Connection timeout at server 192.168.1.10
+2026-12-02T09:01:07.123Z INFO User 1001 logged in from 10.0.2.2
+2026-12-03 10:02:14+05:00 DEBUG Request trace=000186ea-03ea-4002-a01a-0017487725de completed in 14.5 ms
+192.168.4.13 - - [04/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=515
+May 05 12:04:28 appnode kernel: memory allocation at addr=0x10004000 size=68
+WARN Database shard 6 retry attempt=2 for tx=00018759-03ed-4005-a041-0017487782ab
+Connection established with user 5006 via gateway 10.0.7.7
+ERROR Payment webhook failed code=-17 ref=0x10007000 client=192.168.3.17
+INFO Queue worker 9 processed batch=108 latency=13 ms
+AUDIT Token refreshed session=000187ed-03f1-4009-a075-00174877fe67 ip=192.168.5.19 expires=309
+[18:10:10] ERROR Connection timeout at server 192.168.1.20
+2026-12-12T19:11:17.123Z INFO User 1011 logged in from 10.0.4.12
+2026-12-13 08:12:24+05:00 DEBUG Request trace=0001885c-03f4-400c-a09c-001748785b34 completed in 24.5 ms
+192.168.4.23 - - [14/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=525
+Mar 15 10:14:38 appnode kernel: memory allocation at addr=0x1000e000 size=78
+WARN Database shard 8 retry attempt=4 for tx=000188cb-03f7-400f-a0c3-00174878b801
+Connection established with user 5016 via gateway 10.0.1.17
+ERROR Payment webhook failed code=-27 ref=0x10011000 client=192.168.3.27
+INFO Queue worker 3 processed batch=118 latency=23 ms
+AUDIT Token refreshed session=0001895f-03fb-4013-a0f7-0017487933bd ip=192.168.5.29 expires=319
+[16:20:20] ERROR Connection timeout at server 192.168.1.30
+2026-12-22T17:21:27.123Z INFO User 1021 logged in from 10.0.6.22
+2026-12-23 18:22:34+05:00 DEBUG Request trace=000189ce-03fe-4016-a11e-00174879908a completed in 34.5 ms
+192.168.4.33 - - [24/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=535
+Jan 25 08:24:48 appnode kernel: memory allocation at addr=0x10018000 size=88
+WARN Database shard 2 retry attempt=2 for tx=00018a3d-0401-4019-a145-00174879ed57
+Connection established with user 5026 via gateway 10.0.3.27
+ERROR Payment webhook failed code=-37 ref=0x1001b000 client=192.168.3.37
+INFO Queue worker 13 processed batch=128 latency=33 ms
+AUDIT Token refreshed session=00018ad1-0405-401d-a179-0017487a6913 ip=192.168.5.39 expires=329
+[14:30:30] ERROR Connection timeout at server 192.168.1.40
+2026-12-04T15:31:37.123Z INFO User 1031 logged in from 10.0.8.32
+2026-12-05 16:32:44+05:00 DEBUG Request trace=00018b40-0408-4020-a1a0-0017487ac5e0 completed in 44.5 ms
+192.168.4.43 - - [06/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=545
+Nov 07 18:34:58 appnode kernel: memory allocation at addr=0x10022000 size=98
+WARN Database shard 4 retry attempt=4 for tx=00018baf-040b-4023-a1c7-0017487b22ad
+Connection established with user 5036 via gateway 10.0.5.37
+ERROR Payment webhook failed code=-47 ref=0x10025000 client=192.168.3.47
+INFO Queue worker 7 processed batch=138 latency=43 ms
+AUDIT Token refreshed session=00018c43-040f-4027-a1fb-0017487b9e69 ip=192.168.5.49 expires=339
+[12:40:40] ERROR Connection timeout at server 192.168.1.50
+2026-12-14T13:41:47.123Z INFO User 1041 logged in from 10.0.2.42
+2026-12-15 14:42:54+05:00 DEBUG Request trace=00018cb2-0412-402a-a222-0017487bfb36 completed in 54.5 ms
+192.168.4.53 - - [16/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=555
+Sep 17 16:44:08 appnode kernel: memory allocation at addr=0x1002c000 size=108
+WARN Database shard 6 retry attempt=2 for tx=00018d21-0415-402d-a249-0017487c5803
+Connection established with user 5046 via gateway 10.0.7.47
+ERROR Payment webhook failed code=-57 ref=0x1002f000 client=192.168.3.57
+INFO Queue worker 1 processed batch=148 latency=53 ms
+AUDIT Token refreshed session=00018db5-0419-4031-a27d-0017487cd3bf ip=192.168.5.59 expires=349
+[10:50:50] ERROR Connection timeout at server 192.168.1.60
+2026-12-24T11:51:57.123Z INFO User 1051 logged in from 10.0.4.52
+2026-12-25 12:52:04+05:00 DEBUG Request trace=00018e24-041c-4034-a2a4-0017487d308c completed in 64.5 ms
+192.168.4.63 - - [26/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=565
+Jul 27 14:54:18 appnode kernel: memory allocation at addr=0x10036000 size=118
+WARN Database shard 8 retry attempt=4 for tx=00018e93-041f-4037-a2cb-0017487d8d59
+Connection established with user 5056 via gateway 10.0.1.57
+ERROR Payment webhook failed code=-67 ref=0x10039000 client=192.168.3.67
+INFO Queue worker 11 processed batch=158 latency=63 ms
+AUDIT Token refreshed session=00018f27-0423-403b-a2ff-0017487e0915 ip=192.168.5.69 expires=359
+[08:00:00] ERROR Connection timeout at server 192.168.1.70
+2026-12-06T09:01:07.123Z INFO User 1061 logged in from 10.0.6.62
+2026-12-07 10:02:14+05:00 DEBUG Request trace=00018f96-0426-403e-a326-0017487e65e2 completed in 74.5 ms
+192.168.4.73 - - [08/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=575
+May 09 12:04:28 appnode kernel: memory allocation at addr=0x10040000 size=128
+WARN Database shard 2 retry attempt=2 for tx=00019005-0429-4041-a34d-0017487ec2af
+Connection established with user 5066 via gateway 10.0.3.67
+ERROR Payment webhook failed code=-77 ref=0x10043000 client=192.168.3.77
+INFO Queue worker 5 processed batch=168 latency=73 ms
+AUDIT Token refreshed session=00019099-042d-4045-a381-0017487f3e6b ip=192.168.5.79 expires=369
+[18:10:10] ERROR Connection timeout at server 192.168.1.80
+2026-12-16T19:11:17.123Z INFO User 1071 logged in from 10.0.8.72
+2026-12-17 08:12:24+05:00 DEBUG Request trace=00019108-0430-4048-a3a8-0017487f9b38 completed in 84.5 ms
+192.168.4.83 - - [18/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=585
+Mar 19 10:14:38 appnode kernel: memory allocation at addr=0x1004a000 size=138
+WARN Database shard 4 retry attempt=4 for tx=00019177-0433-404b-a3cf-0017487ff805
+Connection established with user 5076 via gateway 10.0.5.77
+ERROR Payment webhook failed code=-87 ref=0x1004d000 client=192.168.3.87
+INFO Queue worker 15 processed batch=178 latency=83 ms
+AUDIT Token refreshed session=0001920b-0437-404f-a403-0017488073c1 ip=192.168.5.89 expires=379
+[16:20:20] ERROR Connection timeout at server 192.168.1.90
+2026-12-26T17:21:27.123Z INFO User 1081 logged in from 10.0.2.82
+2026-12-27 18:22:34+05:00 DEBUG Request trace=0001927a-043a-4052-a42a-00174880d08e completed in 94.5 ms
+192.168.4.93 - - [28/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=595
+Jan 01 08:24:48 appnode kernel: memory allocation at addr=0x10054000 size=148
+WARN Database shard 6 retry attempt=2 for tx=000192e9-043d-4055-a451-001748812d5b
+Connection established with user 5086 via gateway 10.0.7.87
+ERROR Payment webhook failed code=-97 ref=0x10057000 client=192.168.3.97
+INFO Queue worker 9 processed batch=188 latency=13 ms
+AUDIT Token refreshed session=0001937d-0441-4059-a485-00174881a917 ip=192.168.5.99 expires=389
+[14:30:30] ERROR Connection timeout at server 192.168.1.100
+2026-12-08T15:31:37.123Z INFO User 1091 logged in from 10.0.4.92
+2026-12-09 16:32:44+05:00 DEBUG Request trace=000193ec-0444-405c-a4ac-0017488205e4 completed in 104.5 ms
+192.168.4.103 - - [10/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=605
+Nov 11 18:34:58 appnode kernel: memory allocation at addr=0x1005e000 size=158
+WARN Database shard 8 retry attempt=4 for tx=0001945b-0447-405f-a4d3-0017488262b1
+Connection established with user 5096 via gateway 10.0.1.97
+ERROR Payment webhook failed code=-17 ref=0x10061000 client=192.168.3.107
+INFO Queue worker 3 processed batch=198 latency=23 ms
+AUDIT Token refreshed session=000194ef-044b-4063-a507-00174882de6d ip=192.168.5.109 expires=399
+[12:40:40] ERROR Connection timeout at server 192.168.1.110
+2026-12-18T13:41:47.123Z INFO User 1101 logged in from 10.0.6.102
+2026-12-19 14:42:54+05:00 DEBUG Request trace=0001955e-044e-4066-a52e-001748833b3a completed in 114.5 ms
+192.168.4.113 - - [20/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=615
+Sep 21 16:44:08 appnode kernel: memory allocation at addr=0x10068000 size=168
+WARN Database shard 2 retry attempt=2 for tx=000195cd-0451-4069-a555-001748839807
+Connection established with user 5106 via gateway 10.0.3.107
+ERROR Payment webhook failed code=-27 ref=0x1006b000 client=192.168.3.117
+INFO Queue worker 13 processed batch=208 latency=33 ms
+AUDIT Token refreshed session=00019661-0455-406d-a589-0017488413c3 ip=192.168.5.119 expires=409
+[10:50:50] ERROR Connection timeout at server 192.168.1.120
+2026-12-28T11:51:57.123Z INFO User 1111 logged in from 10.0.8.112
+2026-12-01 12:52:04+05:00 DEBUG Request trace=000196d0-0458-4070-a5b0-001748847090 completed in 124.5 ms
+192.168.4.123 - - [02/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=625
+Jul 03 14:54:18 appnode kernel: memory allocation at addr=0x10072000 size=178
+WARN Database shard 4 retry attempt=4 for tx=0001973f-045b-4073-a5d7-00174884cd5d
+Connection established with user 5116 via gateway 10.0.5.117
+ERROR Payment webhook failed code=-37 ref=0x10075000 client=192.168.3.127
+INFO Queue worker 7 processed batch=218 latency=43 ms
+AUDIT Token refreshed session=000197d3-045f-4077-a60b-001748854919 ip=192.168.5.129 expires=419
+[08:00:00] ERROR Connection timeout at server 192.168.1.130
+2026-12-10T09:01:07.123Z INFO User 1121 logged in from 10.0.2.122
+2026-12-11 10:02:14+05:00 DEBUG Request trace=00019842-0462-407a-a632-00174885a5e6 completed in 134.5 ms
+192.168.4.133 - - [12/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=635
+May 13 12:04:28 appnode kernel: memory allocation at addr=0x1007c000 size=188
+WARN Database shard 6 retry attempt=2 for tx=000198b1-0465-407d-a659-0017488602b3
+Connection established with user 5126 via gateway 10.0.7.127
+ERROR Payment webhook failed code=-47 ref=0x1007f000 client=192.168.3.137
+INFO Queue worker 1 processed batch=228 latency=53 ms
+AUDIT Token refreshed session=00019945-0469-4081-a68d-001748867e6f ip=192.168.5.139 expires=429
+[18:10:10] ERROR Connection timeout at server 192.168.1.140
+2026-12-20T19:11:17.123Z INFO User 1131 logged in from 10.0.4.132
+2026-12-21 08:12:24+05:00 DEBUG Request trace=000199b4-046c-4084-a6b4-00174886db3c completed in 144.5 ms
+192.168.4.143 - - [22/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=645
+Mar 23 10:14:38 appnode kernel: memory allocation at addr=0x10086000 size=198
+WARN Database shard 8 retry attempt=4 for tx=00019a23-046f-4087-a6db-001748873809
+Connection established with user 5136 via gateway 10.0.1.137
+ERROR Payment webhook failed code=-57 ref=0x10089000 client=192.168.3.147
+INFO Queue worker 11 processed batch=238 latency=63 ms
+AUDIT Token refreshed session=00019ab7-0473-408b-a70f-00174887b3c5 ip=192.168.5.149 expires=439
+[16:20:20] ERROR Connection timeout at server 192.168.1.150
+2026-12-02T17:21:27.123Z INFO User 1141 logged in from 10.0.6.142
+2026-12-03 18:22:34+05:00 DEBUG Request trace=00019b26-0476-408e-a736-001748881092 completed in 154.5 ms
+192.168.4.153 - - [04/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=655
+Jan 05 08:24:48 appnode kernel: memory allocation at addr=0x10090000 size=208
+WARN Database shard 2 retry attempt=2 for tx=00019b95-0479-4091-a75d-001748886d5f
+Connection established with user 5146 via gateway 10.0.3.147
+ERROR Payment webhook failed code=-67 ref=0x10093000 client=192.168.3.157
+INFO Queue worker 5 processed batch=248 latency=73 ms
+AUDIT Token refreshed session=00019c29-047d-4095-a791-00174888e91b ip=192.168.5.159 expires=449
+[14:30:30] ERROR Connection timeout at server 192.168.1.160
+2026-12-12T15:31:37.123Z INFO User 1151 logged in from 10.0.8.152
+2026-12-13 16:32:44+05:00 DEBUG Request trace=00019c98-0480-4098-a7b8-0017488945e8 completed in 164.5 ms
+192.168.4.163 - - [14/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=665
+Nov 15 18:34:58 appnode kernel: memory allocation at addr=0x1009a000 size=218
+WARN Database shard 4 retry attempt=4 for tx=00019d07-0483-409b-a7df-00174889a2b5
+Connection established with user 5156 via gateway 10.0.5.157
+ERROR Payment webhook failed code=-77 ref=0x1009d000 client=192.168.3.167
+INFO Queue worker 15 processed batch=258 latency=83 ms
+AUDIT Token refreshed session=00019d9b-0487-409f-a813-0017488a1e71 ip=192.168.5.169 expires=459
+[12:40:40] ERROR Connection timeout at server 192.168.1.170
+2026-12-22T13:41:47.123Z INFO User 1161 logged in from 10.0.2.162
+2026-12-23 14:42:54+05:00 DEBUG Request trace=00019e0a-048a-40a2-a83a-0017488a7b3e completed in 174.5 ms
+192.168.4.173 - - [24/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=675
+Sep 25 16:44:08 appnode kernel: memory allocation at addr=0x100a4000 size=228
+WARN Database shard 6 retry attempt=2 for tx=00019e79-048d-40a5-a861-0017488ad80b
+Connection established with user 5166 via gateway 10.0.7.167
+ERROR Payment webhook failed code=-87 ref=0x100a7000 client=192.168.3.177
+INFO Queue worker 9 processed batch=268 latency=13 ms
+AUDIT Token refreshed session=00019f0d-0491-40a9-a895-0017488b53c7 ip=192.168.5.179 expires=469
+[10:50:50] ERROR Connection timeout at server 192.168.1.180
+2026-12-04T11:51:57.123Z INFO User 1171 logged in from 10.0.4.172
+2026-12-05 12:52:04+05:00 DEBUG Request trace=00019f7c-0494-40ac-a8bc-0017488bb094 completed in 184.5 ms
+192.168.4.183 - - [06/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=685
+Jul 07 14:54:18 appnode kernel: memory allocation at addr=0x100ae000 size=238
+WARN Database shard 8 retry attempt=4 for tx=00019feb-0497-40af-a8e3-0017488c0d61
+Connection established with user 5176 via gateway 10.0.1.177
+ERROR Payment webhook failed code=-97 ref=0x100b1000 client=192.168.3.187
+INFO Queue worker 3 processed batch=278 latency=23 ms
+AUDIT Token refreshed session=0001a07f-049b-40b3-a917-0017488c891d ip=192.168.5.189 expires=479
+[08:00:00] ERROR Connection timeout at server 192.168.1.190
+2026-12-14T09:01:07.123Z INFO User 1181 logged in from 10.0.6.182
+2026-12-15 10:02:14+05:00 DEBUG Request trace=0001a0ee-049e-40b6-a93e-0017488ce5ea completed in 194.5 ms
+192.168.4.193 - - [16/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=695
+May 17 12:04:28 appnode kernel: memory allocation at addr=0x100b8000 size=248
+WARN Database shard 2 retry attempt=2 for tx=0001a15d-04a1-40b9-a965-0017488d42b7
+Connection established with user 5186 via gateway 10.0.3.187
+ERROR Payment webhook failed code=-17 ref=0x100bb000 client=192.168.3.197
+INFO Queue worker 13 processed batch=288 latency=33 ms
+AUDIT Token refreshed session=0001a1f1-04a5-40bd-a999-0017488dbe73 ip=192.168.5.199 expires=489
+[18:10:10] ERROR Connection timeout at server 192.168.1.200
+2026-12-24T19:11:17.123Z INFO User 1191 logged in from 10.0.8.192
+2026-12-25 08:12:24+05:00 DEBUG Request trace=0001a260-04a8-40c0-a9c0-0017488e1b40 completed in 204.5 ms
+192.168.4.203 - - [26/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=705
+Mar 27 10:14:38 appnode kernel: memory allocation at addr=0x100c2000 size=258
+WARN Database shard 4 retry attempt=4 for tx=0001a2cf-04ab-40c3-a9e7-0017488e780d
+Connection established with user 5196 via gateway 10.0.5.197
+ERROR Payment webhook failed code=-27 ref=0x100c5000 client=192.168.3.207
+INFO Queue worker 7 processed batch=298 latency=43 ms
+AUDIT Token refreshed session=0001a363-04af-40c7-aa1b-0017488ef3c9 ip=192.168.5.209 expires=499
+[16:20:20] ERROR Connection timeout at server 192.168.1.10
+2026-12-06T17:21:27.123Z INFO User 1201 logged in from 10.0.2.202
+2026-12-07 18:22:34+05:00 DEBUG Request trace=0001a3d2-04b2-40ca-aa42-0017488f5096 completed in 214.5 ms
+192.168.4.13 - - [08/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=715
+Jan 09 08:24:48 appnode kernel: memory allocation at addr=0x100cc000 size=268
+WARN Database shard 6 retry attempt=2 for tx=0001a441-04b5-40cd-aa69-0017488fad63
+Connection established with user 5206 via gateway 10.0.7.207
+ERROR Payment webhook failed code=-37 ref=0x100cf000 client=192.168.3.17
+INFO Queue worker 1 processed batch=308 latency=53 ms
+AUDIT Token refreshed session=0001a4d5-04b9-40d1-aa9d-00174890291f ip=192.168.5.19 expires=509
+[14:30:30] ERROR Connection timeout at server 192.168.1.20
+2026-12-16T15:31:37.123Z INFO User 1211 logged in from 10.0.4.212
+2026-12-17 16:32:44+05:00 DEBUG Request trace=0001a544-04bc-40d4-aac4-0017489085ec completed in 224.5 ms
+192.168.4.23 - - [18/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=725
+Nov 19 18:34:58 appnode kernel: memory allocation at addr=0x100d6000 size=278
+WARN Database shard 8 retry attempt=4 for tx=0001a5b3-04bf-40d7-aaeb-00174890e2b9
+Connection established with user 5216 via gateway 10.0.1.217
+ERROR Payment webhook failed code=-47 ref=0x100d9000 client=192.168.3.27
+INFO Queue worker 11 processed batch=318 latency=63 ms
+AUDIT Token refreshed session=0001a647-04c3-40db-ab1f-001748915e75 ip=192.168.5.29 expires=519
+[12:40:40] ERROR Connection timeout at server 192.168.1.30
+2026-12-26T13:41:47.123Z INFO User 1221 logged in from 10.0.6.222
+2026-12-27 14:42:54+05:00 DEBUG Request trace=0001a6b6-04c6-40de-ab46-00174891bb42 completed in 234.5 ms
+192.168.4.33 - - [28/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=735
+Sep 01 16:44:08 appnode kernel: memory allocation at addr=0x100e0000 size=288
+WARN Database shard 2 retry attempt=2 for tx=0001a725-04c9-40e1-ab6d-00174892180f
+Connection established with user 5226 via gateway 10.0.3.227
+ERROR Payment webhook failed code=-57 ref=0x100e3000 client=192.168.3.37
+INFO Queue worker 5 processed batch=328 latency=73 ms
+AUDIT Token refreshed session=0001a7b9-04cd-40e5-aba1-0017489293cb ip=192.168.5.39 expires=529
+[10:50:50] ERROR Connection timeout at server 192.168.1.40
+2026-12-08T11:51:57.123Z INFO User 1231 logged in from 10.0.8.232
+2026-12-09 12:52:04+05:00 DEBUG Request trace=0001a828-04d0-40e8-abc8-00174892f098 completed in 244.5 ms
+192.168.4.43 - - [10/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=745
+Jul 11 14:54:18 appnode kernel: memory allocation at addr=0x100ea000 size=298
+WARN Database shard 4 retry attempt=4 for tx=0001a897-04d3-40eb-abef-001748934d65
+Connection established with user 5236 via gateway 10.0.5.237
+ERROR Payment webhook failed code=-67 ref=0x100ed000 client=192.168.3.47
+INFO Queue worker 15 processed batch=338 latency=83 ms
+AUDIT Token refreshed session=0001a92b-04d7-40ef-ac23-00174893c921 ip=192.168.5.49 expires=539
+[08:00:00] ERROR Connection timeout at server 192.168.1.50
+2026-12-18T09:01:07.123Z INFO User 1241 logged in from 10.0.2.2
+2026-12-19 10:02:14+05:00 DEBUG Request trace=0001a99a-04da-40f2-ac4a-0017489425ee completed in 254.5 ms
+192.168.4.53 - - [20/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=755
+May 21 12:04:28 appnode kernel: memory allocation at addr=0x100f4000 size=308
+WARN Database shard 6 retry attempt=2 for tx=0001aa09-04dd-40f5-ac71-0017489482bb
+Connection established with user 5246 via gateway 10.0.7.7
+ERROR Payment webhook failed code=-77 ref=0x100f7000 client=192.168.3.57
+INFO Queue worker 9 processed batch=348 latency=13 ms
+AUDIT Token refreshed session=0001aa9d-04e1-40f9-aca5-00174894fe77 ip=192.168.5.59 expires=549
+[18:10:10] ERROR Connection timeout at server 192.168.1.60
+2026-12-28T19:11:17.123Z INFO User 1251 logged in from 10.0.4.12
+2026-12-01 08:12:24+05:00 DEBUG Request trace=0001ab0c-04e4-40fc-accc-001748955b44 completed in 264.5 ms
+192.168.4.63 - - [02/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=765
+Mar 03 10:14:38 appnode kernel: memory allocation at addr=0x100fe000 size=318
+WARN Database shard 8 retry attempt=4 for tx=0001ab7b-04e7-40ff-acf3-00174895b811
+Connection established with user 5256 via gateway 10.0.1.17
+ERROR Payment webhook failed code=-87 ref=0x10101000 client=192.168.3.67
+INFO Queue worker 3 processed batch=358 latency=23 ms
+AUDIT Token refreshed session=0001ac0f-04eb-4103-ad27-0017489633cd ip=192.168.5.69 expires=559
+[16:20:20] ERROR Connection timeout at server 192.168.1.70
+2026-12-10T17:21:27.123Z INFO User 1261 logged in from 10.0.6.22
+2026-12-11 18:22:34+05:00 DEBUG Request trace=0001ac7e-04ee-4106-ad4e-00174896909a completed in 274.5 ms
+192.168.4.73 - - [12/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=775
+Jan 13 08:24:48 appnode kernel: memory allocation at addr=0x10108000 size=328
+WARN Database shard 2 retry attempt=2 for tx=0001aced-04f1-4109-ad75-00174896ed67
+Connection established with user 5266 via gateway 10.0.3.27
+ERROR Payment webhook failed code=-97 ref=0x1010b000 client=192.168.3.77
+INFO Queue worker 13 processed batch=368 latency=33 ms
+AUDIT Token refreshed session=0001ad81-04f5-410d-ada9-001748976923 ip=192.168.5.79 expires=569
+[14:30:30] ERROR Connection timeout at server 192.168.1.80
+2026-12-20T15:31:37.123Z INFO User 1271 logged in from 10.0.8.32
+2026-12-21 16:32:44+05:00 DEBUG Request trace=0001adf0-04f8-4110-add0-00174897c5f0 completed in 284.5 ms
+192.168.4.83 - - [22/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=785
+Nov 23 18:34:58 appnode kernel: memory allocation at addr=0x10112000 size=338
+WARN Database shard 4 retry attempt=4 for tx=0001ae5f-04fb-4113-adf7-0017489822bd
+Connection established with user 5276 via gateway 10.0.5.37
+ERROR Payment webhook failed code=-17 ref=0x10115000 client=192.168.3.87
+INFO Queue worker 7 processed batch=378 latency=43 ms
+AUDIT Token refreshed session=0001aef3-04ff-4117-ae2b-001748989e79 ip=192.168.5.89 expires=579
+[12:40:40] ERROR Connection timeout at server 192.168.1.90
+2026-12-02T13:41:47.123Z INFO User 1281 logged in from 10.0.2.42
+2026-12-03 14:42:54+05:00 DEBUG Request trace=0001af62-0502-411a-ae52-00174898fb46 completed in 294.5 ms
+192.168.4.93 - - [04/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=795
+Sep 05 16:44:08 appnode kernel: memory allocation at addr=0x1011c000 size=348
+WARN Database shard 6 retry attempt=2 for tx=0001afd1-0505-411d-ae79-001748995813
+Connection established with user 5286 via gateway 10.0.7.47
+ERROR Payment webhook failed code=-27 ref=0x1011f000 client=192.168.3.97
+INFO Queue worker 1 processed batch=388 latency=53 ms
+AUDIT Token refreshed session=0001b065-0509-4121-aead-00174899d3cf ip=192.168.5.99 expires=589
+[10:50:50] ERROR Connection timeout at server 192.168.1.100
+2026-12-12T11:51:57.123Z INFO User 1291 logged in from 10.0.4.52
+2026-12-13 12:52:04+05:00 DEBUG Request trace=0001b0d4-050c-4124-aed4-0017489a309c completed in 304.5 ms
+192.168.4.103 - - [14/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=805
+Jul 15 14:54:18 appnode kernel: memory allocation at addr=0x10126000 size=358
+WARN Database shard 8 retry attempt=4 for tx=0001b143-050f-4127-aefb-0017489a8d69
+Connection established with user 5296 via gateway 10.0.1.57
+ERROR Payment webhook failed code=-37 ref=0x10129000 client=192.168.3.107
+INFO Queue worker 11 processed batch=398 latency=63 ms
+AUDIT Token refreshed session=0001b1d7-0513-412b-af2f-0017489b0925 ip=192.168.5.109 expires=599
+[08:00:00] ERROR Connection timeout at server 192.168.1.110
+2026-12-22T09:01:07.123Z INFO User 1301 logged in from 10.0.6.62
+2026-12-23 10:02:14+05:00 DEBUG Request trace=0001b246-0516-412e-af56-0017489b65f2 completed in 314.5 ms
+192.168.4.113 - - [24/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=815
+May 25 12:04:28 appnode kernel: memory allocation at addr=0x10130000 size=368
+WARN Database shard 2 retry attempt=2 for tx=0001b2b5-0519-4131-af7d-0017489bc2bf
+Connection established with user 5306 via gateway 10.0.3.67
+ERROR Payment webhook failed code=-47 ref=0x10133000 client=192.168.3.117
+INFO Queue worker 5 processed batch=408 latency=73 ms
+AUDIT Token refreshed session=0001b349-051d-4135-afb1-0017489c3e7b ip=192.168.5.119 expires=609
+[18:10:10] ERROR Connection timeout at server 192.168.1.120
+2026-12-04T19:11:17.123Z INFO User 1311 logged in from 10.0.8.72
+2026-12-05 08:12:24+05:00 DEBUG Request trace=0001b3b8-0520-4138-afd8-0017489c9b48 completed in 324.5 ms
+192.168.4.123 - - [06/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=825
+Mar 07 10:14:38 appnode kernel: memory allocation at addr=0x1013a000 size=378
+WARN Database shard 4 retry attempt=4 for tx=0001b427-0523-413b-afff-0017489cf815
+Connection established with user 5316 via gateway 10.0.5.77
+ERROR Payment webhook failed code=-57 ref=0x1013d000 client=192.168.3.127
+INFO Queue worker 15 processed batch=418 latency=83 ms
+AUDIT Token refreshed session=0001b4bb-0527-413f-a033-0017489d73d1 ip=192.168.5.129 expires=619
+[16:20:20] ERROR Connection timeout at server 192.168.1.130
+2026-12-14T17:21:27.123Z INFO User 1321 logged in from 10.0.2.82
+2026-12-15 18:22:34+05:00 DEBUG Request trace=0001b52a-052a-4142-a05a-0017489dd09e completed in 334.5 ms
+192.168.4.133 - - [16/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=835
+Jan 17 08:24:48 appnode kernel: memory allocation at addr=0x10144000 size=388
+WARN Database shard 6 retry attempt=2 for tx=0001b599-052d-4145-a081-0017489e2d6b
+Connection established with user 5326 via gateway 10.0.7.87
+ERROR Payment webhook failed code=-67 ref=0x10147000 client=192.168.3.137
+INFO Queue worker 9 processed batch=428 latency=13 ms
+AUDIT Token refreshed session=0001b62d-0531-4149-a0b5-0017489ea927 ip=192.168.5.139 expires=629
+[14:30:30] ERROR Connection timeout at server 192.168.1.140
+2026-12-24T15:31:37.123Z INFO User 1331 logged in from 10.0.4.92
+2026-12-25 16:32:44+05:00 DEBUG Request trace=0001b69c-0534-414c-a0dc-0017489f05f4 completed in 344.5 ms
+192.168.4.143 - - [26/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=845
+Nov 27 18:34:58 appnode kernel: memory allocation at addr=0x1014e000 size=398
+WARN Database shard 8 retry attempt=4 for tx=0001b70b-0537-414f-a103-0017489f62c1
+Connection established with user 5336 via gateway 10.0.1.97
+ERROR Payment webhook failed code=-77 ref=0x10151000 client=192.168.3.147
+INFO Queue worker 3 processed batch=438 latency=23 ms
+AUDIT Token refreshed session=0001b79f-053b-4153-a137-0017489fde7d ip=192.168.5.149 expires=639
+[12:40:40] ERROR Connection timeout at server 192.168.1.150
+2026-12-06T13:41:47.123Z INFO User 1341 logged in from 10.0.6.102
+2026-12-07 14:42:54+05:00 DEBUG Request trace=0001b80e-053e-4156-a15e-001748a03b4a completed in 354.5 ms
+192.168.4.153 - - [08/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=855
+Sep 09 16:44:08 appnode kernel: memory allocation at addr=0x10158000 size=408
+WARN Database shard 2 retry attempt=2 for tx=0001b87d-0541-4159-a185-001748a09817
+Connection established with user 5346 via gateway 10.0.3.107
+ERROR Payment webhook failed code=-87 ref=0x1015b000 client=192.168.3.157
+INFO Queue worker 13 processed batch=448 latency=33 ms
+AUDIT Token refreshed session=0001b911-0545-415d-a1b9-001748a113d3 ip=192.168.5.159 expires=649
+[10:50:50] ERROR Connection timeout at server 192.168.1.160
+2026-12-16T11:51:57.123Z INFO User 1351 logged in from 10.0.8.112
+2026-12-17 12:52:04+05:00 DEBUG Request trace=0001b980-0548-4160-a1e0-001748a170a0 completed in 364.5 ms
+192.168.4.163 - - [18/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=865
+Jul 19 14:54:18 appnode kernel: memory allocation at addr=0x10162000 size=418
+WARN Database shard 4 retry attempt=4 for tx=0001b9ef-054b-4163-a207-001748a1cd6d
+Connection established with user 5356 via gateway 10.0.5.117
+ERROR Payment webhook failed code=-97 ref=0x10165000 client=192.168.3.167
+INFO Queue worker 7 processed batch=458 latency=43 ms
+AUDIT Token refreshed session=0001ba83-054f-4167-a23b-001748a24929 ip=192.168.5.169 expires=659
+[08:00:00] ERROR Connection timeout at server 192.168.1.170
+2026-12-26T09:01:07.123Z INFO User 1361 logged in from 10.0.2.122
+2026-12-27 10:02:14+05:00 DEBUG Request trace=0001baf2-0552-416a-a262-001748a2a5f6 completed in 374.5 ms
+192.168.4.173 - - [28/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=875
+May 01 12:04:28 appnode kernel: memory allocation at addr=0x1016c000 size=428
+WARN Database shard 6 retry attempt=2 for tx=0001bb61-0555-416d-a289-001748a302c3
+Connection established with user 5366 via gateway 10.0.7.127
+ERROR Payment webhook failed code=-17 ref=0x1016f000 client=192.168.3.177
+INFO Queue worker 1 processed batch=468 latency=53 ms
+AUDIT Token refreshed session=0001bbf5-0559-4171-a2bd-001748a37e7f ip=192.168.5.179 expires=669
+[18:10:10] ERROR Connection timeout at server 192.168.1.180
+2026-12-08T19:11:17.123Z INFO User 1371 logged in from 10.0.4.132
+2026-12-09 08:12:24+05:00 DEBUG Request trace=0001bc64-055c-4174-a2e4-001748a3db4c completed in 384.5 ms
+192.168.4.183 - - [10/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=885
+Mar 11 10:14:38 appnode kernel: memory allocation at addr=0x10176000 size=438
+WARN Database shard 8 retry attempt=4 for tx=0001bcd3-055f-4177-a30b-001748a43819
+Connection established with user 5376 via gateway 10.0.1.137
+ERROR Payment webhook failed code=-27 ref=0x10179000 client=192.168.3.187
+INFO Queue worker 11 processed batch=478 latency=63 ms
+AUDIT Token refreshed session=0001bd67-0563-417b-a33f-001748a4b3d5 ip=192.168.5.189 expires=679
+[16:20:20] ERROR Connection timeout at server 192.168.1.190
+2026-12-18T17:21:27.123Z INFO User 1381 logged in from 10.0.6.142
+2026-12-19 18:22:34+05:00 DEBUG Request trace=0001bdd6-0566-417e-a366-001748a510a2 completed in 394.5 ms
+192.168.4.193 - - [20/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=895
+Jan 21 08:24:48 appnode kernel: memory allocation at addr=0x10180000 size=448
+WARN Database shard 2 retry attempt=2 for tx=0001be45-0569-4181-a38d-001748a56d6f
+Connection established with user 5386 via gateway 10.0.3.147
+ERROR Payment webhook failed code=-37 ref=0x10183000 client=192.168.3.197
+INFO Queue worker 5 processed batch=488 latency=73 ms
+AUDIT Token refreshed session=0001bed9-056d-4185-a3c1-001748a5e92b ip=192.168.5.199 expires=689
+[14:30:30] ERROR Connection timeout at server 192.168.1.200
+2026-12-28T15:31:37.123Z INFO User 1391 logged in from 10.0.8.152
+2026-12-01 16:32:44+05:00 DEBUG Request trace=0001bf48-0570-4188-a3e8-001748a645f8 completed in 404.5 ms
+192.168.4.203 - - [02/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=905
+Nov 03 18:34:58 appnode kernel: memory allocation at addr=0x1018a000 size=458
+WARN Database shard 4 retry attempt=4 for tx=0001bfb7-0573-418b-a40f-001748a6a2c5
+Connection established with user 5396 via gateway 10.0.5.157
+ERROR Payment webhook failed code=-47 ref=0x1018d000 client=192.168.3.207
+INFO Queue worker 15 processed batch=498 latency=83 ms
+AUDIT Token refreshed session=0001c04b-0577-418f-a443-001748a71e81 ip=192.168.5.209 expires=699
+[12:40:40] ERROR Connection timeout at server 192.168.1.10
+2026-12-10T13:41:47.123Z INFO User 1401 logged in from 10.0.2.162
+2026-12-11 14:42:54+05:00 DEBUG Request trace=0001c0ba-057a-4192-a46a-001748a77b4e completed in 414.5 ms
+192.168.4.13 - - [12/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=915
+Sep 13 16:44:08 appnode kernel: memory allocation at addr=0x10194000 size=468
+WARN Database shard 6 retry attempt=2 for tx=0001c129-057d-4195-a491-001748a7d81b
+Connection established with user 5406 via gateway 10.0.7.167
+ERROR Payment webhook failed code=-57 ref=0x10197000 client=192.168.3.17
+INFO Queue worker 9 processed batch=508 latency=13 ms
+AUDIT Token refreshed session=0001c1bd-0581-4199-a4c5-001748a853d7 ip=192.168.5.19 expires=709
+[10:50:50] ERROR Connection timeout at server 192.168.1.20
+2026-12-20T11:51:57.123Z INFO User 1411 logged in from 10.0.4.172
+2026-12-21 12:52:04+05:00 DEBUG Request trace=0001c22c-0584-419c-a4ec-001748a8b0a4 completed in 424.5 ms
+192.168.4.23 - - [22/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=925
+Jul 23 14:54:18 appnode kernel: memory allocation at addr=0x1019e000 size=478
+WARN Database shard 8 retry attempt=4 for tx=0001c29b-0587-419f-a513-001748a90d71
+Connection established with user 5416 via gateway 10.0.1.177
+ERROR Payment webhook failed code=-67 ref=0x101a1000 client=192.168.3.27
+INFO Queue worker 3 processed batch=518 latency=23 ms
+AUDIT Token refreshed session=0001c32f-058b-41a3-a547-001748a9892d ip=192.168.5.29 expires=719
+[08:00:00] ERROR Connection timeout at server 192.168.1.30
+2026-12-02T09:01:07.123Z INFO User 1421 logged in from 10.0.6.182
+2026-12-03 10:02:14+05:00 DEBUG Request trace=0001c39e-058e-41a6-a56e-001748a9e5fa completed in 434.5 ms
+192.168.4.33 - - [04/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=935
+May 05 12:04:28 appnode kernel: memory allocation at addr=0x101a8000 size=488
+WARN Database shard 2 retry attempt=2 for tx=0001c40d-0591-41a9-a595-001748aa42c7
+Connection established with user 5426 via gateway 10.0.3.187
+ERROR Payment webhook failed code=-77 ref=0x101ab000 client=192.168.3.37
+INFO Queue worker 13 processed batch=528 latency=33 ms
+AUDIT Token refreshed session=0001c4a1-0595-41ad-a5c9-001748aabe83 ip=192.168.5.39 expires=729
+[18:10:10] ERROR Connection timeout at server 192.168.1.40
+2026-12-12T19:11:17.123Z INFO User 1431 logged in from 10.0.8.192
+2026-12-13 08:12:24+05:00 DEBUG Request trace=0001c510-0598-41b0-a5f0-001748ab1b50 completed in 444.5 ms
+192.168.4.43 - - [14/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=945
+Mar 15 10:14:38 appnode kernel: memory allocation at addr=0x101b2000 size=498
+WARN Database shard 4 retry attempt=4 for tx=0001c57f-059b-41b3-a617-001748ab781d
+Connection established with user 5436 via gateway 10.0.5.197
+ERROR Payment webhook failed code=-87 ref=0x101b5000 client=192.168.3.47
+INFO Queue worker 7 processed batch=538 latency=43 ms
+AUDIT Token refreshed session=0001c613-059f-41b7-a64b-001748abf3d9 ip=192.168.5.49 expires=739
+[16:20:20] ERROR Connection timeout at server 192.168.1.50
+2026-12-22T17:21:27.123Z INFO User 1441 logged in from 10.0.2.202
+2026-12-23 18:22:34+05:00 DEBUG Request trace=0001c682-05a2-41ba-a672-001748ac50a6 completed in 454.5 ms
+192.168.4.53 - - [24/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=955
+Jan 25 08:24:48 appnode kernel: memory allocation at addr=0x101bc000 size=508
+WARN Database shard 6 retry attempt=2 for tx=0001c6f1-05a5-41bd-a699-001748acad73
+Connection established with user 5446 via gateway 10.0.7.207
+ERROR Payment webhook failed code=-97 ref=0x101bf000 client=192.168.3.57
+INFO Queue worker 1 processed batch=548 latency=53 ms
+AUDIT Token refreshed session=0001c785-05a9-41c1-a6cd-001748ad292f ip=192.168.5.59 expires=749
+[14:30:30] ERROR Connection timeout at server 192.168.1.60
+2026-12-04T15:31:37.123Z INFO User 1451 logged in from 10.0.4.212
+2026-12-05 16:32:44+05:00 DEBUG Request trace=0001c7f4-05ac-41c4-a6f4-001748ad85fc completed in 14.5 ms
+192.168.4.63 - - [06/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=965
+Nov 07 18:34:58 appnode kernel: memory allocation at addr=0x101c6000 size=518
+WARN Database shard 8 retry attempt=4 for tx=0001c863-05af-41c7-a71b-001748ade2c9
+Connection established with user 5456 via gateway 10.0.1.217
+ERROR Payment webhook failed code=-17 ref=0x101c9000 client=192.168.3.67
+INFO Queue worker 11 processed batch=558 latency=63 ms
+AUDIT Token refreshed session=0001c8f7-05b3-41cb-a74f-001748ae5e85 ip=192.168.5.69 expires=759
+[12:40:40] ERROR Connection timeout at server 192.168.1.70
+2026-12-14T13:41:47.123Z INFO User 1461 logged in from 10.0.6.222
+2026-12-15 14:42:54+05:00 DEBUG Request trace=0001c966-05b6-41ce-a776-001748aebb52 completed in 24.5 ms
+192.168.4.73 - - [16/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=975
+Sep 17 16:44:08 appnode kernel: memory allocation at addr=0x101d0000 size=528
+WARN Database shard 2 retry attempt=2 for tx=0001c9d5-05b9-41d1-a79d-001748af181f
+Connection established with user 5466 via gateway 10.0.3.227
+ERROR Payment webhook failed code=-27 ref=0x101d3000 client=192.168.3.77
+INFO Queue worker 5 processed batch=568 latency=73 ms
+AUDIT Token refreshed session=0001ca69-05bd-41d5-a7d1-001748af93db ip=192.168.5.79 expires=769
+[10:50:50] ERROR Connection timeout at server 192.168.1.80
+2026-12-24T11:51:57.123Z INFO User 1471 logged in from 10.0.8.232
+2026-12-25 12:52:04+05:00 DEBUG Request trace=0001cad8-05c0-41d8-a7f8-001748aff0a8 completed in 34.5 ms
+192.168.4.83 - - [26/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=985
+Jul 27 14:54:18 appnode kernel: memory allocation at addr=0x101da000 size=538
+WARN Database shard 4 retry attempt=4 for tx=0001cb47-05c3-41db-a81f-001748b04d75
+Connection established with user 5476 via gateway 10.0.5.237
+ERROR Payment webhook failed code=-37 ref=0x101dd000 client=192.168.3.87
+INFO Queue worker 15 processed batch=578 latency=83 ms
+AUDIT Token refreshed session=0001cbdb-05c7-41df-a853-001748b0c931 ip=192.168.5.89 expires=779
+[08:00:00] ERROR Connection timeout at server 192.168.1.90
+2026-12-06T09:01:07.123Z INFO User 1481 logged in from 10.0.2.2
+2026-12-07 10:02:14+05:00 DEBUG Request trace=0001cc4a-05ca-41e2-a87a-001748b125fe completed in 44.5 ms
+192.168.4.93 - - [08/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=995
+May 09 12:04:28 appnode kernel: memory allocation at addr=0x101e4000 size=548
+WARN Database shard 6 retry attempt=2 for tx=0001ccb9-05cd-41e5-a8a1-001748b182cb
+Connection established with user 5486 via gateway 10.0.7.7
+ERROR Payment webhook failed code=-47 ref=0x101e7000 client=192.168.3.97
+INFO Queue worker 9 processed batch=588 latency=13 ms
+AUDIT Token refreshed session=0001cd4d-05d1-41e9-a8d5-001748b1fe87 ip=192.168.5.99 expires=789
+[18:10:10] ERROR Connection timeout at server 192.168.1.100
+2026-12-16T19:11:17.123Z INFO User 1491 logged in from 10.0.4.12
+2026-12-17 08:12:24+05:00 DEBUG Request trace=0001cdbc-05d4-41ec-a8fc-001748b25b54 completed in 54.5 ms
+192.168.4.103 - - [18/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1005
+Mar 19 10:14:38 appnode kernel: memory allocation at addr=0x101ee000 size=558
+WARN Database shard 8 retry attempt=4 for tx=0001ce2b-05d7-41ef-a923-001748b2b821
+Connection established with user 5496 via gateway 10.0.1.17
+ERROR Payment webhook failed code=-57 ref=0x101f1000 client=192.168.3.107
+INFO Queue worker 3 processed batch=598 latency=23 ms
+AUDIT Token refreshed session=0001cebf-05db-41f3-a957-001748b333dd ip=192.168.5.109 expires=799
+[16:20:20] ERROR Connection timeout at server 192.168.1.110
+2026-12-26T17:21:27.123Z INFO User 1501 logged in from 10.0.6.22
+2026-12-27 18:22:34+05:00 DEBUG Request trace=0001cf2e-05de-41f6-a97e-001748b390aa completed in 64.5 ms
+192.168.4.113 - - [28/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1015
+Jan 01 08:24:48 appnode kernel: memory allocation at addr=0x101f8000 size=568
+WARN Database shard 2 retry attempt=2 for tx=0001cf9d-05e1-41f9-a9a5-001748b3ed77
+Connection established with user 5506 via gateway 10.0.3.27
+ERROR Payment webhook failed code=-67 ref=0x101fb000 client=192.168.3.117
+INFO Queue worker 13 processed batch=608 latency=33 ms
+AUDIT Token refreshed session=0001d031-05e5-41fd-a9d9-001748b46933 ip=192.168.5.119 expires=809
+[14:30:30] ERROR Connection timeout at server 192.168.1.120
+2026-12-08T15:31:37.123Z INFO User 1511 logged in from 10.0.8.32
+2026-12-09 16:32:44+05:00 DEBUG Request trace=0001d0a0-05e8-4200-aa00-001748b4c600 completed in 74.5 ms
+192.168.4.123 - - [10/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1025
+Nov 11 18:34:58 appnode kernel: memory allocation at addr=0x10202000 size=66
+WARN Database shard 4 retry attempt=4 for tx=0001d10f-05eb-4203-aa27-001748b522cd
+Connection established with user 5516 via gateway 10.0.5.37
+ERROR Payment webhook failed code=-77 ref=0x10205000 client=192.168.3.127
+INFO Queue worker 7 processed batch=618 latency=43 ms
+AUDIT Token refreshed session=0001d1a3-05ef-4207-aa5b-001748b59e89 ip=192.168.5.129 expires=819
+[12:40:40] ERROR Connection timeout at server 192.168.1.130
+2026-12-18T13:41:47.123Z INFO User 1521 logged in from 10.0.2.42
+2026-12-19 14:42:54+05:00 DEBUG Request trace=0001d212-05f2-420a-aa82-001748b5fb56 completed in 84.5 ms
+192.168.4.133 - - [20/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1035
+Sep 21 16:44:08 appnode kernel: memory allocation at addr=0x1020c000 size=76
+WARN Database shard 6 retry attempt=2 for tx=0001d281-05f5-420d-aaa9-001748b65823
+Connection established with user 5526 via gateway 10.0.7.47
+ERROR Payment webhook failed code=-87 ref=0x1020f000 client=192.168.3.137
+INFO Queue worker 1 processed batch=628 latency=53 ms
+AUDIT Token refreshed session=0001d315-05f9-4211-aadd-001748b6d3df ip=192.168.5.139 expires=829
+[10:50:50] ERROR Connection timeout at server 192.168.1.140
+2026-12-28T11:51:57.123Z INFO User 1531 logged in from 10.0.4.52
+2026-12-01 12:52:04+05:00 DEBUG Request trace=0001d384-05fc-4214-ab04-001748b730ac completed in 94.5 ms
+192.168.4.143 - - [02/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1045
+Jul 03 14:54:18 appnode kernel: memory allocation at addr=0x10216000 size=86
+WARN Database shard 8 retry attempt=4 for tx=0001d3f3-05ff-4217-ab2b-001748b78d79
+Connection established with user 5536 via gateway 10.0.1.57
+ERROR Payment webhook failed code=-97 ref=0x10219000 client=192.168.3.147
+INFO Queue worker 11 processed batch=638 latency=63 ms
+AUDIT Token refreshed session=0001d487-0603-421b-ab5f-001748b80935 ip=192.168.5.149 expires=839
+[08:00:00] ERROR Connection timeout at server 192.168.1.150
+2026-12-10T09:01:07.123Z INFO User 1541 logged in from 10.0.6.62
+2026-12-11 10:02:14+05:00 DEBUG Request trace=0001d4f6-0606-421e-ab86-001748b86602 completed in 104.5 ms
+192.168.4.153 - - [12/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1055
+May 13 12:04:28 appnode kernel: memory allocation at addr=0x10220000 size=96
+WARN Database shard 2 retry attempt=2 for tx=0001d565-0609-4221-abad-001748b8c2cf
+Connection established with user 5546 via gateway 10.0.3.67
+ERROR Payment webhook failed code=-17 ref=0x10223000 client=192.168.3.157
+INFO Queue worker 5 processed batch=648 latency=73 ms
+AUDIT Token refreshed session=0001d5f9-060d-4225-abe1-001748b93e8b ip=192.168.5.159 expires=849
+[18:10:10] ERROR Connection timeout at server 192.168.1.160
+2026-12-20T19:11:17.123Z INFO User 1551 logged in from 10.0.8.72
+2026-12-21 08:12:24+05:00 DEBUG Request trace=0001d668-0610-4228-ac08-001748b99b58 completed in 114.5 ms
+192.168.4.163 - - [22/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1065
+Mar 23 10:14:38 appnode kernel: memory allocation at addr=0x1022a000 size=106
+WARN Database shard 4 retry attempt=4 for tx=0001d6d7-0613-422b-ac2f-001748b9f825
+Connection established with user 5556 via gateway 10.0.5.77
+ERROR Payment webhook failed code=-27 ref=0x1022d000 client=192.168.3.167
+INFO Queue worker 15 processed batch=658 latency=83 ms
+AUDIT Token refreshed session=0001d76b-0617-422f-ac63-001748ba73e1 ip=192.168.5.169 expires=859
+[16:20:20] ERROR Connection timeout at server 192.168.1.170
+2026-12-02T17:21:27.123Z INFO User 1561 logged in from 10.0.2.82
+2026-12-03 18:22:34+05:00 DEBUG Request trace=0001d7da-061a-4232-ac8a-001748bad0ae completed in 124.5 ms
+192.168.4.173 - - [04/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1075
+Jan 05 08:24:48 appnode kernel: memory allocation at addr=0x10234000 size=116
+WARN Database shard 6 retry attempt=2 for tx=0001d849-061d-4235-acb1-001748bb2d7b
+Connection established with user 5566 via gateway 10.0.7.87
+ERROR Payment webhook failed code=-37 ref=0x10237000 client=192.168.3.177
+INFO Queue worker 9 processed batch=668 latency=13 ms
+AUDIT Token refreshed session=0001d8dd-0621-4239-ace5-001748bba937 ip=192.168.5.179 expires=869
+[14:30:30] ERROR Connection timeout at server 192.168.1.180
+2026-12-12T15:31:37.123Z INFO User 1571 logged in from 10.0.4.92
+2026-12-13 16:32:44+05:00 DEBUG Request trace=0001d94c-0624-423c-ad0c-001748bc0604 completed in 134.5 ms
+192.168.4.183 - - [14/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1085
+Nov 15 18:34:58 appnode kernel: memory allocation at addr=0x1023e000 size=126
+WARN Database shard 8 retry attempt=4 for tx=0001d9bb-0627-423f-ad33-001748bc62d1
+Connection established with user 5576 via gateway 10.0.1.97
+ERROR Payment webhook failed code=-47 ref=0x10241000 client=192.168.3.187
+INFO Queue worker 3 processed batch=678 latency=23 ms
+AUDIT Token refreshed session=0001da4f-062b-4243-ad67-001748bcde8d ip=192.168.5.189 expires=879
+[12:40:40] ERROR Connection timeout at server 192.168.1.190
+2026-12-22T13:41:47.123Z INFO User 1581 logged in from 10.0.6.102
+2026-12-23 14:42:54+05:00 DEBUG Request trace=0001dabe-062e-4246-ad8e-001748bd3b5a completed in 144.5 ms
+192.168.4.193 - - [24/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1095
+Sep 25 16:44:08 appnode kernel: memory allocation at addr=0x10248000 size=136
+WARN Database shard 2 retry attempt=2 for tx=0001db2d-0631-4249-adb5-001748bd9827
+Connection established with user 5586 via gateway 10.0.3.107
+ERROR Payment webhook failed code=-57 ref=0x1024b000 client=192.168.3.197
+INFO Queue worker 13 processed batch=688 latency=33 ms
+AUDIT Token refreshed session=0001dbc1-0635-424d-ade9-001748be13e3 ip=192.168.5.199 expires=889
+[10:50:50] ERROR Connection timeout at server 192.168.1.200
+2026-12-04T11:51:57.123Z INFO User 1591 logged in from 10.0.8.112
+2026-12-05 12:52:04+05:00 DEBUG Request trace=0001dc30-0638-4250-ae10-001748be70b0 completed in 154.5 ms
+192.168.4.203 - - [06/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1105
+Jul 07 14:54:18 appnode kernel: memory allocation at addr=0x10252000 size=146
+WARN Database shard 4 retry attempt=4 for tx=0001dc9f-063b-4253-ae37-001748becd7d
+Connection established with user 5596 via gateway 10.0.5.117
+ERROR Payment webhook failed code=-67 ref=0x10255000 client=192.168.3.207
+INFO Queue worker 7 processed batch=698 latency=43 ms
+AUDIT Token refreshed session=0001dd33-063f-4257-ae6b-001748bf4939 ip=192.168.5.209 expires=899
+[08:00:00] ERROR Connection timeout at server 192.168.1.10
+2026-12-14T09:01:07.123Z INFO User 1601 logged in from 10.0.2.122
+2026-12-15 10:02:14+05:00 DEBUG Request trace=0001dda2-0642-425a-ae92-001748bfa606 completed in 164.5 ms
+192.168.4.13 - - [16/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1115
+May 17 12:04:28 appnode kernel: memory allocation at addr=0x1025c000 size=156
+WARN Database shard 6 retry attempt=2 for tx=0001de11-0645-425d-aeb9-001748c002d3
+Connection established with user 5606 via gateway 10.0.7.127
+ERROR Payment webhook failed code=-77 ref=0x1025f000 client=192.168.3.17
+INFO Queue worker 1 processed batch=708 latency=53 ms
+AUDIT Token refreshed session=0001dea5-0649-4261-aeed-001748c07e8f ip=192.168.5.19 expires=909
+[18:10:10] ERROR Connection timeout at server 192.168.1.20
+2026-12-24T19:11:17.123Z INFO User 1611 logged in from 10.0.4.132
+2026-12-25 08:12:24+05:00 DEBUG Request trace=0001df14-064c-4264-af14-001748c0db5c completed in 174.5 ms
+192.168.4.23 - - [26/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1125
+Mar 27 10:14:38 appnode kernel: memory allocation at addr=0x10266000 size=166
+WARN Database shard 8 retry attempt=4 for tx=0001df83-064f-4267-af3b-001748c13829
+Connection established with user 5616 via gateway 10.0.1.137
+ERROR Payment webhook failed code=-87 ref=0x10269000 client=192.168.3.27
+INFO Queue worker 11 processed batch=718 latency=63 ms
+AUDIT Token refreshed session=0001e017-0653-426b-af6f-001748c1b3e5 ip=192.168.5.29 expires=919
+[16:20:20] ERROR Connection timeout at server 192.168.1.30
+2026-12-06T17:21:27.123Z INFO User 1621 logged in from 10.0.6.142
+2026-12-07 18:22:34+05:00 DEBUG Request trace=0001e086-0656-426e-af96-001748c210b2 completed in 184.5 ms
+192.168.4.33 - - [08/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1135
+Jan 09 08:24:48 appnode kernel: memory allocation at addr=0x10270000 size=176
+WARN Database shard 2 retry attempt=2 for tx=0001e0f5-0659-4271-afbd-001748c26d7f
+Connection established with user 5626 via gateway 10.0.3.147
+ERROR Payment webhook failed code=-97 ref=0x10273000 client=192.168.3.37
+INFO Queue worker 5 processed batch=728 latency=73 ms
+AUDIT Token refreshed session=0001e189-065d-4275-aff1-001748c2e93b ip=192.168.5.39 expires=929
+[14:30:30] ERROR Connection timeout at server 192.168.1.40
+2026-12-16T15:31:37.123Z INFO User 1631 logged in from 10.0.8.152
+2026-12-17 16:32:44+05:00 DEBUG Request trace=0001e1f8-0660-4278-a018-001748c34608 completed in 194.5 ms
+192.168.4.43 - - [18/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1145
+Nov 19 18:34:58 appnode kernel: memory allocation at addr=0x1027a000 size=186
+WARN Database shard 4 retry attempt=4 for tx=0001e267-0663-427b-a03f-001748c3a2d5
+Connection established with user 5636 via gateway 10.0.5.157
+ERROR Payment webhook failed code=-17 ref=0x1027d000 client=192.168.3.47
+INFO Queue worker 15 processed batch=738 latency=83 ms
+AUDIT Token refreshed session=0001e2fb-0667-427f-a073-001748c41e91 ip=192.168.5.49 expires=939
+[12:40:40] ERROR Connection timeout at server 192.168.1.50
+2026-12-26T13:41:47.123Z INFO User 1641 logged in from 10.0.2.162
+2026-12-27 14:42:54+05:00 DEBUG Request trace=0001e36a-066a-4282-a09a-001748c47b5e completed in 204.5 ms
+192.168.4.53 - - [28/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1155
+Sep 01 16:44:08 appnode kernel: memory allocation at addr=0x10284000 size=196
+WARN Database shard 6 retry attempt=2 for tx=0001e3d9-066d-4285-a0c1-001748c4d82b
+Connection established with user 5646 via gateway 10.0.7.167
+ERROR Payment webhook failed code=-27 ref=0x10287000 client=192.168.3.57
+INFO Queue worker 9 processed batch=748 latency=13 ms
+AUDIT Token refreshed session=0001e46d-0671-4289-a0f5-001748c553e7 ip=192.168.5.59 expires=949
+[10:50:50] ERROR Connection timeout at server 192.168.1.60
+2026-12-08T11:51:57.123Z INFO User 1651 logged in from 10.0.4.172
+2026-12-09 12:52:04+05:00 DEBUG Request trace=0001e4dc-0674-428c-a11c-001748c5b0b4 completed in 214.5 ms
+192.168.4.63 - - [10/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1165
+Jul 11 14:54:18 appnode kernel: memory allocation at addr=0x1028e000 size=206
+WARN Database shard 8 retry attempt=4 for tx=0001e54b-0677-428f-a143-001748c60d81
+Connection established with user 5656 via gateway 10.0.1.177
+ERROR Payment webhook failed code=-37 ref=0x10291000 client=192.168.3.67
+INFO Queue worker 3 processed batch=758 latency=23 ms
+AUDIT Token refreshed session=0001e5df-067b-4293-a177-001748c6893d ip=192.168.5.69 expires=959
+[08:00:00] ERROR Connection timeout at server 192.168.1.70
+2026-12-18T09:01:07.123Z INFO User 1661 logged in from 10.0.6.182
+2026-12-19 10:02:14+05:00 DEBUG Request trace=0001e64e-067e-4296-a19e-001748c6e60a completed in 224.5 ms
+192.168.4.73 - - [20/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1175
+May 21 12:04:28 appnode kernel: memory allocation at addr=0x10298000 size=216
+WARN Database shard 2 retry attempt=2 for tx=0001e6bd-0681-4299-a1c5-001748c742d7
+Connection established with user 5666 via gateway 10.0.3.187
+ERROR Payment webhook failed code=-47 ref=0x1029b000 client=192.168.3.77
+INFO Queue worker 13 processed batch=768 latency=33 ms
+AUDIT Token refreshed session=0001e751-0685-429d-a1f9-001748c7be93 ip=192.168.5.79 expires=969
+[18:10:10] ERROR Connection timeout at server 192.168.1.80
+2026-12-28T19:11:17.123Z INFO User 1671 logged in from 10.0.8.192
+2026-12-01 08:12:24+05:00 DEBUG Request trace=0001e7c0-0688-42a0-a220-001748c81b60 completed in 234.5 ms
+192.168.4.83 - - [02/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1185
+Mar 03 10:14:38 appnode kernel: memory allocation at addr=0x102a2000 size=226
+WARN Database shard 4 retry attempt=4 for tx=0001e82f-068b-42a3-a247-001748c8782d
+Connection established with user 5676 via gateway 10.0.5.197
+ERROR Payment webhook failed code=-57 ref=0x102a5000 client=192.168.3.87
+INFO Queue worker 7 processed batch=778 latency=43 ms
+AUDIT Token refreshed session=0001e8c3-068f-42a7-a27b-001748c8f3e9 ip=192.168.5.89 expires=979
+[16:20:20] ERROR Connection timeout at server 192.168.1.90
+2026-12-10T17:21:27.123Z INFO User 1681 logged in from 10.0.2.202
+2026-12-11 18:22:34+05:00 DEBUG Request trace=0001e932-0692-42aa-a2a2-001748c950b6 completed in 244.5 ms
+192.168.4.93 - - [12/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1195
+Jan 13 08:24:48 appnode kernel: memory allocation at addr=0x102ac000 size=236
+WARN Database shard 6 retry attempt=2 for tx=0001e9a1-0695-42ad-a2c9-001748c9ad83
+Connection established with user 5686 via gateway 10.0.7.207
+ERROR Payment webhook failed code=-67 ref=0x102af000 client=192.168.3.97
+INFO Queue worker 1 processed batch=788 latency=53 ms
+AUDIT Token refreshed session=0001ea35-0699-42b1-a2fd-001748ca293f ip=192.168.5.99 expires=989
+[14:30:30] ERROR Connection timeout at server 192.168.1.100
+2026-12-20T15:31:37.123Z INFO User 1691 logged in from 10.0.4.212
+2026-12-21 16:32:44+05:00 DEBUG Request trace=0001eaa4-069c-42b4-a324-001748ca860c completed in 254.5 ms
+192.168.4.103 - - [22/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1205
+Nov 23 18:34:58 appnode kernel: memory allocation at addr=0x102b6000 size=246
+WARN Database shard 8 retry attempt=4 for tx=0001eb13-069f-42b7-a34b-001748cae2d9
+Connection established with user 5696 via gateway 10.0.1.217
+ERROR Payment webhook failed code=-77 ref=0x102b9000 client=192.168.3.107
+INFO Queue worker 11 processed batch=798 latency=63 ms
+AUDIT Token refreshed session=0001eba7-06a3-42bb-a37f-001748cb5e95 ip=192.168.5.109 expires=999
+[12:40:40] ERROR Connection timeout at server 192.168.1.110
+2026-12-02T13:41:47.123Z INFO User 1701 logged in from 10.0.6.222
+2026-12-03 14:42:54+05:00 DEBUG Request trace=0001ec16-06a6-42be-a3a6-001748cbbb62 completed in 264.5 ms
+192.168.4.113 - - [04/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1215
+Sep 05 16:44:08 appnode kernel: memory allocation at addr=0x102c0000 size=256
+WARN Database shard 2 retry attempt=2 for tx=0001ec85-06a9-42c1-a3cd-001748cc182f
+Connection established with user 5706 via gateway 10.0.3.227
+ERROR Payment webhook failed code=-87 ref=0x102c3000 client=192.168.3.117
+INFO Queue worker 5 processed batch=808 latency=73 ms
+AUDIT Token refreshed session=0001ed19-06ad-42c5-a401-001748cc93eb ip=192.168.5.119 expires=1009
+[10:50:50] ERROR Connection timeout at server 192.168.1.120
+2026-12-12T11:51:57.123Z INFO User 1711 logged in from 10.0.8.232
+2026-12-13 12:52:04+05:00 DEBUG Request trace=0001ed88-06b0-42c8-a428-001748ccf0b8 completed in 274.5 ms
+192.168.4.123 - - [14/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1225
+Jul 15 14:54:18 appnode kernel: memory allocation at addr=0x102ca000 size=266
+WARN Database shard 4 retry attempt=4 for tx=0001edf7-06b3-42cb-a44f-001748cd4d85
+Connection established with user 5716 via gateway 10.0.5.237
+ERROR Payment webhook failed code=-97 ref=0x102cd000 client=192.168.3.127
+INFO Queue worker 15 processed batch=818 latency=83 ms
+AUDIT Token refreshed session=0001ee8b-06b7-42cf-a483-001748cdc941 ip=192.168.5.129 expires=1019
+[08:00:00] ERROR Connection timeout at server 192.168.1.130
+2026-12-22T09:01:07.123Z INFO User 1721 logged in from 10.0.2.2
+2026-12-23 10:02:14+05:00 DEBUG Request trace=0001eefa-06ba-42d2-a4aa-001748ce260e completed in 284.5 ms
+192.168.4.133 - - [24/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1235
+May 25 12:04:28 appnode kernel: memory allocation at addr=0x102d4000 size=276
+WARN Database shard 6 retry attempt=2 for tx=0001ef69-06bd-42d5-a4d1-001748ce82db
+Connection established with user 5726 via gateway 10.0.7.7
+ERROR Payment webhook failed code=-17 ref=0x102d7000 client=192.168.3.137
+INFO Queue worker 9 processed batch=828 latency=13 ms
+AUDIT Token refreshed session=0001effd-06c1-42d9-a505-001748cefe97 ip=192.168.5.139 expires=1029
+[18:10:10] ERROR Connection timeout at server 192.168.1.140
+2026-12-04T19:11:17.123Z INFO User 1731 logged in from 10.0.4.12
+2026-12-05 08:12:24+05:00 DEBUG Request trace=0001f06c-06c4-42dc-a52c-001748cf5b64 completed in 294.5 ms
+192.168.4.143 - - [06/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1245
+Mar 07 10:14:38 appnode kernel: memory allocation at addr=0x102de000 size=286
+WARN Database shard 8 retry attempt=4 for tx=0001f0db-06c7-42df-a553-001748cfb831
+Connection established with user 5736 via gateway 10.0.1.17
+ERROR Payment webhook failed code=-27 ref=0x102e1000 client=192.168.3.147
+INFO Queue worker 3 processed batch=838 latency=23 ms
+AUDIT Token refreshed session=0001f16f-06cb-42e3-a587-001748d033ed ip=192.168.5.149 expires=1039
+[16:20:20] ERROR Connection timeout at server 192.168.1.150
+2026-12-14T17:21:27.123Z INFO User 1741 logged in from 10.0.6.22
+2026-12-15 18:22:34+05:00 DEBUG Request trace=0001f1de-06ce-42e6-a5ae-001748d090ba completed in 304.5 ms
+192.168.4.153 - - [16/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1255
+Jan 17 08:24:48 appnode kernel: memory allocation at addr=0x102e8000 size=296
+WARN Database shard 2 retry attempt=2 for tx=0001f24d-06d1-42e9-a5d5-001748d0ed87
+Connection established with user 5746 via gateway 10.0.3.27
+ERROR Payment webhook failed code=-37 ref=0x102eb000 client=192.168.3.157
+INFO Queue worker 13 processed batch=848 latency=33 ms
+AUDIT Token refreshed session=0001f2e1-06d5-42ed-a609-001748d16943 ip=192.168.5.159 expires=1049
+[14:30:30] ERROR Connection timeout at server 192.168.1.160
+2026-12-24T15:31:37.123Z INFO User 1751 logged in from 10.0.8.32
+2026-12-25 16:32:44+05:00 DEBUG Request trace=0001f350-06d8-42f0-a630-001748d1c610 completed in 314.5 ms
+192.168.4.163 - - [26/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1265
+Nov 27 18:34:58 appnode kernel: memory allocation at addr=0x102f2000 size=306
+WARN Database shard 4 retry attempt=4 for tx=0001f3bf-06db-42f3-a657-001748d222dd
+Connection established with user 5756 via gateway 10.0.5.37
+ERROR Payment webhook failed code=-47 ref=0x102f5000 client=192.168.3.167
+INFO Queue worker 7 processed batch=858 latency=43 ms
+AUDIT Token refreshed session=0001f453-06df-42f7-a68b-001748d29e99 ip=192.168.5.169 expires=1059
+[12:40:40] ERROR Connection timeout at server 192.168.1.170
+2026-12-06T13:41:47.123Z INFO User 1761 logged in from 10.0.2.42
+2026-12-07 14:42:54+05:00 DEBUG Request trace=0001f4c2-06e2-42fa-a6b2-001748d2fb66 completed in 324.5 ms
+192.168.4.173 - - [08/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1275
+Sep 09 16:44:08 appnode kernel: memory allocation at addr=0x102fc000 size=316
+WARN Database shard 6 retry attempt=2 for tx=0001f531-06e5-42fd-a6d9-001748d35833
+Connection established with user 5766 via gateway 10.0.7.47
+ERROR Payment webhook failed code=-57 ref=0x102ff000 client=192.168.3.177
+INFO Queue worker 1 processed batch=868 latency=53 ms
+AUDIT Token refreshed session=0001f5c5-06e9-4301-a70d-001748d3d3ef ip=192.168.5.179 expires=1069
+[10:50:50] ERROR Connection timeout at server 192.168.1.180
+2026-12-16T11:51:57.123Z INFO User 1771 logged in from 10.0.4.52
+2026-12-17 12:52:04+05:00 DEBUG Request trace=0001f634-06ec-4304-a734-001748d430bc completed in 334.5 ms
+192.168.4.183 - - [18/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1285
+Jul 19 14:54:18 appnode kernel: memory allocation at addr=0x10306000 size=326
+WARN Database shard 8 retry attempt=4 for tx=0001f6a3-06ef-4307-a75b-001748d48d89
+Connection established with user 5776 via gateway 10.0.1.57
+ERROR Payment webhook failed code=-67 ref=0x10309000 client=192.168.3.187
+INFO Queue worker 11 processed batch=878 latency=63 ms
+AUDIT Token refreshed session=0001f737-06f3-430b-a78f-001748d50945 ip=192.168.5.189 expires=1079
+[08:00:00] ERROR Connection timeout at server 192.168.1.190
+2026-12-26T09:01:07.123Z INFO User 1781 logged in from 10.0.6.62
+2026-12-27 10:02:14+05:00 DEBUG Request trace=0001f7a6-06f6-430e-a7b6-001748d56612 completed in 344.5 ms
+192.168.4.193 - - [28/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1295
+May 01 12:04:28 appnode kernel: memory allocation at addr=0x10310000 size=336
+WARN Database shard 2 retry attempt=2 for tx=0001f815-06f9-4311-a7dd-001748d5c2df
+Connection established with user 5786 via gateway 10.0.3.67
+ERROR Payment webhook failed code=-77 ref=0x10313000 client=192.168.3.197
+INFO Queue worker 5 processed batch=888 latency=73 ms
+AUDIT Token refreshed session=0001f8a9-06fd-4315-a811-001748d63e9b ip=192.168.5.199 expires=1089
+[18:10:10] ERROR Connection timeout at server 192.168.1.200
+2026-12-08T19:11:17.123Z INFO User 1791 logged in from 10.0.8.72
+2026-12-09 08:12:24+05:00 DEBUG Request trace=0001f918-0700-4318-a838-001748d69b68 completed in 354.5 ms
+192.168.4.203 - - [10/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1305
+Mar 11 10:14:38 appnode kernel: memory allocation at addr=0x1031a000 size=346
+WARN Database shard 4 retry attempt=4 for tx=0001f987-0703-431b-a85f-001748d6f835
+Connection established with user 5796 via gateway 10.0.5.77
+ERROR Payment webhook failed code=-87 ref=0x1031d000 client=192.168.3.207
+INFO Queue worker 15 processed batch=898 latency=83 ms
+AUDIT Token refreshed session=0001fa1b-0707-431f-a893-001748d773f1 ip=192.168.5.209 expires=1099
+[16:20:20] ERROR Connection timeout at server 192.168.1.10
+2026-12-18T17:21:27.123Z INFO User 1801 logged in from 10.0.2.82
+2026-12-19 18:22:34+05:00 DEBUG Request trace=0001fa8a-070a-4322-a8ba-001748d7d0be completed in 364.5 ms
+192.168.4.13 - - [20/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1315
+Jan 21 08:24:48 appnode kernel: memory allocation at addr=0x10324000 size=356
+WARN Database shard 6 retry attempt=2 for tx=0001faf9-070d-4325-a8e1-001748d82d8b
+Connection established with user 5806 via gateway 10.0.7.87
+ERROR Payment webhook failed code=-97 ref=0x10327000 client=192.168.3.17
+INFO Queue worker 9 processed batch=908 latency=13 ms
+AUDIT Token refreshed session=0001fb8d-0711-4329-a915-001748d8a947 ip=192.168.5.19 expires=1109
+[14:30:30] ERROR Connection timeout at server 192.168.1.20
+2026-12-28T15:31:37.123Z INFO User 1811 logged in from 10.0.4.92
+2026-12-01 16:32:44+05:00 DEBUG Request trace=0001fbfc-0714-432c-a93c-001748d90614 completed in 374.5 ms
+192.168.4.23 - - [02/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1325
+Nov 03 18:34:58 appnode kernel: memory allocation at addr=0x1032e000 size=366
+WARN Database shard 8 retry attempt=4 for tx=0001fc6b-0717-432f-a963-001748d962e1
+Connection established with user 5816 via gateway 10.0.1.97
+ERROR Payment webhook failed code=-17 ref=0x10331000 client=192.168.3.27
+INFO Queue worker 3 processed batch=918 latency=23 ms
+AUDIT Token refreshed session=0001fcff-071b-4333-a997-001748d9de9d ip=192.168.5.29 expires=1119
+[12:40:40] ERROR Connection timeout at server 192.168.1.30
+2026-12-10T13:41:47.123Z INFO User 1821 logged in from 10.0.6.102
+2026-12-11 14:42:54+05:00 DEBUG Request trace=0001fd6e-071e-4336-a9be-001748da3b6a completed in 384.5 ms
+192.168.4.33 - - [12/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1335
+Sep 13 16:44:08 appnode kernel: memory allocation at addr=0x10338000 size=376
+WARN Database shard 2 retry attempt=2 for tx=0001fddd-0721-4339-a9e5-001748da9837
+Connection established with user 5826 via gateway 10.0.3.107
+ERROR Payment webhook failed code=-27 ref=0x1033b000 client=192.168.3.37
+INFO Queue worker 13 processed batch=928 latency=33 ms
+AUDIT Token refreshed session=0001fe71-0725-433d-aa19-001748db13f3 ip=192.168.5.39 expires=1129
+[10:50:50] ERROR Connection timeout at server 192.168.1.40
+2026-12-20T11:51:57.123Z INFO User 1831 logged in from 10.0.8.112
+2026-12-21 12:52:04+05:00 DEBUG Request trace=0001fee0-0728-4340-aa40-001748db70c0 completed in 394.5 ms
+192.168.4.43 - - [22/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1345
+Jul 23 14:54:18 appnode kernel: memory allocation at addr=0x10342000 size=386
+WARN Database shard 4 retry attempt=4 for tx=0001ff4f-072b-4343-aa67-001748dbcd8d
+Connection established with user 5836 via gateway 10.0.5.117
+ERROR Payment webhook failed code=-37 ref=0x10345000 client=192.168.3.47
+INFO Queue worker 7 processed batch=938 latency=43 ms
+AUDIT Token refreshed session=0001ffe3-072f-4347-aa9b-001748dc4949 ip=192.168.5.49 expires=1139
+[08:00:00] ERROR Connection timeout at server 192.168.1.50
+2026-12-02T09:01:07.123Z INFO User 1841 logged in from 10.0.2.122
+2026-12-03 10:02:14+05:00 DEBUG Request trace=00020052-0732-434a-aac2-001748dca616 completed in 404.5 ms
+192.168.4.53 - - [04/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1355
+May 05 12:04:28 appnode kernel: memory allocation at addr=0x1034c000 size=396
+WARN Database shard 6 retry attempt=2 for tx=000200c1-0735-434d-aae9-001748dd02e3
+Connection established with user 5846 via gateway 10.0.7.127
+ERROR Payment webhook failed code=-47 ref=0x1034f000 client=192.168.3.57
+INFO Queue worker 1 processed batch=948 latency=53 ms
+AUDIT Token refreshed session=00020155-0739-4351-ab1d-001748dd7e9f ip=192.168.5.59 expires=1149
+[18:10:10] ERROR Connection timeout at server 192.168.1.60
+2026-12-12T19:11:17.123Z INFO User 1851 logged in from 10.0.4.132
+2026-12-13 08:12:24+05:00 DEBUG Request trace=000201c4-073c-4354-ab44-001748dddb6c completed in 414.5 ms
+192.168.4.63 - - [14/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1365
+Mar 15 10:14:38 appnode kernel: memory allocation at addr=0x10356000 size=406
+WARN Database shard 8 retry attempt=4 for tx=00020233-073f-4357-ab6b-001748de3839
+Connection established with user 5856 via gateway 10.0.1.137
+ERROR Payment webhook failed code=-57 ref=0x10359000 client=192.168.3.67
+INFO Queue worker 11 processed batch=958 latency=63 ms
+AUDIT Token refreshed session=000202c7-0743-435b-ab9f-001748deb3f5 ip=192.168.5.69 expires=1159
+[16:20:20] ERROR Connection timeout at server 192.168.1.70
+2026-12-22T17:21:27.123Z INFO User 1861 logged in from 10.0.6.142
+2026-12-23 18:22:34+05:00 DEBUG Request trace=00020336-0746-435e-abc6-001748df10c2 completed in 424.5 ms
+192.168.4.73 - - [24/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1375
+Jan 25 08:24:48 appnode kernel: memory allocation at addr=0x10360000 size=416
+WARN Database shard 2 retry attempt=2 for tx=000203a5-0749-4361-abed-001748df6d8f
+Connection established with user 5866 via gateway 10.0.3.147
+ERROR Payment webhook failed code=-67 ref=0x10363000 client=192.168.3.77
+INFO Queue worker 5 processed batch=968 latency=73 ms
+AUDIT Token refreshed session=00020439-074d-4365-ac21-001748dfe94b ip=192.168.5.79 expires=1169
+[14:30:30] ERROR Connection timeout at server 192.168.1.80
+2026-12-04T15:31:37.123Z INFO User 1871 logged in from 10.0.8.152
+2026-12-05 16:32:44+05:00 DEBUG Request trace=000204a8-0750-4368-ac48-001748e04618 completed in 434.5 ms
+192.168.4.83 - - [06/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1385
+Nov 07 18:34:58 appnode kernel: memory allocation at addr=0x1036a000 size=426
+WARN Database shard 4 retry attempt=4 for tx=00020517-0753-436b-ac6f-001748e0a2e5
+Connection established with user 5876 via gateway 10.0.5.157
+ERROR Payment webhook failed code=-77 ref=0x1036d000 client=192.168.3.87
+INFO Queue worker 15 processed batch=978 latency=83 ms
+AUDIT Token refreshed session=000205ab-0757-436f-aca3-001748e11ea1 ip=192.168.5.89 expires=1179
+[12:40:40] ERROR Connection timeout at server 192.168.1.90
+2026-12-14T13:41:47.123Z INFO User 1881 logged in from 10.0.2.162
+2026-12-15 14:42:54+05:00 DEBUG Request trace=0002061a-075a-4372-acca-001748e17b6e completed in 444.5 ms
+192.168.4.93 - - [16/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1395
+Sep 17 16:44:08 appnode kernel: memory allocation at addr=0x10374000 size=436
+WARN Database shard 6 retry attempt=2 for tx=00020689-075d-4375-acf1-001748e1d83b
+Connection established with user 5886 via gateway 10.0.7.167
+ERROR Payment webhook failed code=-87 ref=0x10377000 client=192.168.3.97
+INFO Queue worker 9 processed batch=988 latency=13 ms
+AUDIT Token refreshed session=0002071d-0761-4379-ad25-001748e253f7 ip=192.168.5.99 expires=1189
+[10:50:50] ERROR Connection timeout at server 192.168.1.100
+2026-12-24T11:51:57.123Z INFO User 1891 logged in from 10.0.4.172
+2026-12-25 12:52:04+05:00 DEBUG Request trace=0002078c-0764-437c-ad4c-001748e2b0c4 completed in 454.5 ms
+192.168.4.103 - - [26/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1405
+Jul 27 14:54:18 appnode kernel: memory allocation at addr=0x1037e000 size=446
+WARN Database shard 8 retry attempt=4 for tx=000207fb-0767-437f-ad73-001748e30d91
+Connection established with user 5896 via gateway 10.0.1.177
+ERROR Payment webhook failed code=-97 ref=0x10381000 client=192.168.3.107
+INFO Queue worker 3 processed batch=998 latency=23 ms
+AUDIT Token refreshed session=0002088f-076b-4383-ada7-001748e3894d ip=192.168.5.109 expires=1199
+[08:00:00] ERROR Connection timeout at server 192.168.1.110
+2026-12-06T09:01:07.123Z INFO User 1901 logged in from 10.0.6.182
+2026-12-07 10:02:14+05:00 DEBUG Request trace=000208fe-076e-4386-adce-001748e3e61a completed in 14.5 ms
+192.168.4.113 - - [08/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1415
+May 09 12:04:28 appnode kernel: memory allocation at addr=0x10388000 size=456
+WARN Database shard 2 retry attempt=2 for tx=0002096d-0771-4389-adf5-001748e442e7
+Connection established with user 5906 via gateway 10.0.3.187
+ERROR Payment webhook failed code=-17 ref=0x1038b000 client=192.168.3.117
+INFO Queue worker 13 processed batch=1008 latency=33 ms
+AUDIT Token refreshed session=00020a01-0775-438d-ae29-001748e4bea3 ip=192.168.5.119 expires=1209
+[18:10:10] ERROR Connection timeout at server 192.168.1.120
+2026-12-16T19:11:17.123Z INFO User 1911 logged in from 10.0.8.192
+2026-12-17 08:12:24+05:00 DEBUG Request trace=00020a70-0778-4390-ae50-001748e51b70 completed in 24.5 ms
+192.168.4.123 - - [18/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1425
+Mar 19 10:14:38 appnode kernel: memory allocation at addr=0x10392000 size=466
+WARN Database shard 4 retry attempt=4 for tx=00020adf-077b-4393-ae77-001748e5783d
+Connection established with user 5916 via gateway 10.0.5.197
+ERROR Payment webhook failed code=-27 ref=0x10395000 client=192.168.3.127
+INFO Queue worker 7 processed batch=1018 latency=43 ms
+AUDIT Token refreshed session=00020b73-077f-4397-aeab-001748e5f3f9 ip=192.168.5.129 expires=1219
+[16:20:20] ERROR Connection timeout at server 192.168.1.130
+2026-12-26T17:21:27.123Z INFO User 1921 logged in from 10.0.2.202
+2026-12-27 18:22:34+05:00 DEBUG Request trace=00020be2-0782-439a-aed2-001748e650c6 completed in 34.5 ms
+192.168.4.133 - - [28/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1435
+Jan 01 08:24:48 appnode kernel: memory allocation at addr=0x1039c000 size=476
+WARN Database shard 6 retry attempt=2 for tx=00020c51-0785-439d-aef9-001748e6ad93
+Connection established with user 5926 via gateway 10.0.7.207
+ERROR Payment webhook failed code=-37 ref=0x1039f000 client=192.168.3.137
+INFO Queue worker 1 processed batch=1028 latency=53 ms
+AUDIT Token refreshed session=00020ce5-0789-43a1-af2d-001748e7294f ip=192.168.5.139 expires=1229
+[14:30:30] ERROR Connection timeout at server 192.168.1.140
+2026-12-08T15:31:37.123Z INFO User 1931 logged in from 10.0.4.212
+2026-12-09 16:32:44+05:00 DEBUG Request trace=00020d54-078c-43a4-af54-001748e7861c completed in 44.5 ms
+192.168.4.143 - - [10/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1445
+Nov 11 18:34:58 appnode kernel: memory allocation at addr=0x103a6000 size=486
+WARN Database shard 8 retry attempt=4 for tx=00020dc3-078f-43a7-af7b-001748e7e2e9
+Connection established with user 5936 via gateway 10.0.1.217
+ERROR Payment webhook failed code=-47 ref=0x103a9000 client=192.168.3.147
+INFO Queue worker 11 processed batch=1038 latency=63 ms
+AUDIT Token refreshed session=00020e57-0793-43ab-afaf-001748e85ea5 ip=192.168.5.149 expires=1239
+[12:40:40] ERROR Connection timeout at server 192.168.1.150
+2026-12-18T13:41:47.123Z INFO User 1941 logged in from 10.0.6.222
+2026-12-19 14:42:54+05:00 DEBUG Request trace=00020ec6-0796-43ae-afd6-001748e8bb72 completed in 54.5 ms
+192.168.4.153 - - [20/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1455
+Sep 21 16:44:08 appnode kernel: memory allocation at addr=0x103b0000 size=496
+WARN Database shard 2 retry attempt=2 for tx=00020f35-0799-43b1-affd-001748e9183f
+Connection established with user 5946 via gateway 10.0.3.227
+ERROR Payment webhook failed code=-57 ref=0x103b3000 client=192.168.3.157
+INFO Queue worker 5 processed batch=1048 latency=73 ms
+AUDIT Token refreshed session=00020fc9-079d-43b5-a031-001748e993fb ip=192.168.5.159 expires=1249
+[10:50:50] ERROR Connection timeout at server 192.168.1.160
+2026-12-28T11:51:57.123Z INFO User 1951 logged in from 10.0.8.232
+2026-12-01 12:52:04+05:00 DEBUG Request trace=00021038-07a0-43b8-a058-001748e9f0c8 completed in 64.5 ms
+192.168.4.163 - - [02/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1465
+Jul 03 14:54:18 appnode kernel: memory allocation at addr=0x103ba000 size=506
+WARN Database shard 4 retry attempt=4 for tx=000210a7-07a3-43bb-a07f-001748ea4d95
+Connection established with user 5956 via gateway 10.0.5.237
+ERROR Payment webhook failed code=-67 ref=0x103bd000 client=192.168.3.167
+INFO Queue worker 15 processed batch=1058 latency=83 ms
+AUDIT Token refreshed session=0002113b-07a7-43bf-a0b3-001748eac951 ip=192.168.5.169 expires=1259
+[08:00:00] ERROR Connection timeout at server 192.168.1.170
+2026-12-10T09:01:07.123Z INFO User 1961 logged in from 10.0.2.2
+2026-12-11 10:02:14+05:00 DEBUG Request trace=000211aa-07aa-43c2-a0da-001748eb261e completed in 74.5 ms
+192.168.4.173 - - [12/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1475
+May 13 12:04:28 appnode kernel: memory allocation at addr=0x103c4000 size=516
+WARN Database shard 6 retry attempt=2 for tx=00021219-07ad-43c5-a101-001748eb82eb
+Connection established with user 5966 via gateway 10.0.7.7
+ERROR Payment webhook failed code=-77 ref=0x103c7000 client=192.168.3.177
+INFO Queue worker 9 processed batch=1068 latency=13 ms
+AUDIT Token refreshed session=000212ad-07b1-43c9-a135-001748ebfea7 ip=192.168.5.179 expires=1269
+[18:10:10] ERROR Connection timeout at server 192.168.1.180
+2026-12-20T19:11:17.123Z INFO User 1971 logged in from 10.0.4.12
+2026-12-21 08:12:24+05:00 DEBUG Request trace=0002131c-07b4-43cc-a15c-001748ec5b74 completed in 84.5 ms
+192.168.4.183 - - [22/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1485
+Mar 23 10:14:38 appnode kernel: memory allocation at addr=0x103ce000 size=526
+WARN Database shard 8 retry attempt=4 for tx=0002138b-07b7-43cf-a183-001748ecb841
+Connection established with user 5976 via gateway 10.0.1.17
+ERROR Payment webhook failed code=-87 ref=0x103d1000 client=192.168.3.187
+INFO Queue worker 3 processed batch=1078 latency=23 ms
+AUDIT Token refreshed session=0002141f-07bb-43d3-a1b7-001748ed33fd ip=192.168.5.189 expires=1279
+[16:20:20] ERROR Connection timeout at server 192.168.1.190
+2026-12-02T17:21:27.123Z INFO User 1981 logged in from 10.0.6.22
+2026-12-03 18:22:34+05:00 DEBUG Request trace=0002148e-07be-43d6-a1de-001748ed90ca completed in 94.5 ms
+192.168.4.193 - - [04/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1495
+Jan 05 08:24:48 appnode kernel: memory allocation at addr=0x103d8000 size=536
+WARN Database shard 2 retry attempt=2 for tx=000214fd-07c1-43d9-a205-001748eded97
+Connection established with user 5986 via gateway 10.0.3.27
+ERROR Payment webhook failed code=-97 ref=0x103db000 client=192.168.3.197
+INFO Queue worker 13 processed batch=1088 latency=33 ms
+AUDIT Token refreshed session=00021591-07c5-43dd-a239-001748ee6953 ip=192.168.5.199 expires=1289
+[14:30:30] ERROR Connection timeout at server 192.168.1.200
+2026-12-12T15:31:37.123Z INFO User 1991 logged in from 10.0.8.32
+2026-12-13 16:32:44+05:00 DEBUG Request trace=00021600-07c8-43e0-a260-001748eec620 completed in 104.5 ms
+192.168.4.203 - - [14/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1505
+Nov 15 18:34:58 appnode kernel: memory allocation at addr=0x103e2000 size=546
+WARN Database shard 4 retry attempt=4 for tx=0002166f-07cb-43e3-a287-001748ef22ed
+Connection established with user 5996 via gateway 10.0.5.37
+ERROR Payment webhook failed code=-17 ref=0x103e5000 client=192.168.3.207
+INFO Queue worker 7 processed batch=1098 latency=43 ms
+AUDIT Token refreshed session=00021703-07cf-43e7-a2bb-001748ef9ea9 ip=192.168.5.209 expires=1299
+[12:40:40] ERROR Connection timeout at server 192.168.1.10
+2026-12-22T13:41:47.123Z INFO User 2001 logged in from 10.0.2.42
+2026-12-23 14:42:54+05:00 DEBUG Request trace=00021772-07d2-43ea-a2e2-001748effb76 completed in 114.5 ms
+192.168.4.13 - - [24/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1515
+Sep 25 16:44:08 appnode kernel: memory allocation at addr=0x103ec000 size=556
+WARN Database shard 6 retry attempt=2 for tx=000217e1-07d5-43ed-a309-001748f05843
+Connection established with user 6006 via gateway 10.0.7.47
+ERROR Payment webhook failed code=-27 ref=0x103ef000 client=192.168.3.17
+INFO Queue worker 1 processed batch=1108 latency=53 ms
+AUDIT Token refreshed session=00021875-07d9-43f1-a33d-001748f0d3ff ip=192.168.5.19 expires=1309
+[10:50:50] ERROR Connection timeout at server 192.168.1.20
+2026-12-04T11:51:57.123Z INFO User 2011 logged in from 10.0.4.52
+2026-12-05 12:52:04+05:00 DEBUG Request trace=000218e4-07dc-43f4-a364-001748f130cc completed in 124.5 ms
+192.168.4.23 - - [06/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1525
+Jul 07 14:54:18 appnode kernel: memory allocation at addr=0x103f6000 size=566
+WARN Database shard 8 retry attempt=4 for tx=00021953-07df-43f7-a38b-001748f18d99
+Connection established with user 6016 via gateway 10.0.1.57
+ERROR Payment webhook failed code=-37 ref=0x103f9000 client=192.168.3.27
+INFO Queue worker 11 processed batch=1118 latency=63 ms
+AUDIT Token refreshed session=000219e7-07e3-43fb-a3bf-001748f20955 ip=192.168.5.29 expires=1319
+[08:00:00] ERROR Connection timeout at server 192.168.1.30
+2026-12-14T09:01:07.123Z INFO User 2021 logged in from 10.0.6.62
+2026-12-15 10:02:14+05:00 DEBUG Request trace=00021a56-07e6-43fe-a3e6-001748f26622 completed in 134.5 ms
+192.168.4.33 - - [16/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1535
+May 17 12:04:28 appnode kernel: memory allocation at addr=0x10400000 size=64
+WARN Database shard 2 retry attempt=2 for tx=00021ac5-07e9-4401-a40d-001748f2c2ef
+Connection established with user 6026 via gateway 10.0.3.67
+ERROR Payment webhook failed code=-47 ref=0x10403000 client=192.168.3.37
+INFO Queue worker 5 processed batch=1128 latency=73 ms
+AUDIT Token refreshed session=00021b59-07ed-4405-a441-001748f33eab ip=192.168.5.39 expires=1329
+[18:10:10] ERROR Connection timeout at server 192.168.1.40
+2026-12-24T19:11:17.123Z INFO User 2031 logged in from 10.0.8.72
+2026-12-25 08:12:24+05:00 DEBUG Request trace=00021bc8-07f0-4408-a468-001748f39b78 completed in 144.5 ms
+192.168.4.43 - - [26/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1545
+Mar 27 10:14:38 appnode kernel: memory allocation at addr=0x1040a000 size=74
+WARN Database shard 4 retry attempt=4 for tx=00021c37-07f3-440b-a48f-001748f3f845
+Connection established with user 6036 via gateway 10.0.5.77
+ERROR Payment webhook failed code=-57 ref=0x1040d000 client=192.168.3.47
+INFO Queue worker 15 processed batch=1138 latency=83 ms
+AUDIT Token refreshed session=00021ccb-07f7-440f-a4c3-001748f47401 ip=192.168.5.49 expires=1339
+[16:20:20] ERROR Connection timeout at server 192.168.1.50
+2026-12-06T17:21:27.123Z INFO User 2041 logged in from 10.0.2.82
+2026-12-07 18:22:34+05:00 DEBUG Request trace=00021d3a-07fa-4412-a4ea-001748f4d0ce completed in 154.5 ms
+192.168.4.53 - - [08/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1555
+Jan 09 08:24:48 appnode kernel: memory allocation at addr=0x10414000 size=84
+WARN Database shard 6 retry attempt=2 for tx=00021da9-07fd-4415-a511-001748f52d9b
+Connection established with user 6046 via gateway 10.0.7.87
+ERROR Payment webhook failed code=-67 ref=0x10417000 client=192.168.3.57
+INFO Queue worker 9 processed batch=1148 latency=13 ms
+AUDIT Token refreshed session=00021e3d-0801-4419-a545-001748f5a957 ip=192.168.5.59 expires=1349
+[14:30:30] ERROR Connection timeout at server 192.168.1.60
+2026-12-16T15:31:37.123Z INFO User 2051 logged in from 10.0.4.92
+2026-12-17 16:32:44+05:00 DEBUG Request trace=00021eac-0804-441c-a56c-001748f60624 completed in 164.5 ms
+192.168.4.63 - - [18/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1565
+Nov 19 18:34:58 appnode kernel: memory allocation at addr=0x1041e000 size=94
+WARN Database shard 8 retry attempt=4 for tx=00021f1b-0807-441f-a593-001748f662f1
+Connection established with user 6056 via gateway 10.0.1.97
+ERROR Payment webhook failed code=-77 ref=0x10421000 client=192.168.3.67
+INFO Queue worker 3 processed batch=1158 latency=23 ms
+AUDIT Token refreshed session=00021faf-080b-4423-a5c7-001748f6dead ip=192.168.5.69 expires=1359
+[12:40:40] ERROR Connection timeout at server 192.168.1.70
+2026-12-26T13:41:47.123Z INFO User 2061 logged in from 10.0.6.102
+2026-12-27 14:42:54+05:00 DEBUG Request trace=0002201e-080e-4426-a5ee-001748f73b7a completed in 174.5 ms
+192.168.4.73 - - [28/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1575
+Sep 01 16:44:08 appnode kernel: memory allocation at addr=0x10428000 size=104
+WARN Database shard 2 retry attempt=2 for tx=0002208d-0811-4429-a615-001748f79847
+Connection established with user 6066 via gateway 10.0.3.107
+ERROR Payment webhook failed code=-87 ref=0x1042b000 client=192.168.3.77
+INFO Queue worker 13 processed batch=1168 latency=33 ms
+AUDIT Token refreshed session=00022121-0815-442d-a649-001748f81403 ip=192.168.5.79 expires=1369
+[10:50:50] ERROR Connection timeout at server 192.168.1.80
+2026-12-08T11:51:57.123Z INFO User 2071 logged in from 10.0.8.112
+2026-12-09 12:52:04+05:00 DEBUG Request trace=00022190-0818-4430-a670-001748f870d0 completed in 184.5 ms
+192.168.4.83 - - [10/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1585
+Jul 11 14:54:18 appnode kernel: memory allocation at addr=0x10432000 size=114
+WARN Database shard 4 retry attempt=4 for tx=000221ff-081b-4433-a697-001748f8cd9d
+Connection established with user 6076 via gateway 10.0.5.117
+ERROR Payment webhook failed code=-97 ref=0x10435000 client=192.168.3.87
+INFO Queue worker 7 processed batch=1178 latency=43 ms
+AUDIT Token refreshed session=00022293-081f-4437-a6cb-001748f94959 ip=192.168.5.89 expires=1379
+[08:00:00] ERROR Connection timeout at server 192.168.1.90
+2026-12-18T09:01:07.123Z INFO User 2081 logged in from 10.0.2.122
+2026-12-19 10:02:14+05:00 DEBUG Request trace=00022302-0822-443a-a6f2-001748f9a626 completed in 194.5 ms
+192.168.4.93 - - [20/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1595
+May 21 12:04:28 appnode kernel: memory allocation at addr=0x1043c000 size=124
+WARN Database shard 6 retry attempt=2 for tx=00022371-0825-443d-a719-001748fa02f3
+Connection established with user 6086 via gateway 10.0.7.127
+ERROR Payment webhook failed code=-17 ref=0x1043f000 client=192.168.3.97
+INFO Queue worker 1 processed batch=1188 latency=53 ms
+AUDIT Token refreshed session=00022405-0829-4441-a74d-001748fa7eaf ip=192.168.5.99 expires=1389
+[18:10:10] ERROR Connection timeout at server 192.168.1.100
+2026-12-28T19:11:17.123Z INFO User 2091 logged in from 10.0.4.132
+2026-12-01 08:12:24+05:00 DEBUG Request trace=00022474-082c-4444-a774-001748fadb7c completed in 204.5 ms
+192.168.4.103 - - [02/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1605
+Mar 03 10:14:38 appnode kernel: memory allocation at addr=0x10446000 size=134
+WARN Database shard 8 retry attempt=4 for tx=000224e3-082f-4447-a79b-001748fb3849
+Connection established with user 6096 via gateway 10.0.1.137
+ERROR Payment webhook failed code=-27 ref=0x10449000 client=192.168.3.107
+INFO Queue worker 11 processed batch=1198 latency=63 ms
+AUDIT Token refreshed session=00022577-0833-444b-a7cf-001748fbb405 ip=192.168.5.109 expires=1399
+[16:20:20] ERROR Connection timeout at server 192.168.1.110
+2026-12-10T17:21:27.123Z INFO User 2101 logged in from 10.0.6.142
+2026-12-11 18:22:34+05:00 DEBUG Request trace=000225e6-0836-444e-a7f6-001748fc10d2 completed in 214.5 ms
+192.168.4.113 - - [12/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1615
+Jan 13 08:24:48 appnode kernel: memory allocation at addr=0x10450000 size=144
+WARN Database shard 2 retry attempt=2 for tx=00022655-0839-4451-a81d-001748fc6d9f
+Connection established with user 6106 via gateway 10.0.3.147
+ERROR Payment webhook failed code=-37 ref=0x10453000 client=192.168.3.117
+INFO Queue worker 5 processed batch=1208 latency=73 ms
+AUDIT Token refreshed session=000226e9-083d-4455-a851-001748fce95b ip=192.168.5.119 expires=1409
+[14:30:30] ERROR Connection timeout at server 192.168.1.120
+2026-12-20T15:31:37.123Z INFO User 2111 logged in from 10.0.8.152
+2026-12-21 16:32:44+05:00 DEBUG Request trace=00022758-0840-4458-a878-001748fd4628 completed in 224.5 ms
+192.168.4.123 - - [22/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1625
+Nov 23 18:34:58 appnode kernel: memory allocation at addr=0x1045a000 size=154
+WARN Database shard 4 retry attempt=4 for tx=000227c7-0843-445b-a89f-001748fda2f5
+Connection established with user 6116 via gateway 10.0.5.157
+ERROR Payment webhook failed code=-47 ref=0x1045d000 client=192.168.3.127
+INFO Queue worker 15 processed batch=1218 latency=83 ms
+AUDIT Token refreshed session=0002285b-0847-445f-a8d3-001748fe1eb1 ip=192.168.5.129 expires=1419
+[12:40:40] ERROR Connection timeout at server 192.168.1.130
+2026-12-02T13:41:47.123Z INFO User 2121 logged in from 10.0.2.162
+2026-12-03 14:42:54+05:00 DEBUG Request trace=000228ca-084a-4462-a8fa-001748fe7b7e completed in 234.5 ms
+192.168.4.133 - - [04/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1635
+Sep 05 16:44:08 appnode kernel: memory allocation at addr=0x10464000 size=164
+WARN Database shard 6 retry attempt=2 for tx=00022939-084d-4465-a921-001748fed84b
+Connection established with user 6126 via gateway 10.0.7.167
+ERROR Payment webhook failed code=-57 ref=0x10467000 client=192.168.3.137
+INFO Queue worker 9 processed batch=1228 latency=13 ms
+AUDIT Token refreshed session=000229cd-0851-4469-a955-001748ff5407 ip=192.168.5.139 expires=1429
+[10:50:50] ERROR Connection timeout at server 192.168.1.140
+2026-12-12T11:51:57.123Z INFO User 2131 logged in from 10.0.4.172
+2026-12-13 12:52:04+05:00 DEBUG Request trace=00022a3c-0854-446c-a97c-001748ffb0d4 completed in 244.5 ms
+192.168.4.143 - - [14/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1645
+Jul 15 14:54:18 appnode kernel: memory allocation at addr=0x1046e000 size=174
+WARN Database shard 8 retry attempt=4 for tx=00022aab-0857-446f-a9a3-001749000da1
+Connection established with user 6136 via gateway 10.0.1.177
+ERROR Payment webhook failed code=-67 ref=0x10471000 client=192.168.3.147
+INFO Queue worker 3 processed batch=1238 latency=23 ms
+AUDIT Token refreshed session=00022b3f-085b-4473-a9d7-00174900895d ip=192.168.5.149 expires=1439
+[08:00:00] ERROR Connection timeout at server 192.168.1.150
+2026-12-22T09:01:07.123Z INFO User 2141 logged in from 10.0.6.182
+2026-12-23 10:02:14+05:00 DEBUG Request trace=00022bae-085e-4476-a9fe-00174900e62a completed in 254.5 ms
+192.168.4.153 - - [24/Apr/2026:11:03:21 +0500] GET /api/v1/orders status=500 bytes=1655
+May 25 12:04:28 appnode kernel: memory allocation at addr=0x10478000 size=184
+WARN Database shard 2 retry attempt=2 for tx=00022c1d-0861-4479-aa25-0017490142f7
+Connection established with user 6146 via gateway 10.0.3.187
+ERROR Payment webhook failed code=-77 ref=0x1047b000 client=192.168.3.157
+INFO Queue worker 13 processed batch=1248 latency=33 ms
+AUDIT Token refreshed session=00022cb1-0865-447d-aa59-00174901beb3 ip=192.168.5.159 expires=1449
+[18:10:10] ERROR Connection timeout at server 192.168.1.160
+2026-12-04T19:11:17.123Z INFO User 2151 logged in from 10.0.8.192
+2026-12-05 08:12:24+05:00 DEBUG Request trace=00022d20-0868-4480-aa80-001749021b80 completed in 264.5 ms
+192.168.4.163 - - [06/Feb/2026:09:13:31 +0500] GET /api/v1/orders status=500 bytes=1665
+Mar 07 10:14:38 appnode kernel: memory allocation at addr=0x10482000 size=194
+WARN Database shard 4 retry attempt=4 for tx=00022d8f-086b-4483-aaa7-00174902784d
+Connection established with user 6156 via gateway 10.0.5.197
+ERROR Payment webhook failed code=-87 ref=0x10485000 client=192.168.3.167
+INFO Queue worker 7 processed batch=1258 latency=43 ms
+AUDIT Token refreshed session=00022e23-086f-4487-aadb-00174902f409 ip=192.168.5.169 expires=1459
+[16:20:20] ERROR Connection timeout at server 192.168.1.170
+2026-12-14T17:21:27.123Z INFO User 2161 logged in from 10.0.2.202
+2026-12-15 18:22:34+05:00 DEBUG Request trace=00022e92-0872-448a-ab02-0017490350d6 completed in 274.5 ms
+192.168.4.173 - - [16/Dec/2026:19:23:41 +0500] GET /api/v1/orders status=500 bytes=1675
+Jan 17 08:24:48 appnode kernel: memory allocation at addr=0x1048c000 size=204
+WARN Database shard 6 retry attempt=2 for tx=00022f01-0875-448d-ab29-00174903ada3
+Connection established with user 6166 via gateway 10.0.7.207
+ERROR Payment webhook failed code=-97 ref=0x1048f000 client=192.168.3.177
+INFO Queue worker 1 processed batch=1268 latency=53 ms
+AUDIT Token refreshed session=00022f95-0879-4491-ab5d-00174904295f ip=192.168.5.179 expires=1469
+[14:30:30] ERROR Connection timeout at server 192.168.1.180
+2026-12-24T15:31:37.123Z INFO User 2171 logged in from 10.0.4.212
+2026-12-25 16:32:44+05:00 DEBUG Request trace=00023004-087c-4494-ab84-00174904862c completed in 284.5 ms
+192.168.4.183 - - [26/Oct/2026:17:33:51 +0500] GET /api/v1/orders status=500 bytes=1685
+Nov 27 18:34:58 appnode kernel: memory allocation at addr=0x10496000 size=214
+WARN Database shard 8 retry attempt=4 for tx=00023073-087f-4497-abab-00174904e2f9
+Connection established with user 6176 via gateway 10.0.1.217
+ERROR Payment webhook failed code=-17 ref=0x10499000 client=192.168.3.187
+INFO Queue worker 11 processed batch=1278 latency=63 ms
+AUDIT Token refreshed session=00023107-0883-449b-abdf-001749055eb5 ip=192.168.5.189 expires=1479
+[12:40:40] ERROR Connection timeout at server 192.168.1.190
+2026-12-06T13:41:47.123Z INFO User 2181 logged in from 10.0.6.222
+2026-12-07 14:42:54+05:00 DEBUG Request trace=00023176-0886-449e-ac06-00174905bb82 completed in 294.5 ms
+192.168.4.193 - - [08/Aug/2026:15:43:01 +0500] GET /api/v1/orders status=500 bytes=1695
+Sep 09 16:44:08 appnode kernel: memory allocation at addr=0x104a0000 size=224
+WARN Database shard 2 retry attempt=2 for tx=000231e5-0889-44a1-ac2d-00174906184f
+Connection established with user 6186 via gateway 10.0.3.227
+ERROR Payment webhook failed code=-27 ref=0x104a3000 client=192.168.3.197
+INFO Queue worker 5 processed batch=1288 latency=73 ms
+AUDIT Token refreshed session=00023279-088d-44a5-ac61-00174906940b ip=192.168.5.199 expires=1489
+[10:50:50] ERROR Connection timeout at server 192.168.1.200
+2026-12-16T11:51:57.123Z INFO User 2191 logged in from 10.0.8.232
+2026-12-17 12:52:04+05:00 DEBUG Request trace=000232e8-0890-44a8-ac88-00174906f0d8 completed in 304.5 ms
+192.168.4.203 - - [18/Jun/2026:13:53:11 +0500] GET /api/v1/orders status=500 bytes=1705
+Jul 19 14:54:18 appnode kernel: memory allocation at addr=0x104aa000 size=234
+WARN Database shard 4 retry attempt=4 for tx=00023357-0893-44ab-acaf-001749074da5
+Connection established with user 6196 via gateway 10.0.5.237
+ERROR Payment webhook failed code=-37 ref=0x104ad000 client=192.168.3.207
+INFO Queue worker 15 processed batch=1298 latency=83 ms
+AUDIT Token refreshed session=000233eb-0897-44af-ace3-00174907c961 ip=192.168.5.209 expires=1499
