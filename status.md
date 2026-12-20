@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 15:08:38 +05:00`
-- **Current Stage:** **Phase 2.2 Completed, Verified & Pushed** — Deterministic `Preprocessor` Tokenizer & Escape-Safe Normalizer Ready
-- **Next Immediate Action:** *Waiting for user approval before starting **Phase 2.3** (`PatternDeduplicator` & `IRSerializer`).*
+- **Last Updated:** `2026-12-20 15:15:11 +05:00`
+- **Current Stage:** **Phase 2 Completed (Sub-steps 2.1, 2.2, 2.3 Done, Verified & Pushed)** — Full Preprocessing, Two-Tier Deduplication & Binary IR Pipeline Ready
+- **Next Immediate Action:** *Waiting for user approval before starting **Phase 3** (Sub-steps 3.1–3.3: LZ77 Engine, `.ilcde` Container + CRC32, End-to-End Orchestrator).*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -73,9 +73,10 @@ Each SDLC stage and every requirement of `SRS.md` is divided into **4 structured
   - Implemented concrete `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`) with zero templates and no `std::regex`.
   - Recognizes `{TIME}` (ISO-8601, slash date, Apache CLF, Syslog, `HH:MM:SS[.fff]`, `HH:MM`), `{UUID}`, `{IP}` (IPv4 with octet `0..255` validation), `{HEX}`, and `{ID}` (signed/float numbers) using `0x1F + type` sentinels (`0x1F 0x00` escape for literal `0x1F`) plus `format_template_for_display` and error-checked reconstruction.
   - Added 4 Phase 2.2 test suites in `tests/test_phase2.cpp`; passed **147/147 Phase 2 assertions** (0 failures) and **47,530/47,530 Phase 1 regression assertions**.
-- [ ] **2.3 Fingerprinting, Two-Tier Deduplicator & IR Serializer (`FR-05`, `FR-06`, `FR-07`, `FR-08`)**
-  - Implement FNV-1a template fingerprinting + `TemplateDictionary` (custom `HashTable`).
-  - Implement Tier-1 exact-line deduplication (`EXACT_DUP` back-references) and Tier-2 template deduplication (`TEMPLATE_INST` + contiguous variable parameter stream) via `IRSerializer` (encode + decode round-trip tests).
+- [x] **2.3 Fingerprinting, Two-Tier Deduplicator & IR Serializer (`FR-05`, `FR-06`, `FR-07`, `FR-08`)** *(`2026-12-20 15:15:11 +05:00`)*
+  - Implemented concrete `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) using two Phase 1 non-template `HashTable` instances (Tier-1 `EXACT_DUP` back-references + Tier-2 template dictionary + contiguous parameter pool), `merge_sort` frequency ranking, and forced-collision test mode (`FR-05`).
+  - Implemented concrete `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`) with `"IR\x01"` magic, unsigned LEB128 VarInts, compact 1-byte record descriptors (`ref_id >= 16` continuation), template sentinel validation, bounds/parameter count checks, and trailing-byte rejection.
+  - Added 4 Phase 2.3 suites in `tests/test_phase2.cpp`; passed **276/276 Phase 2 assertions** (0 failures), **47,530/47,530 Phase 1 regression assertions**, and achieved **58.07% IR size reduction** (6,790 B → 2,847 B) on the 100-line repetitive log sample before LZ77.
 
 ---
 
@@ -215,6 +216,32 @@ All deliverables build and run self-contained inside this workspace folder:
 
 - **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p2*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
 
+### Phase 2.3 Verification (`2026-12-20 15:15:11 +05:00`)
+- **Scope:** Added `include/core/deduplicator.hpp`, `src/deduplicator.cpp`, `include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`, and 4 Phase 2.3 suites in `tests/test_phase2.cpp`. Strictly stopped at end of Phase 2 (no Phase 3 files added).
+- **Compiler & Flags:** `g++.exe` 15.2.0 (MSYS2 / MinGW-w64) with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build Command:** `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0 (0 warnings, 0 errors)**
+- **IR Compactness Metric (Pre-LZ77):** 100-line repetitive sample `raw = 6,790 B` → `IR = 2,847 B` (**58.07% smaller before LZ77**)
+- **Phase 1 Regression (`.\bin\ilcde_tests.exe`):** **47,530 / 47,530 assertions passed (0 failed)**
+- **Phase 2 Complete Test Output (`.\bin\test_phase2.exe`):**
+
+| Test Suite | Assertions Passed | Time (ms) | Status |
+|---|---|---|---|
+| `P2.1 Extension Validation & Error Handling (FR-01/FR-14)` | 19 / 19 | 0.1401 | PASS |
+| `P2.1 Empty File Handling (TC-07)` | 8 / 8 | 1.7833 | PASS |
+| `P2.1 Line Endings & Byte-Exact Identity (TC-09/NFR-02)` | 32 / 32 | 3.6158 | PASS |
+| `P2.1 Multi-File Reading & Queue Pipeline (FR-01/FR-02)` | 14 / 14 | 3.8486 | PASS |
+| `P2.2 Preprocessor SRS Examples (FR-03/FR-04)` | 22 / 22 | 0.0900 | PASS |
+| `P2.2 Preprocessor All Variable Types (TC-02/TC-03)` | 22 / 22 | 0.0183 | PASS |
+| `P2.2 Preprocessor Escape Safety & Errors (TC-09)` | 19 / 19 | 0.0127 | PASS |
+| `P2.2 File -> Queue -> Preprocessor Round-Trip` | 11 / 11 | 1.7194 | PASS |
+| `P2.3 Deduplicator Two-Tier & Ranking (FR-06..FR-08)` | 30 / 30 | 0.0387 | PASS |
+| `P2.3 Deduplicator Collision Safety (FR-05)` | 66 / 66 | 0.0446 | PASS |
+| `P2.3 IRSerializer Round-Trip & Corruption Checks` | 23 / 23 | 0.4206 | PASS |
+| `P2.3 Complete Phase 2 End-to-End Disk Round-Trip` | 10 / 10 | 9.0681 | PASS |
+| **Total** | **276 / 276 (0 failed)** | **~20.8002** | **PASS** |
+
+- **Pre-Commit Git Hygiene:** Temporary `bin/tmp_p2*` files deleted by test runner; `bin/` ignored; `git status` and `git diff --stat` checked before committing.
+
 ---
 
 ## 7. Agent Handoff & Git Commit Protocol
@@ -232,4 +259,5 @@ All deliverables build and run self-contained inside this workspace folder:
 - **`cadbf78` | `2026-12-20 12:36:48 +05:00` | `main`**: Phase 1 refactor — Added `AGENTS.md` persistent style rules, simplified template usage (non-template `HashTable`, plain `new[]`/`delete[]`, no iterator/functor/variadic templates), standardized `<iostream>` and flat `namespace ilcde`, added `/* ... */` block comments across all Phase 1 files, synced `docs/ARCHITECTURE.md`, and verified 47,530/47,530 assertions passing.
 - **`9075e99` | `2026-12-20 12:57:34 +05:00` | `main`**: Docs — Linked GitHub remote `origin` (`https://github.com/mohsinriaz2620/ilcde.git`), updated `status.md`, and pushed `main` upstream.
 - **`ab629c4` | `2026-12-20 14:52:24 +05:00` | `main`**: Phase 2.1 — Implemented core types (`include/core/types.hpp`), binary-exact `InputHandler` (`include/core/input_handler.hpp`, `src/input_handler.cpp`), `tests/test_phase2.cpp` (73/73 assertions passed + 47,530/47,530 Phase 1 regression passed), updated build scripts and global style rules in `AGENTS.md`. Pushed to `origin/main`.
-- **Phase 2.2 (`2026-12-20 15:08:38 +05:00`, `main`)**: Implemented deterministic escape-safe `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`), expanded `tests/test_phase2.cpp` (147/147 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed), added GitHub auto-push rule to `AGENTS.md`, committing and pushing to `origin/main`.
+- **`96a2a43` | `2026-12-20 15:09:30 +05:00` | `main`**: Phase 2.2 — Implemented deterministic escape-safe `Preprocessor` (`include/core/preprocessor.hpp`, `src/preprocessor.cpp`), expanded `tests/test_phase2.cpp` (147/147 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed), added GitHub auto-push rule to `AGENTS.md`, and pushed to `origin/main`.
+- **Phase 2.3 (`2026-12-20 15:15:11 +05:00`, `main`)**: Implemented `PatternDeduplicator` (`include/core/deduplicator.hpp`, `src/deduplicator.cpp`) and compact `IRSerializer` (`include/core/ir_serializer.hpp`, `src/ir_serializer.cpp`), expanded `tests/test_phase2.cpp` (276/276 Phase 2 assertions + 47,530/47,530 Phase 1 regression passed; 58.07% pre-LZ77 IR reduction on 100-line sample), completing Phase 2 and pushing to `origin/main`.

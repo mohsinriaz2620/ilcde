@@ -2,8 +2,9 @@
  * File: tests/test_phase2.cpp
  * Purpose:
  *   Unit test suite for Phase 2 core pipeline modules.
- *   Tests Phase 2.1 (core types and binary-exact InputHandler) and
- *   Phase 2.2 (deterministic Preprocessor tokenizer & variable normalizer):
+ *   Tests Phase 2.1 (core types and binary-exact InputHandler),
+ *   Phase 2.2 (deterministic Preprocessor tokenizer & variable normalizer),
+ *   and Phase 2.3 (PatternDeduplicator & binary IRSerializer):
  *     - Supported extension validation (.log/.txt) and FR-14 error handling
  *     - 0-byte empty file handling (SRS TC-07)
  *     - Byte-exact preservation of LF, CRLF, CR, NONE, blank lines, and
@@ -14,6 +15,11 @@
  *       HEX, signed/float ID, and identifier preservation (eth0, sha256)
  *     - Escape-safe 0x1F sentinel handling, error detection, and end-to-end
  *       InputHandler -> Queue -> Preprocessor -> Reconstruct round-trip
+ *     - Two-tier deduplication (exact dups + template repeats) and ranking
+ *     - End-to-end forced hash collision safety (FR-05)
+ *     - IRSerializer VarInt continuation (ref_id >= 16), size reduction,
+ *       and strict rejection of corrupted IR streams
+ *     - Complete Phase 2 disk-to-disk pipeline round-trip verification
  *
  * Note:
  *   Written with ZERO templates (uses concrete TestFunc function pointers)
@@ -25,7 +31,9 @@
 #include <iostream>
 #include <string>
 
+#include "core/deduplicator.hpp"
 #include "core/input_handler.hpp"
+#include "core/ir_serializer.hpp"
 #include "core/preprocessor.hpp"
 #include "core/types.hpp"
 #include "ds/dynamic_array.hpp"
@@ -534,15 +542,279 @@ void test_phase2_file_to_preprocessor_roundtrip() {
     remove(path.c_str());
 }
 
+/*
+ * Test Suite: test_deduplicator_tiers_and_ranking
+ *   Verifies empty input, exact-duplicate detection (FR-06), template-based
+ *   deduplication (FR-07/FR-08), frequency ranking via Phase 1 merge_sort,
+ *   and lossless expansion back to original RawLogEntry objects.
+ */
+void test_deduplicator_tiers_and_ranking() {
+    DynamicArray<RawLogEntry> empty_in;
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(empty_in, stream);
+    CHECK(stream.total_entries == 0);
+    CHECK(stream.templates.empty());
+    CHECK(stream.records.empty());
+    CHECK(stream.param_pool.empty());
+
+    DynamicArray<RawLogEntry> logs;
+    /* 4 entries sharing Template T0 (1 exact duplicate with different ending!) */
+    logs.push_back(RawLogEntry("[10:01:00] ERROR Connection timeout at server 192.168.1.10", LE_LF));
+    logs.push_back(RawLogEntry("[10:02:00] ERROR Connection timeout at server 192.168.1.11", LE_LF));
+    logs.push_back(RawLogEntry("[10:03:00] ERROR Connection timeout at server 192.168.1.12", LE_LF));
+    logs.push_back(RawLogEntry("[10:01:00] ERROR Connection timeout at server 192.168.1.10", LE_CRLF));
+    /* 2 entries sharing Template T1 */
+    logs.push_back(RawLogEntry("User 101 logged in from 10.0.0.1", LE_LF));
+    logs.push_back(RawLogEntry("User 102 logged in from 10.0.0.2", LE_LF));
+    /* 1 unique entry forming Template T2 */
+    logs.push_back(RawLogEntry("Server started successfully", LE_NONE));
+
+    PatternDeduplicator::deduplicate(logs, stream);
+    CHECK(stream.total_entries == 7);
+    CHECK(stream.templates.size() == 3);
+    CHECK(stream.exact_dup_count == 1);
+    CHECK(stream.template_repeat_count == 3);
+    /* T0 has 3 non-dup entries x 2 params + T1 has 2 entries x 2 params = 10 params */
+    CHECK(stream.param_pool.size() == 10);
+
+    /* Frequency ranking must order T0 (4x) -> T1 (2x) -> T2 (1x). */
+    DynamicArray<TemplateRankItem> ranked;
+    PatternDeduplicator::get_sorted_template_stats(stream, ranked);
+    CHECK(ranked.size() == 3);
+    CHECK(ranked[0].count == 4 && ranked[0].template_id == 0);
+    CHECK(ranked[0].display_template == "[{TIME}] ERROR Connection timeout at server {IP}");
+    CHECK(ranked[1].count == 2 && ranked[1].template_id == 1);
+    CHECK(ranked[2].count == 1 && ranked[2].template_id == 2);
+
+    /* Expand back and confirm exact content AND line endings (including LE_CRLF on dup!). */
+    DynamicArray<RawLogEntry> rebuilt;
+    string err;
+    CHECK(PatternDeduplicator::expand_to_entries(stream, rebuilt, err));
+    CHECK(rebuilt.size() == logs.size());
+    for (size_t i = 0; i < logs.size(); ++i) {
+        CHECK(rebuilt[i].content == logs[i].content);
+        CHECK(rebuilt[i].ending == logs[i].ending);
+    }
+}
+
+/*
+ * Test Suite: test_deduplicator_hash_collision_safety
+ *   Runs PatternDeduplicator with ALL keys forced onto the exact same hash
+ *   bucket (0xCAFEBABE) to prove FR-05 collision handling works end-to-end.
+ */
+void test_deduplicator_hash_collision_safety() {
+    DynamicArray<RawLogEntry> logs;
+    for (int round = 0; round < 5; ++round) {
+        logs.push_back(RawLogEntry("Alpha error code " + to_string(round), LE_LF));
+        logs.push_back(RawLogEntry("Beta warning code " + to_string(round), LE_LF));
+        logs.push_back(RawLogEntry("Gamma info user 42", LE_LF));  /* exact dup after round 0 */
+        logs.push_back(RawLogEntry("Delta host 192.168.1." + to_string(round), LE_LF));
+        logs.push_back(RawLogEntry("Epsilon status OK", LE_LF));    /* exact dup after round 0 */
+        logs.push_back(RawLogEntry("Zeta addr 0x" + to_string(10 + round), LE_CRLF));
+    }
+
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(logs, stream, true);
+
+    CHECK(stream.total_entries == 30);
+    CHECK(stream.templates.size() == 6);
+    CHECK(stream.exact_dup_count == 8);      /* 4 dup Gamma + 4 dup Epsilon */
+    CHECK(stream.template_repeat_count == 16);
+
+    DynamicArray<RawLogEntry> rebuilt;
+    string err;
+    CHECK(PatternDeduplicator::expand_to_entries(stream, rebuilt, err));
+    CHECK(rebuilt.size() == logs.size());
+    for (size_t i = 0; i < logs.size(); ++i) {
+        CHECK(rebuilt[i].content == logs[i].content);
+        CHECK(rebuilt[i].ending == logs[i].ending);
+    }
+}
+
+/*
+ * Test Suite: test_ir_serializer_roundtrip_and_corruption
+ *   Tests empty stream serialization, multi-template (>= 25 templates so
+ *   ref_id >= 16 VarInt continuation is exercised), size savings on
+ *   repetitive logs, and strict rejection of corrupted IR buffers.
+ */
+void test_ir_serializer_roundtrip_and_corruption() {
+    string ir_bytes;
+    string err;
+    DeduplicatedStream decoded;
+
+    /* 1. Empty stream round-trip */
+    DeduplicatedStream empty_stream;
+    CHECK(IRSerializer::serialize(empty_stream, ir_bytes, err));
+    CHECK(!ir_bytes.empty());
+    CHECK(IRSerializer::deserialize(ir_bytes, decoded, err));
+    CHECK(decoded.total_entries == 0 && decoded.templates.empty() && decoded.param_pool.empty());
+
+    /* 2. 25 distinct templates + repeated exact dups (exercises ref_id >= 16 continuation!) */
+    DynamicArray<RawLogEntry> logs;
+    for (int t = 0; t < 25; ++t) {
+        logs.push_back(RawLogEntry("TemplateTag" + to_string(t) + " msg value=" + to_string(t), LE_LF));
+    }
+    for (int r = 0; r < 60; ++r) {
+        int tid = r % 25;
+        logs.push_back(RawLogEntry("[12:00:" + (r < 10 ? string("0") : string("")) + to_string(r) +
+                                   "] TemplateTag" + to_string(tid) + " repeat=" + to_string(r), LE_CRLF));
+    }
+    for (int d = 0; d < 40; ++d) {
+        logs.push_back(RawLogEntry("TemplateTag20 msg value=20", LE_LF)); /* exact dup of index 20 (>16) */
+    }
+
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(logs, stream);
+    CHECK(stream.templates.size() >= 25);
+    CHECK(stream.exact_dup_count == 40);
+
+    CHECK(IRSerializer::serialize(stream, ir_bytes, err));
+    CHECK(IRSerializer::deserialize(ir_bytes, decoded, err));
+    CHECK(decoded.total_entries == stream.total_entries);
+    CHECK(decoded.templates.size() == stream.templates.size());
+    CHECK(decoded.exact_dup_count == stream.exact_dup_count);
+    CHECK(decoded.template_repeat_count == stream.template_repeat_count);
+    CHECK(decoded.param_pool.size() == stream.param_pool.size());
+
+    DynamicArray<RawLogEntry> rebuilt;
+    CHECK(PatternDeduplicator::expand_to_entries(decoded, rebuilt, err));
+    CHECK(InputHandler::entries_to_bytes(rebuilt) == InputHandler::entries_to_bytes(logs));
+
+    /* 3. Verify IR alone is smaller than raw bytes on repetitive logs */
+    DynamicArray<RawLogEntry> rep_logs;
+    for (int i = 0; i < 100; ++i) {
+        string sec = (i % 60 < 10 ? "0" : "") + to_string(i % 60);
+        rep_logs.push_back(RawLogEntry("[10:01:" + sec + "] ERROR Connection timeout at server 192.168.1." +
+                                      to_string(i % 250) + " req=" + to_string(1000 + i), LE_LF));
+    }
+    string raw_rep = InputHandler::entries_to_bytes(rep_logs);
+    DeduplicatedStream rep_stream;
+    PatternDeduplicator::deduplicate(rep_logs, rep_stream);
+    string rep_ir;
+    CHECK(IRSerializer::serialize(rep_stream, rep_ir, err));
+    CHECK(rep_ir.size() < raw_rep.size());
+    cout << "    [INFO] Repetitive 100-line sample: raw=" << raw_rep.size()
+         << " B -> IR=" << rep_ir.size() << " B ("
+         << (100.0 * (double)(raw_rep.size() - rep_ir.size()) / (double)raw_rep.size())
+         << "% smaller before LZ77!)\n";
+
+    /* 4. Corrupted IR stream rejection checks */
+    string bad_magic = ir_bytes;
+    bad_magic[0] = 'X';
+    CHECK(!IRSerializer::deserialize(bad_magic, decoded, err));
+
+    string truncated = ir_bytes.substr(0, ir_bytes.size() / 2);
+    CHECK(!IRSerializer::deserialize(truncated, decoded, err));
+
+    string trailing = ir_bytes;
+    trailing.push_back('\x42');
+    CHECK(!IRSerializer::deserialize(trailing, decoded, err));
+
+    /* Forward exact-dup reference (entry 0 referencing entry 0) must fail. */
+    string bad_fwd;
+    bad_fwd.push_back('I');
+    bad_fwd.push_back('R');
+    bad_fwd.push_back('\x01');
+    IRSerializer::write_varint(0, bad_fwd); /* 0 templates */
+    IRSerializer::write_varint(1, bad_fwd); /* 1 record */
+    IRSerializer::write_varint(0, bad_fwd); /* 0 params */
+    bad_fwd.push_back((char)0x80U);         /* EXACT_DUP ref_id=0 at index 0 */
+    CHECK(!IRSerializer::deserialize(bad_fwd, decoded, err));
+
+    /* Out-of-bounds template ID must fail. */
+    string bad_tpl_id;
+    bad_tpl_id.push_back('I');
+    bad_tpl_id.push_back('R');
+    bad_tpl_id.push_back('\x01');
+    IRSerializer::write_varint(1, bad_tpl_id);
+    IRSerializer::write_varint(1, bad_tpl_id);
+    IRSerializer::write_varint(0, bad_tpl_id);
+    IRSerializer::write_varint(2, bad_tpl_id);
+    bad_tpl_id += "hi";
+    bad_tpl_id.push_back((char)0x01U);      /* TEMPLATE_INST ref_id=1 (>= 1) */
+    CHECK(!IRSerializer::deserialize(bad_tpl_id, decoded, err));
+
+    /* Mismatched param count must fail. */
+    string bad_params;
+    bad_params.push_back('I');
+    bad_params.push_back('R');
+    bad_params.push_back('\x01');
+    IRSerializer::write_varint(1, bad_params);
+    IRSerializer::write_varint(1, bad_params);
+    IRSerializer::write_varint(1, bad_params); /* claims 1 param, template has 0 slots */
+    IRSerializer::write_varint(2, bad_params);
+    bad_params += "hi";
+    bad_params.push_back((char)0x00U);
+    IRSerializer::write_varint(1, bad_params);
+    bad_params.push_back('x');
+    CHECK(!IRSerializer::deserialize(bad_params, decoded, err));
+}
+
+/*
+ * Test Suite: test_phase2_complete_pipeline_end_to_end
+ *   Executes the full Phase 2 disk-to-disk round-trip:
+ *     InputHandler -> PatternDeduplicator -> IRSerializer
+ *     -> deserialize -> expand_to_entries -> InputHandler::write_log_file
+ *   verifying 100% byte-for-byte identity across mixed endings, blank lines,
+ *   all 5 variable types, exact duplicates, literal "{IP}", 0x1F, and '\0'.
+ */
+void test_phase2_complete_pipeline_end_to_end() {
+    const string path_in = "bin/tmp_p2_e2e_in.log";
+    const string path_out = "bin/tmp_p2_e2e_out.log";
+
+    string payload = "";
+    payload += "[10:01:00] ERROR Connection timeout at server 192.168.1.10\r\n";
+    payload += "[10:02:00] ERROR Connection timeout at server 192.168.1.11\r\n";
+    payload += "[10:01:00] ERROR Connection timeout at server 192.168.1.10\n";
+    payload += "\r\n";
+    payload += "2026-12-20T15:11:57.456Z INFO req=550e8400-e29b-41d4-a716-446655440000 addr=0xBEEF latency=12.5\n";
+    payload += "literal {IP} {TIME} sep=";
+    payload.push_back(SENTINEL_CHAR);
+    payload += " nul=";
+    payload.push_back('\0');
+    payload += " end\r";
+    payload += "final line no newline 42";
+
+    string err;
+    CHECK(InputHandler::write_raw_bytes(path_in, payload, err));
+
+    DynamicArray<RawLogEntry> input_entries;
+    size_t orig_size = 0;
+    CHECK(InputHandler::read_log_file(path_in, input_entries, orig_size, err));
+    CHECK(orig_size == payload.size());
+
+    DeduplicatedStream stream;
+    PatternDeduplicator::deduplicate(input_entries, stream);
+
+    string ir_bytes;
+    CHECK(IRSerializer::serialize(stream, ir_bytes, err));
+
+    DeduplicatedStream decoded_stream;
+    CHECK(IRSerializer::deserialize(ir_bytes, decoded_stream, err));
+
+    DynamicArray<RawLogEntry> output_entries;
+    CHECK(PatternDeduplicator::expand_to_entries(decoded_stream, output_entries, err));
+
+    CHECK(InputHandler::write_log_file(path_out, output_entries, err));
+
+    string restored_bytes;
+    CHECK(InputHandler::read_raw_bytes(path_out, restored_bytes, err));
+    CHECK(restored_bytes.size() == payload.size());
+    CHECK(restored_bytes == payload);
+
+    remove(path_in.c_str());
+    remove(path_out.c_str());
+}
+
 }  // namespace
 
 /*
  * Function: main
- *   Executes all Phase 2.1 and Phase 2.2 unit test suites and exits 0 only
- *   if every assertion passes.
+ *   Executes all Phase 2.1, Phase 2.2, and Phase 2.3 unit test suites and
+ *   exits 0 only if every assertion passes.
  */
 int main() {
-    cout << "=== ILCDE Phase 2 (2.1 + 2.2) Unit Test Suite ===\n";
+    cout << "=== ILCDE Phase 2 (2.1 + 2.2 + 2.3) Unit Test Suite ===\n";
     bool all_ok = true;
     all_ok &= run_suite("P2.1 Extension Validation & Error Handling (FR-01/FR-14)", test_extension_and_error_handling);
     all_ok &= run_suite("P2.1 Empty File Handling (TC-07)", test_empty_file);
@@ -552,8 +824,12 @@ int main() {
     all_ok &= run_suite("P2.2 Preprocessor All Variable Types (TC-02/TC-03)", test_preprocessor_all_variable_types);
     all_ok &= run_suite("P2.2 Preprocessor Escape Safety & Errors (TC-09)", test_preprocessor_escape_safety_and_errors);
     all_ok &= run_suite("P2.2 File -> Queue -> Preprocessor Round-Trip", test_phase2_file_to_preprocessor_roundtrip);
+    all_ok &= run_suite("P2.3 Deduplicator Two-Tier & Ranking (FR-06..FR-08)", test_deduplicator_tiers_and_ranking);
+    all_ok &= run_suite("P2.3 Deduplicator Collision Safety (FR-05)", test_deduplicator_hash_collision_safety);
+    all_ok &= run_suite("P2.3 IRSerializer Round-Trip & Corruption Checks", test_ir_serializer_roundtrip_and_corruption);
+    all_ok &= run_suite("P2.3 Complete Phase 2 End-to-End Disk Round-Trip", test_phase2_complete_pipeline_end_to_end);
 
-    cout << "-------------------------------------------------\n"
+    cout << "-------------------------------------------------------\n"
          << "Total assertions: " << g_total_assertions
          << ", Failed: " << g_failed_assertions << '\n';
     return all_ok ? 0 : 1;
