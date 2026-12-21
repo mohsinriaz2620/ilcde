@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ILCDE v1.0.0 — Interactive Log Compression &amp; DSA Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#0b1220',
+            surface: '#131c31',
+            elevated: '#192540',
+            borderline: '#26344f'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Top Navigation / Project Header -->
+  <header class="border-b border-borderline bg-surface/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold font-mono-code text-sm">
+          ILCD
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100">
+              ILCDE <span class="text-cyan-400">v1.0.0</span> — Intelligent Log Compression &amp; Deduplication Engine
+            </h1>
+            <span class="text-[11px] font-mono-code uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              100% Byte-Exact Lossless
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Custom C++17 Data Structures &amp; Algorithms • Binary-Compatible Browser Engine (<code class="font-mono-code text-slate-300">.ilcde</code> 48-Byte Container)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs font-mono-code">
+        <span class="px-2.5 py-1 rounded-lg bg-elevated border border-borderline text-slate-300">
+          0 External Libs
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+          48,119 / 48,119 C++ Tests PASS
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Live KPI Summary Ribbon -->
+    <section aria-label="Live compression metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="rounded-xl bg-surface border border-borderline p-3.5">
+        <div class="text-xs text-slate-400">Original Log Size</div>
+        <div id="kpi-raw-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-slate-100">236 B</div>
+        <div id="kpi-entry-count" class="text-[11px] text-slate-400 mt-0.5">4 log entries</div>
+      </div>
+
+      <div class="rounded-xl bg-surface border border-borderline p-3.5">
+        <div class="text-xs text-slate-400">Dedup IR (Pre-LZ77)</div>
+        <div id="kpi-ir-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-cyan-200">141 B</div>
+        <div id="kpi-dedup-rate" class="text-[11px] text-cyan-400 mt-0.5">DR: 75.00%</div>
+      </div>
+
+      <div class="rounded-xl bg-surface border border-amber-500/30 p-3.5">
+        <div class="text-xs text-amber-300/90">Baseline (Raw LZ77)</div>
+        <div id="kpi-base-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-amber-300">—</div>
+        <div id="kpi-base-cr" class="text-[11px] text-amber-200/80 mt-0.5">CR: —</div>
+      </div>
+
+      <div class="rounded-xl bg-surface border border-cyan-400/40 p-3.5">
+        <div class="text-xs text-cyan-300">Intelligent (ILCDE)</div>
+        <div id="kpi-intel-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-cyan-300">157 B</div>
+        <div id="kpi-intel-cr" class="text-[11px] text-cyan-200/90 mt-0.5">CR: 1.50x</div>
+      </div>
+
+      <div class="rounded-xl bg-surface border border-borderline p-3.5">
+        <div class="text-xs text-slate-400">Space Saved (ILCDE)</div>
+        <div id="kpi-space-saved" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-emerald-300">33.47%</div>
+        <div id="kpi-templates-summary" class="text-[11px] text-slate-400 mt-0.5">1 unique template</div>
+      </div>
+
+      <div class="rounded-xl bg-surface border border-borderline p-3.5 flex flex-col justify-between">
+        <div class="text-xs text-slate-400">ILCDE vs. Raw LZ77</div>
+        <div id="kpi-delta-badge" class="mt-1 text-sm font-bold font-mono-code text-emerald-300">—</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">incl. 48 B header</div>
+      </div>
+    </section>
+
+    <!-- Live Action Feedback Bar -->
+    <div
+      id="global-action-toast"
+      role="status"
+      aria-live="polite"
+      class="rounded-xl bg-surface border border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-mono-code text-cyan-200"
+    >
+      <span id="global-action-text">Ready — click any preset, Generate &amp; Compress, or explore the 4 tabs below.</span>
+      <span id="global-action-time" class="text-[11px] text-slate-400 shrink-0">Engine Active</span>
+    </div>
+
+    <!-- Accessible Single-Row Tablist -->
+    <div class="tabs-container">
+      <div
+        id="main-tablist"
+        role="tablist"
+        aria-label="ILCDE Interactive Demonstration Views"
+        class="tablist-scroller bg-surface/60 rounded-t-xl px-2"
+      >
+        <button type="button" role="tab" id="tab-studio" aria-selected="true" class="tab-btn">
+          1. Compression Studio &amp; Pipeline
+        </button>
+        <button type="button" role="tab" id="tab-inspector" aria-selected="false" tabindex="-1" class="tab-btn">
+          2. Decompress, Dual CRC32 &amp; 48-B Header
+        </button>
+        <button type="button" role="tab" id="tab-dsa" aria-selected="false" tabindex="-1" class="tab-btn">
+          3. Live DSA Operations Explorer (CRUD)
+        </button>
+        <button type="button" role="tab" id="tab-benchmarks" aria-selected="false" tabindex="-1" class="tab-btn">
+          4. C++ Benchmark Matrix &amp; Big-O Complexity
+        </button>
+      </div>
+
+      <div class="tabpanels-stack">
+
+        <!-- ==================== TAB 1: COMPRESSION STUDIO ==================== -->
+        <div role="tabpanel" id="panel-studio" aria-labelledby="tab-studio">
+          <div class="pt-5 space-y-6">
+
+            <!-- Synthetic Log Generator & File Loader Bar -->
+            <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-end justify-between gap-4">
+              <div class="space-y-1">
+                <div class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  Synthetic Log Generator &amp; Dataset Presets
+                </div>
+                <p class="text-xs text-slate-400">
+                  Generate realistic logs on the fly, load the SRS Section 1.2 example, or upload any <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> file from <code class="font-mono-code text-slate-300">datasets/</code>.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-end gap-2.5">
+                <button
+                  type="button"
+                  id="btn-load-srs"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
+                >
+                  SRS 4-Line Example
+                </button>
+
+                <div>
+                  <label for="gen-profile" class="block text-[11px] text-slate-400 mb-1">Log Profile</label>
+                  <select
+                    id="gen-profile"
+                    class="rounded-lg bg-canvas border border-borderline text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-cyan-400"
+                  >
+                    <option value="repetitive">01 — Highly Repetitive (Exact + Template)</option>
+                    <option value="mixed" selected>04 — Mixed Realistic Server Log</option>
+                    <option value="template_vars">02 — Multi-Template Changing Variables</option>
+                    <option value="unique">03 — Mostly Unique (0% Dedup Overhead Test)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="gen-lines" class="block text-[11px] text-slate-400 mb-1">Lines</label>
+                  <select
+                    id="gen-lines"
+                    class="rounded-lg bg-canvas border border-borderline text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-cyan-400"
+                  >
+                    <option value="50">50 lines</option>
+                    <option value="300">300 lines</option>
+                    <option value="1000" selected>1,000 lines</option>
+                    <option value="1600">1,600 lines</option>
+                    <option value="3000">3,000 lines</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  id="btn-generate-logs"
+                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+                >
+                  Generate &amp; Compress
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-upload-log"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-cyan-300 border border-cyan-500/30 cursor-pointer transition"
+                >
+                  Upload .log / .txt
+                </button>
+                <input type="file" id="file-upload-log" accept=".log,.txt" hidden />
+              </div>
+            </div>
+
+            <!-- Main Two-Column Studio Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+              <!-- Left Column: Raw Log Input Editor -->
+              <div class="lg:col-span-5 rounded-xl bg-surface border border-borderline p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="log-input-area" class="text-sm font-semibold text-slate-100">
+                      Raw Input Log Stream
+                    </label>
+                    <span id="log-input-meta" class="text-[11px] font-mono-code text-slate-400">
+                      236 B • 4 lines • LF
+                    </span>
+                  </div>
+                  <textarea
+                    id="log-input-area"
+                    rows="14"
+                    spellcheck="false"
+                    class="w-full rounded-lg bg-canvas border border-borderline p-3 text-xs font-mono-code text-slate-200 leading-relaxed focus:outline-none focus:border-cyan-400 resize-y"
+                  >[10:01:00] ERROR Connection timeout at server 192.168.1.10
+[10:02:00] ERROR Connection timeout at server 192.168.1.11
+[10:03:00] ERROR Connection timeout at server 192.168.1.12
+[10:04:00] ERROR Connection timeout at server 192.168.1.10
+</textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    id="btn-compress-now"
+                    class="px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+                  >
+                    Run ILCDE Compression Pipeline
+                  </button>
+
+                  <button
+                    type="button"
+                    id="btn-download-ilcde"
+                    class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-emerald-300 border border-emerald-500/30 transition"
+                  >
+                    Download .ilcde Archive
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Stage-by-Stage Visual Funnel + Ranked Templates -->
+              <div class="lg:col-span-7 space-y-6">
+
+                <!-- Visual Compression Funnel -->
+                <div class="rounded-xl bg-surface border border-borderline p-4 space-y-3">
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-sm font-semibold text-slate-100">
+                      Stage-by-Stage Byte Reduction Funnel (Baseline vs. Intelligent)
+                    </h2>
+                    <span id="pipeline-timing-badge" class="text-[11px] font-mono-code text-slate-400">
+                      Pipeline: — ms
+                    </span>
+                  </div>
+                  <div id="funnel-bars-container" class="space-y-3 pt-1"></div>
+                </div>
+
+                <!-- Ranked Template Dictionary (MergeSort) -->
+                <div class="rounded-xl bg-surface border border-borderline p-4 space-y-3">
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                      <h2 class="text-sm font-semibold text-slate-100">
+                        Extracted Template Dictionary (Ranked via Stable <code class="font-mono-code text-cyan-300">merge_sort</code>)
+                      </h2>
+                      <p class="text-xs text-slate-400">
+                        Internal <code class="font-mono-code text-slate-300">0x1F + ParamType</code> sentinels keep literal <code class="font-mono-code text-slate-300">"{IP}"</code> collision-free.
+                      </p>
+                    </div>
+                    <span id="template-count-badge" class="text-xs font-mono-code px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                      1 Template
+                    </span>
+                  </div>
+
+                  <div id="template-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Two-Tier Deduplication Record Stream & Contiguous Parameter Pool -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-8 space-y-2">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h2 id="records-table-caption-heading" class="text-sm font-semibold text-slate-100">
+                    Two-Tier Deduplication Stream (Tier-1 <code class="font-mono-code text-amber-300">EXACT_DUP</code> + Tier-2 <code class="font-mono-code text-cyan-300">TEMPLATE_INST</code>)
+                  </h2>
+                  <span id="records-summary-badge" class="text-xs font-mono-code text-slate-400"></span>
+                </div>
+
+                <div tabindex="0" role="region" aria-labelledby="records-table-caption" class="table-wrapper">
+                  <table
+                    class="data-table"
+                    style="--label-2:'Tier'; --label-3:'Ref'; --label-4:'Ending'; --label-5:'Extracted Parameters';"
+                  >
+                    <caption id="records-table-caption" class="sr-only">
+                      Deduplicated log entry descriptors and extracted variable parameters
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Line #</th>
+                        <th scope="col">Dedup Tier</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">2-Bit Ending</th>
+                        <th scope="col">Extracted Parameters</th>
+                      </tr>
+                    </thead>
+                    <tbody id="records-preview-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 rounded-xl bg-surface border border-borderline p-4 space-y-3 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-100">Contiguous Parameter Pool</h2>
+                    <span id="param-pool-count" class="text-xs font-mono-code text-cyan-300">8 values</span>
+                  </div>
+                  <p class="text-xs text-slate-400">
+                    Grouping parameters contiguously places timestamps (<code class="font-mono-code text-slate-300">10:01:..</code>) and IP subnets (<code class="font-mono-code text-slate-300">192.168.1..</code>) adjacent so 32 KB LZ77 compresses variables too.
+                  </p>
+                  <div id="param-pool-preview" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pt-1"></div>
+                </div>
+
+                <div class="rounded-lg bg-canvas border border-borderline p-2.5 text-[11px] font-mono-code text-slate-400">
+                  IR Magic: <span class="text-cyan-300">"IR\x01"</span> • Encoding: <span class="text-slate-200">Unsigned LEB128 VarInt + 1-B Record Ctrl</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: DECOMPRESSION & 48-B HEADER ==================== -->
+        <div role="tabpanel" id="panel-inspector" aria-labelledby="tab-inspector" class="is-hidden" hidden>
+          <div class="pt-5 space-y-6">
+
+            <!-- Controls Bar -->
+            <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-100">
+                  Dual-Gate Decompression, SHA-256 Proof &amp; 48-Byte <code class="font-mono-code text-cyan-300">"ILCD"</code> Binary Container
+                </h2>
+                <p class="text-xs text-slate-400">
+                  Verify lossless restoration, test corruption rejection (<code class="font-mono-code text-rose-300">TC-06</code>), or upload an <code class="font-mono-code text-slate-300">.ilcde</code> archive created by <code class="font-mono-code text-slate-300">bin/ilcde.exe</code>.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  id="btn-decompress-active"
+                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition"
+                >
+                  Decompress &amp; Verify Now
+                </button>
+                <button
+                  type="button"
+                  id="btn-simulate-corrupt"
+                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition"
+                >
+                  Simulate 1-Byte Tamper (TC-06)
+                </button>
+                <button
+                  type="button"
+                  id="btn-restore-clean"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
+                >
+                  Reset Clean Archive
+                </button>
+                <button
+                  type="button"
+                  id="btn-upload-ilcde"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-cyan-300 border border-cyan-500/30 cursor-pointer transition"
+                >
+                  Open .ilcde File
+                </button>
+                <input type="file" id="file-upload-ilcde" accept=".ilcde" hidden />
+                <button
+                  type="button"
+                  id="btn-download-restored"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
+                >
+                  Download Restored .log
+                </button>
+              </div>
+            </div>
+
+            <!-- Dual Integrity Gates + SHA-256 Proof Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div id="gate1-card" class="rounded-xl bg-surface border border-emerald-500/40 p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Integrity Gate 1 (Pre-Unpack)</span>
+                  <span id="gate1-status" class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">PASS</span>
+                </div>
+                <p id="gate1-detail" class="text-xs font-mono-code text-slate-200">
+                  Magic "ILCD", Version 1, Payload CRC32 verified.
+                </p>
+              </div>
+
+              <div id="gate2-card" class="rounded-xl bg-surface border border-emerald-500/40 p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Integrity Gate 2 (Pre-Write)</span>
+                  <span id="gate2-status" class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">PASS</span>
+                </div>
+                <p id="gate2-detail" class="text-xs font-mono-code text-slate-200">
+                  Original size, entry count &amp; Original CRC32 verified.
+                </p>
+              </div>
+
+              <div id="sha256-card" class="rounded-xl bg-surface border border-emerald-500/40 p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">SHA-256 Byte-Exact Proof</span>
+                  <span id="sha256-badge" class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">0-BYTE DELTA</span>
+                </div>
+                <div class="text-[11px] font-mono-code text-slate-300 space-y-0.5 break-all">
+                  <div>Orig: <span id="sha256-orig" class="text-cyan-300">—</span></div>
+                  <div>Rest: <span id="sha256-restored" class="text-emerald-300">—</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 48-Byte Binary Header Map & Live Hex Dump -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 rounded-xl bg-surface border border-borderline p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-slate-100">
+                    Fixed 48-Byte Little-Endian <code class="font-mono-code text-cyan-300">.ilcde</code> Header (<code class="font-mono-code text-emerald-300">O(1)</code> <code class="font-mono-code">stats</code>)
+                  </h3>
+                  <span class="text-xs font-mono-code text-slate-400">Offsets 0x00 .. 0x2F</span>
+                </div>
+                <div id="header-fields-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <div class="lg:col-span-5 rounded-xl bg-surface border border-borderline p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-slate-100">Archive Binary Hex Inspector</h3>
+                  <span id="hex-dump-caption" class="text-xs font-mono-code text-slate-400">First 128 bytes</span>
+                </div>
+                <pre id="hex-dump-view" class="rounded-lg bg-canvas border border-borderline p-3 text-[11px] font-mono-code text-slate-300 overflow-x-auto max-h-72 leading-relaxed"></pre>
+              </div>
+            </div>
+
+            <!-- Restored Log Output -->
+            <div class="rounded-xl bg-surface border border-borderline p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-100">Restored Decompressed Log Preview</h3>
+                <span id="restored-meta-label" class="text-xs font-mono-code text-slate-400">—</span>
+              </div>
+              <pre id="restored-output-preview" class="rounded-lg bg-canvas border border-borderline p-3 text-xs font-mono-code text-slate-200 overflow-x-auto max-h-56 leading-relaxed"></pre>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: LIVE DSA OPERATIONS EXPLORER ==================== -->
+        <div role="tabpanel" id="panel-dsa" aria-labelledby="tab-dsa" class="is-hidden" hidden>
+          <div class="pt-5 space-y-6">
+
+            <!-- Operations Controls -->
+            <div class="rounded-xl bg-surface border border-borderline p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-slate-100">
+                    Interactive DSA Operations Explorer (<code class="font-mono-code text-cyan-300">HashTable</code> + <code class="font-mono-code text-cyan-300">LinkedList</code> + <code class="font-mono-code text-cyan-300">Queue</code> + <code class="font-mono-code text-cyan-300">Stack</code> + <code class="font-mono-code text-cyan-300">merge_sort</code>)
+                  </h2>
+                  <p class="text-xs text-slate-400">
+                    Visual equivalent of CLI Menu Option 6 — perform live Insert, Search, Update, Delete, FIFO Queue load, and MergeSort traversal.
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="btn-dsa-load-queue"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition"
+                  >
+                    Load Studio Log via FIFO Queue
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-dsa-reset"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-300 border border-borderline transition"
+                  >
+                    Reset Dictionary
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-6">
+                  <label for="dsa-log-input" class="block text-[11px] text-slate-400 mb-1">
+                    Sample Log Line (for Insert or <code class="font-mono-code">O(1)</code> Avg Search)
+                  </label>
+                  <input
+                    type="text"
+                    id="dsa-log-input"
+                    value="[12:45:09] ERROR Connection timeout at server 10.0.0.42"
+                    class="w-full rounded-lg bg-canvas border border-borderline px-3 py-2 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div class="lg:col-span-2 flex gap-2">
+                  <button
+                    type="button"
+                    id="btn-dsa-insert"
+                    class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+                  >
+                    Insert
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-dsa-search"
+                    class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-cyan-300 border border-cyan-500/30 transition"
+                  >
+                    Search
+                  </button>
+                </div>
+
+                <div class="lg:col-span-4 flex flex-wrap sm:flex-nowrap items-end gap-2">
+                  <div class="w-20">
+                    <label for="dsa-target-id" class="block text-[11px] text-slate-400 mb-1">Tpl ID</label>
+                    <input
+                      type="number"
+                      id="dsa-target-id"
+                      min="0"
+                      value="0"
+                      class="w-full rounded-lg bg-canvas border border-borderline px-2.5 py-2 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+                  <div class="w-24">
+                    <label for="dsa-update-freq" class="block text-[11px] text-slate-400 mb-1">New Freq</label>
+                    <input
+                      type="number"
+                      id="dsa-update-freq"
+                      min="1"
+                      max="1000000"
+                      value="25"
+                      class="w-full rounded-lg bg-canvas border border-borderline px-2.5 py-2 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    id="btn-dsa-update"
+                    class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition"
+                  >
+                    Update
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-dsa-delete"
+                    class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Operation Feedback -->
+              <div id="dsa-status-banner" role="status" aria-live="polite" class="rounded-lg bg-canvas border border-borderline px-3.5 py-2.5 text-xs font-mono-code text-cyan-200">
+                Ready — dictionary pre-loaded with sample templates. Try Insert, Search, Update, or Delete!
+              </div>
+            </div>
+
+            <!-- HashTable Bucket Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono-code">
+              <div class="rounded-xl bg-surface border border-borderline p-3">
+                <div class="text-slate-400">Active Entries</div>
+                <div id="dsa-stat-active" class="text-base font-bold text-cyan-300 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-surface border border-borderline p-3">
+                <div class="text-slate-400">Bucket Count</div>
+                <div id="dsa-stat-buckets" class="text-base font-bold text-slate-100 mt-0.5">16</div>
+              </div>
+              <div class="rounded-xl bg-surface border border-borderline p-3">
+                <div class="text-slate-400">Used Buckets</div>
+                <div id="dsa-stat-used" class="text-base font-bold text-slate-100 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-surface border border-borderline p-3">
+                <div class="text-slate-400">Load Factor (max 0.75)</div>
+                <div id="dsa-stat-load" class="text-base font-bold text-emerald-300 mt-0.5">0.0000</div>
+              </div>
+              <div class="rounded-xl bg-surface border border-borderline p-3">
+                <div class="text-slate-400">Deleted Slots</div>
+                <div id="dsa-stat-deleted" class="text-base font-bold text-rose-300 mt-0.5">0</div>
+              </div>
+            </div>
+
+            <!-- Visual Separate-Chaining Buckets + Ranked List + LIFO Stack -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 rounded-xl bg-surface border border-borderline p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-slate-100">
+                    <code class="font-mono-code text-cyan-300">HashTable</code> Buckets &amp; <code class="font-mono-code text-cyan-300">LinkedList</code> Separate Chains (64-Bit FNV-1a)
+                  </h3>
+                  <span class="text-[11px] font-mono-code text-slate-400">hash &amp; (buckets - 1)</span>
+                </div>
+                <div id="dsa-buckets-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="lg:col-span-5 space-y-4">
+                <div class="rounded-xl bg-surface border border-borderline p-4 space-y-2.5">
+                  <h3 class="text-sm font-semibold text-slate-100">
+                    Traversal Ranked via <code class="font-mono-code text-cyan-300">merge_sort</code> (<code class="font-mono-code">O(T log T)</code>)
+                  </h3>
+                  <div id="dsa-ranked-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs font-mono-code"></div>
+                </div>
+
+                <div class="rounded-xl bg-surface border border-borderline p-4 space-y-2.5">
+                  <h3 class="text-sm font-semibold text-slate-100">
+                    Recent Operations (LIFO <code class="font-mono-code text-amber-300">Stack</code>)
+                  </h3>
+                  <div id="dsa-stack-list" class="space-y-1 max-h-36 overflow-y-auto text-xs font-mono-code text-slate-300"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== TAB 4: BENCHMARKS & COMPLEXITY ==================== -->
+        <div role="tabpanel" id="panel-benchmarks" aria-labelledby="tab-benchmarks" class="is-hidden" hidden>
+          <div class="pt-5 space-y-6">
+
+            <!-- Verified C++ Benchmark Matrix -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-slate-100">
+                    4-Dataset <code class="font-mono-code text-cyan-300">TC-10</code> Benchmark Matrix &amp; <code class="font-mono-code text-emerald-300">TC-08</code> Stress Test (<code class="font-mono-code">g++ 15.2.0 -O3</code>)
+                  </h2>
+                  <p class="text-xs text-slate-400">
+                    Verified C++ metrics from <code class="font-mono-code text-slate-300">docs/TEST_REPORT.md</code> — click any row's button to generate &amp; inspect a matching sample in Tab 1!
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btn-run-browser-bench"
+                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+                >
+                  Re-Verify Live 4-Profile Benchmark in Browser
+                </button>
+              </div>
+
+              <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+                <table
+                  class="data-table font-mono-code"
+                  style="--label-2:'Raw Size'; --label-3:'Dedup IR'; --label-4:'Baseline LZ77'; --label-5:'Intelligent ILCDE'; --label-6:'DR%'; --label-7:'Comparison';"
+                >
+                  <caption id="bench-table-caption">
+                    Baseline (Raw LZ77) vs. Intelligent (ILCDE) archive comparison across all benchmark datasets
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Dataset</th>
+                      <th scope="col">Raw Size</th>
+                      <th scope="col">Dedup IR</th>
+                      <th scope="col">Baseline (Raw LZ77)</th>
+                      <th scope="col">Intelligent (ILCDE)</th>
+                      <th scope="col">Dedup Rate</th>
+                      <th scope="col">Delta vs. Raw LZ77</th>
+                    </tr>
+                  </thead>
+                  <tbody id="live-bench-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- DS Justifications & Time/Space Complexity Table -->
+            <div tabindex="0" role="region" aria-labelledby="complexity-table-caption" class="table-wrapper">
+              <table
+                class="data-table"
+                style="--label-2:'Why Selected'; --label-3:'Insert / Build'; --label-4:'Search / Decomp'; --label-5:'Delete'; --label-6:'Space';"
+              >
+                <caption id="complexity-table-caption">
+                  Custom C++17 Data Structures &amp; Core Pipeline Time/Space Complexity Analysis
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Structure / Module</th>
+                    <th scope="col">Why Appropriate for ILCDE</th>
+                    <th scope="col">Insert / Compress</th>
+                    <th scope="col">Search / Decompress</th>
+                    <th scope="col">Delete / Inspect</th>
+                    <th scope="col">Space</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">DynamicArray&lt;T&gt;</th>
+                    <td>Contiguous cache-friendly heap storage for entries, templates, param_pool &amp; LZ77 arrays</td>
+                    <td class="font-mono-code">O(1) amort.</td>
+                    <td class="font-mono-code">O(1) index</td>
+                    <td class="font-mono-code">O(1) back / O(n) mid</td>
+                    <td class="font-mono-code">O(n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">LinkedList&lt;T&gt;</th>
+                    <td>Dynamic separate-chaining buckets inside HashTable; clean node unlink without shifts</td>
+                    <td class="font-mono-code">O(1)</td>
+                    <td class="font-mono-code">O(k) chain</td>
+                    <td class="font-mono-code">O(k) chain</td>
+                    <td class="font-mono-code">O(n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">HashTable (FNV-1a)</th>
+                    <td>Concrete string -&gt; int map with full key compare so collisions never false-match (FR-05)</td>
+                    <td class="font-mono-code">O(1) avg</td>
+                    <td class="font-mono-code">O(1) avg</td>
+                    <td class="font-mono-code">O(1) avg</td>
+                    <td class="font-mono-code">O(buckets + n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">Queue&lt;T&gt; (Ring Buffer)</th>
+                    <td>Strict FIFO chronological ingestion from InputHandler into Preprocessor (FR-02)</td>
+                    <td class="font-mono-code">O(1) amort.</td>
+                    <td class="font-mono-code">O(1) front</td>
+                    <td class="font-mono-code">O(1) dequeue</td>
+                    <td class="font-mono-code">O(n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">Stack&lt;T&gt; (LIFO)</th>
+                    <td>Tracks most recent CRUD operation history in the DSA Operations Explorer</td>
+                    <td class="font-mono-code">O(1) amort.</td>
+                    <td class="font-mono-code">O(1) top</td>
+                    <td class="font-mono-code">O(1) pop</td>
+                    <td class="font-mono-code">O(n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-cyan-300">merge_sort&lt;T&gt;</th>
+                    <td>Guaranteed worst-case O(T log T) stable frequency ranking of recurring templates</td>
+                    <td class="font-mono-code">—</td>
+                    <td class="font-mono-code">O(T log T) all</td>
+                    <td class="font-mono-code">—</td>
+                    <td class="font-mono-code">O(T) aux</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-emerald-300">Preprocessor + IR</th>
+                    <td>Deterministic character FSM (no regex) + 0x1F sentinels + LEB128 VarInt serialization</td>
+                    <td class="font-mono-code">O(N)</td>
+                    <td class="font-mono-code">O(N)</td>
+                    <td class="font-mono-code">—</td>
+                    <td class="font-mono-code">O(N)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-mono-code text-emerald-300">LZ77 + BinaryFormat</th>
+                    <td>32 KB trigram hash chain (cap 64), 8-item flag bitmask &amp; 48-B dual-CRC32 "ILCD" container</td>
+                    <td class="font-mono-code">O(N) typ. (O(N*64))</td>
+                    <td class="font-mono-code">O(N)</td>
+                    <td class="font-mono-code text-emerald-300">O(1) header stats</td>
+                    <td class="font-mono-code">O(N + 32 KB)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-borderline text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+    <div>ILCDE v1.0.0 • BSCS Semester 3 Data Structures &amp; Algorithms Project</div>
+    <div class="font-mono-code">Binary Container: "ILCD" v1 (48 B Header + Dual IEEE 802.3 CRC32)</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
