@@ -1813,85 +1813,12 @@
     return n.toLocaleString("en-US") + " B";
   }
 
-  const VERIFIED_CPP_BENCHMARKS = [
-    {
-      name: "01_highly_repetitive.log",
-      profile: "repetitive",
-      lines: 1600,
-      rawSize: 114657,
-      irSize: 2052,
-      baseSize: 1839,
-      baseCr: "62.35x",
-      intelSize: 504,
-      intelCr: "227.49x",
-      dr: "99.63%",
-      delta: "72.6% smaller than Raw LZ77",
-      positive: true
-    },
-    {
-      name: "02_template_variables.log",
-      profile: "template_vars",
-      lines: 1200,
-      rawSize: 92591,
-      irSize: 43791,
-      baseSize: 20622,
-      baseCr: "4.49x",
-      intelSize: 20276,
-      intelCr: "4.57x",
-      dr: "99.17%",
-      delta: "1.7% smaller than Raw LZ77",
-      positive: true
-    },
-    {
-      name: "03_mostly_unique.log",
-      profile: "unique",
-      lines: 400,
-      rawSize: 35628,
-      irSize: 36420,
-      baseSize: 11850,
-      baseCr: "3.01x",
-      intelSize: 12923,
-      intelCr: "2.76x",
-      dr: "0.00%",
-      delta: "+9.1% IR metadata overhead (SRS 9.4)",
-      positive: false
-    },
-    {
-      name: "04_mixed_realistic.log",
-      profile: "mixed",
-      lines: 2000,
-      rawSize: 136368,
-      irSize: 52294,
-      baseSize: 19489,
-      baseCr: "7.00x",
-      intelSize: 18857,
-      intelCr: "7.23x",
-      dr: "94.80%",
-      delta: "3.2% smaller than Raw LZ77",
-      positive: true
-    },
-    {
-      name: "TC-08 Stress (40,000 lines)",
-      profile: "repetitive",
-      lines: 3000,
-      rawSize: 2236000,
-      irSize: 43120,
-      baseSize: 9814,
-      baseCr: "227.84x",
-      intelSize: 2664,
-      intelCr: "839.34x",
-      dr: "99.99%",
-      delta: "99.88% space saved (124.8 MB/s C++)",
-      positive: true
-    }
-  ];
-
   function initBrowserApp() {
     const state = {
       rawBytes: utf8Encode(SRS_EXAMPLE_TEXT),
       cleanArchiveBytes: null,
       activeArchiveBytes: null,
-      tamperedOffset: -1,
+      activeArchiveMatchesInput: false,
       lastRestoredBytes: null,
       lastIntelResult: null,
       lastBaseResult: null,
@@ -1933,6 +1860,13 @@
         ev.preventDefault();
         handler(ev);
       });
+    }
+
+    function updateArchiveActions() {
+      document.getElementById("btn-download-ilcde").disabled = !state.cleanArchiveBytes;
+      document.getElementById("btn-decompress-active").disabled = !state.activeArchiveBytes;
+      document.getElementById("btn-test-binary-error").disabled = !state.activeArchiveBytes;
+      document.getElementById("btn-download-restored").disabled = !state.lastRestoredBytes;
     }
 
     /* ---------- Accessible Tabs Setup ---------- */
@@ -2018,10 +1952,33 @@
     const logInputMeta = document.getElementById("log-input-meta");
 
     function updateEditorMeta(rawU8) {
-      const entries = parseBytesToEntries(rawU8);
-      const endingsSet = new Set(entries.map((e) => lineEndingLabel(e.ending)));
-      const endingSummary = endingsSet.size > 0 ? Array.from(endingsSet).join("/") : "EMPTY";
-      logInputMeta.textContent = `${formatBytes(rawU8.length)} • ${entries.length.toLocaleString()} lines • ${endingSummary}`;
+      let lineCount = 0;
+      const endings = new Set();
+      for (let i = 0; i < rawU8.length; i++) {
+        if (rawU8[i] === 0x0d) {
+          const isCrLf = i + 1 < rawU8.length && rawU8[i + 1] === 0x0a;
+          endings.add(isCrLf ? "CRLF" : "CR");
+          lineCount++;
+          if (isCrLf) i++;
+        } else if (rawU8[i] === 0x0a) {
+          endings.add("LF");
+          lineCount++;
+        }
+      }
+      if (rawU8.length > 0 && rawU8[rawU8.length - 1] !== 0x0a && rawU8[rawU8.length - 1] !== 0x0d) {
+        endings.add("NONE");
+        lineCount++;
+      }
+      const endingSummary = endings.size > 0 ? Array.from(endings).join("/") : "EMPTY";
+      logInputMeta.textContent = `${formatBytes(rawU8.length)} • ${lineCount.toLocaleString()} lines • ${endingSummary}`;
+    }
+
+    function markStudioInputChanged(rawU8) {
+      updateEditorMeta(rawU8);
+      state.activeArchiveMatchesInput = false;
+      state.lastRestoredBytes = null;
+      resetInspectorResult("Input changed. Verify the archive again; source comparison is unavailable until it is recompressed.");
+      updateArchiveActions();
     }
 
     /* ---------- Compression Pipeline Execution & UI Render ---------- */
@@ -2035,49 +1992,15 @@
       state.lastBaseResult = base;
       state.cleanArchiveBytes = new Uint8Array(intel.archiveBytes);
       state.activeArchiveBytes = new Uint8Array(intel.archiveBytes);
-      state.tamperedOffset = -1;
+      state.activeArchiveMatchesInput = true;
+      state.lastRestoredBytes = null;
 
       renderKpisAndStudio(intel, base);
-      runInspectorDecompression(true);
+      resetInspectorResult("Archive ready. Run decompression only when you need to verify it.");
+      updateArchiveActions();
     }
 
     function renderKpisAndStudio(intel, base) {
-      document.getElementById("kpi-raw-size").textContent = formatBytes(intel.originalSize);
-      document.getElementById("kpi-entry-count").textContent =
-        `${intel.stream.totalEntries.toLocaleString()} log entries`;
-      document.getElementById("kpi-ir-size").textContent = formatBytes(intel.irSize);
-      document.getElementById("kpi-dedup-rate").textContent =
-        `DR: ${intel.dedupRatePct.toFixed(2)}%`;
-
-      document.getElementById("kpi-base-size").textContent = formatBytes(base.archiveTotalSize);
-      document.getElementById("kpi-base-cr").textContent =
-        `CR: ${base.compressionRatio.toFixed(2)}x`;
-
-      document.getElementById("kpi-intel-size").textContent = formatBytes(intel.archiveTotalSize);
-      document.getElementById("kpi-intel-cr").textContent =
-        `CR: ${intel.compressionRatio.toFixed(2)}x`;
-
-      document.getElementById("kpi-space-saved").textContent =
-        `${intel.spaceSavedPct.toFixed(2)}%`;
-      document.getElementById("kpi-templates-summary").textContent =
-        `${intel.stream.templates.length} tpl • ${intel.stream.exactDupCount} exact dup`;
-
-      const deltaBadge = document.getElementById("kpi-delta-badge");
-      if (intel.originalSize === 0) {
-        deltaBadge.textContent = "48 B Empty Flag";
-        deltaBadge.className = "mt-1 text-sm font-bold font-mono-code text-slate-300";
-      } else if (intel.archiveTotalSize <= base.archiveTotalSize) {
-        const diff = base.archiveTotalSize - intel.archiveTotalSize;
-        const pct = base.archiveTotalSize > 0 ? (100 * diff) / base.archiveTotalSize : 0;
-        deltaBadge.textContent = `-${diff.toLocaleString()} B (${pct.toFixed(1)}% smaller)`;
-        deltaBadge.className = "mt-1 text-sm font-bold font-mono-code text-emerald-300";
-      } else {
-        const diff = intel.archiveTotalSize - base.archiveTotalSize;
-        const pct = base.archiveTotalSize > 0 ? (100 * diff) / base.archiveTotalSize : 0;
-        deltaBadge.textContent = `+${diff.toLocaleString()} B (+${pct.toFixed(1)}% IR meta)`;
-        deltaBadge.className = "mt-1 text-sm font-bold font-mono-code text-amber-300";
-      }
-
       document.getElementById("pipeline-timing-badge").textContent =
         `ILCDE: ${intel.elapsedMs.toFixed(2)} ms • Baseline: ${base.elapsedMs.toFixed(2)} ms`;
 
@@ -2350,9 +2273,7 @@
           if (idx < limit) {
             const b = archiveU8[idx];
             const h = b.toString(16).padStart(2, "0").toUpperCase();
-            if (idx === state.tamperedOffset) {
-              hexPart += `<span class="bg-rose-500 text-slate-950 font-bold px-0.5 rounded">${h}</span> `;
-            } else if (idx < ARCHIVE_HEADER_SIZE) {
+            if (idx < ARCHIVE_HEADER_SIZE) {
               hexPart += `<span class="text-cyan-300">${h}</span> `;
             } else {
               hexPart += `${h} `;
@@ -2381,15 +2302,32 @@
       det.textContent = detailText;
     }
 
-    function runInspectorDecompression(compareAgainstStudioRaw = true) {
-      if (!state.activeArchiveBytes) return;
-      renderHeaderAndHex(state.activeArchiveBytes);
+    function resetInspectorResult(message) {
+      setGateCardState("gate1-card", "gate1-status", "gate1-detail", true, "READY", "Not checked yet.");
+      setGateCardState("gate2-card", "gate2-status", "gate2-detail", true, "READY", "Not checked yet.");
+      const shaBadge = document.getElementById("sha256-badge");
+      shaBadge.className = "text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-elevated text-slate-300";
+      shaBadge.textContent = "NOT RUN";
+      document.getElementById("sha256-orig").textContent = "—";
+      document.getElementById("sha256-restored").textContent = "—";
+      document.getElementById("sha256-explanation").textContent =
+        "SHA-256 compares the source with restored bytes only after the archive passes its integrity checks.";
+      document.getElementById("header-fields-grid").innerHTML = "";
+      document.getElementById("hex-dump-caption").textContent = "Archive not inspected";
+      document.getElementById("hex-dump-view").textContent = "";
+      document.getElementById("restored-output-preview").textContent = message;
+      document.getElementById("restored-meta-label").textContent = "Not verified";
+    }
+
+    function runInspectorDecompression(compareAgainstStudioRaw = true, archiveBytes = state.activeArchiveBytes) {
+      if (!archiveBytes) return;
+      renderHeaderAndHex(archiveBytes);
 
       const restoredPre = document.getElementById("restored-output-preview");
       const restoredMeta = document.getElementById("restored-meta-label");
 
       try {
-        const res = decompressArchiveBytes(state.activeArchiveBytes);
+        const res = decompressArchiveBytes(archiveBytes);
         state.lastRestoredBytes = res.restoredBytes;
 
         setGateCardState(
@@ -2410,12 +2348,12 @@
         );
 
         const restHash = sha256HexSync(res.restoredBytes);
-        const origHash = compareAgainstStudioRaw ? sha256HexSync(state.rawBytes) : restHash;
+        const origHash = compareAgainstStudioRaw ? sha256HexSync(state.rawBytes) : "Not provided";
 
         document.getElementById("sha256-orig").textContent = origHash;
         document.getElementById("sha256-restored").textContent = restHash;
 
-        const match = origHash === restHash;
+        const match = !compareAgainstStudioRaw || origHash === restHash;
         const shaCard = document.getElementById("sha256-card");
         const shaBadge = document.getElementById("sha256-badge");
         shaCard.className =
@@ -2428,7 +2366,12 @@
           ? match
             ? "0-BYTE DELTA MATCH"
             : "MISMATCH"
-          : "ARCHIVE VERIFIED";
+          : "CRC32 VERIFIED";
+        document.getElementById("sha256-explanation").textContent = compareAgainstStudioRaw
+          ? match
+            ? "SHA-256 hashes match: restored bytes are identical to the available source."
+            : "SHA-256 hashes differ: restored bytes do not match the available source."
+          : "No source log is available for comparison. CRC32 passed and the restored-byte SHA-256 is shown.";
 
         const decodedText = utf8Decode(res.restoredBytes);
         const previewSlice =
@@ -2437,6 +2380,7 @@
             : decodedText;
         restoredPre.textContent = previewSlice || "(0-byte empty file restored cleanly)";
         restoredMeta.textContent = `${formatBytes(res.restoredBytes.length)} restored in ${res.elapsedMs.toFixed(2)} ms`;
+        updateArchiveActions();
       } catch (err) {
         state.lastRestoredBytes = null;
         const failedGate = err.gate === 2 ? 2 : 1;
@@ -2457,12 +2401,34 @@
 
         const shaCard = document.getElementById("sha256-card");
         const shaBadge = document.getElementById("sha256-badge");
-        shaCard.className = "rounded-xl bg-surface p-4 space-y-1.5 border border-rose-500/50";
-        shaBadge.className = "text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300";
-        shaBadge.textContent = "CORRUPTION CAUGHT";
-        document.getElementById("sha256-restored").textContent = "(blocked by integrity gate)";
+        shaCard.className = "rounded-xl bg-surface p-4 space-y-1.5 border border-amber-500/40";
+        shaBadge.className = "text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-200";
+        shaBadge.textContent = "NOT RUN";
+        document.getElementById("sha256-orig").textContent = "—";
+        document.getElementById("sha256-restored").textContent = "—";
+        document.getElementById("sha256-explanation").textContent =
+          `Integrity Gate ${failedGate} rejected the archive. SHA-256 was not run because no verified restored bytes are available to compare.`;
         restoredPre.textContent = `[ERROR] ${err.message}\nOutput write aborted safely per SRS NFR-07 / TC-06.`;
         restoredMeta.textContent = "Decompression rejected";
+        updateArchiveActions();
+      }
+    }
+
+    function runBinaryErrorTest() {
+      if (!state.activeArchiveBytes) return;
+
+      const damagedArchive = new Uint8Array(state.activeArchiveBytes);
+      const damagedOffset = damagedArchive.length > ARCHIVE_HEADER_SIZE ? ARCHIVE_HEADER_SIZE : 0;
+      damagedArchive[damagedOffset] ^= 0x01;
+      runInspectorDecompression(state.activeArchiveMatchesInput, damagedArchive);
+
+      if (!state.lastRestoredBytes) {
+        showActionToast(
+          "One-bit corruption was rejected before restoration. The loaded archive is unchanged; SHA-256 was skipped because Gate 1 blocked decoding.",
+          "success"
+        );
+      } else {
+        showActionToast("The simulated binary change passed integrity checks unexpectedly.", "error");
       }
     }
 
@@ -2606,65 +2572,7 @@
       );
     }
 
-    /* ---------- Tab 4: Benchmark Matrix Render ---------- */
-
-    function renderBenchmarkTable(rows) {
-      const tbody = document.getElementById("live-bench-tbody");
-      tbody.innerHTML = rows
-        .map(
-          (r) => `
-          <tr>
-            <th scope="row">
-              <div class="flex items-center justify-between gap-2">
-                <span>${escapeHtml(r.name)}</span>
-                <button
-                  type="button"
-                  data-bench-profile="${r.profile}"
-                  data-bench-lines="${Math.min(r.lines, 1600)}"
-                  class="bench-load-btn px-2 py-0.5 rounded text-[10px] font-sans font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30"
-                >
-                  Load in Studio
-                </button>
-              </div>
-            </th>
-            <td>${formatBytes(r.rawSize)}</td>
-            <td>${formatBytes(r.irSize)}</td>
-            <td class="text-amber-300">${formatBytes(r.baseSize)} (${r.baseCr})</td>
-            <td class="text-cyan-300 font-bold">${formatBytes(r.intelSize)} (${r.intelCr})</td>
-            <td>${r.dr}</td>
-            <td class="${r.positive ? "text-emerald-300" : "text-amber-300"} font-semibold">${escapeHtml(r.delta)}</td>
-          </tr>
-        `
-        )
-        .join("");
-
-      tbody.querySelectorAll(".bench-load-btn").forEach((btn) => {
-        btn.addEventListener("click", (ev) => {
-          ev.preventDefault();
-          const prof = btn.getAttribute("data-bench-profile");
-          const cnt = Number(btn.getAttribute("data-bench-lines")) || 1000;
-          const text = generateSyntheticLogs(prof, cnt);
-          logInputArea.value = text;
-          runFullPipeline(utf8Encode(text));
-          selectTab(document.getElementById("tab-studio"), true);
-          showActionToast(
-            `Loaded '${prof}' (${cnt.toLocaleString()} lines) -> ${formatBytes(state.lastIntelResult.originalSize)} compressed to ${formatBytes(state.lastIntelResult.archiveTotalSize)} (${state.lastIntelResult.compressionRatio.toFixed(2)}x).`,
-            "success"
-          );
-        });
-      });
-    }
-
     /* ---------- Wire Event Listeners (1:1 Aligned with web/index.html) ---------- */
-
-    bindClick("btn-load-srs", () => {
-      logInputArea.value = SRS_EXAMPLE_TEXT;
-      runFullPipeline(utf8Encode(SRS_EXAMPLE_TEXT));
-      showActionToast(
-        `Loaded SRS 4-Line Example -> ${formatBytes(state.lastIntelResult.originalSize)} compressed to ${formatBytes(state.lastIntelResult.archiveTotalSize)} (${state.lastIntelResult.compressionRatio.toFixed(2)}x, DR=${state.lastIntelResult.dedupRatePct.toFixed(2)}%).`,
-        "success"
-      );
-    });
 
     bindClick("btn-generate-logs", () => {
       const profileEl = document.getElementById("gen-profile");
@@ -2673,11 +2581,8 @@
       const lines = (linesEl && Number(linesEl.value)) || 1000;
       const generated = generateSyntheticLogs(profile, lines);
       logInputArea.value = generated;
-      runFullPipeline(utf8Encode(generated));
-      showActionToast(
-        `Generated ${lines.toLocaleString()} '${profile}' lines (${formatBytes(state.lastIntelResult.originalSize)}) -> ILCDE ${formatBytes(state.lastIntelResult.archiveTotalSize)} (${state.lastIntelResult.compressionRatio.toFixed(2)}x) vs Raw LZ77 ${formatBytes(state.lastBaseResult.archiveTotalSize)}.`,
-        "success"
-      );
+      markStudioInputChanged(utf8Encode(generated));
+      showActionToast(`Generated ${lines.toLocaleString()} '${profile}' lines. Run compression when ready.`, "success");
     });
 
     const fileUploadLogInput = document.getElementById("file-upload-log");
@@ -2693,11 +2598,8 @@
         reader.onload = () => {
           const u8 = new Uint8Array(reader.result);
           logInputArea.value = utf8Decode(u8);
-          runFullPipeline(u8);
-          showActionToast(
-            `Uploaded '${file.name}' (${formatBytes(u8.length)}) -> ILCDE ${formatBytes(state.lastIntelResult.archiveTotalSize)} (${state.lastIntelResult.compressionRatio.toFixed(2)}x).`,
-            "success"
-          );
+          markStudioInputChanged(u8);
+          showActionToast(`Loaded '${file.name}' (${formatBytes(u8.length)}). Run compression when ready.`, "success");
         };
         reader.readAsArrayBuffer(file);
         e.target.value = "";
@@ -2705,7 +2607,8 @@
     }
 
     logInputArea.addEventListener("input", () => {
-      updateEditorMeta(utf8Encode(logInputArea.value));
+      const currentBytes = utf8Encode(logInputArea.value);
+      markStudioInputChanged(currentBytes);
     });
 
     bindClick("btn-compress-now", () => {
@@ -2730,51 +2633,40 @@
     }
 
     bindClick("btn-download-ilcde", () => {
-      if (state.cleanArchiveBytes) {
-        triggerDownload(state.cleanArchiveBytes, "compressed_output.ilcde");
-        showActionToast(
-          `Downloaded 'compressed_output.ilcde' (${formatBytes(state.cleanArchiveBytes.length)}) — compatible with bin/ilcde.exe.`,
-          "success"
-        );
-      }
+      triggerDownload(state.cleanArchiveBytes, "compressed_output.ilcde");
+      showActionToast(
+        `Downloaded 'compressed_output.ilcde' (${formatBytes(state.cleanArchiveBytes.length)}) — compatible with bin/ilcde.exe.`,
+        "success"
+      );
     });
 
     /* Tab 2 Listeners */
     bindClick("btn-decompress-active", () => {
-      const compareStudio =
-        state.activeArchiveBytes === state.cleanArchiveBytes || state.tamperedOffset !== -1;
-      runInspectorDecompression(compareStudio);
+      runInspectorDecompression(state.activeArchiveMatchesInput);
       if (state.lastRestoredBytes) {
-        showActionToast(
-          `Decompressed & verified ${formatBytes(state.lastRestoredBytes.length)} — Gate 1, Gate 2 & SHA-256 PASS.`,
-          "success"
-        );
+        const shaStatus = document.getElementById("sha256-badge").textContent;
+        if (shaStatus === "MISMATCH") {
+          showActionToast(
+            "CRC32 gates passed, but SHA-256 reports that restored bytes differ from the available source.",
+            "error"
+          );
+        } else if (state.activeArchiveMatchesInput) {
+          showActionToast(
+            `Decompressed ${formatBytes(state.lastRestoredBytes.length)} — both CRC32 gates and SHA-256 comparison passed.`,
+            "success"
+          );
+        } else {
+          showActionToast(
+            `Decompressed ${formatBytes(state.lastRestoredBytes.length)} — CRC32 gates passed; source comparison is unavailable.`,
+            "success"
+          );
+        }
       } else {
         showActionToast("Integrity Gate rejected corrupted .ilcde archive (TC-06).", "error");
       }
     });
 
-    bindClick("btn-simulate-corrupt", () => {
-      if (!state.cleanArchiveBytes) return;
-      const copy = new Uint8Array(state.cleanArchiveBytes);
-      const targetIdx = copy.length > ARCHIVE_HEADER_SIZE ? ARCHIVE_HEADER_SIZE : 0;
-      copy[targetIdx] ^= 0xff;
-      state.activeArchiveBytes = copy;
-      state.tamperedOffset = targetIdx;
-      runInspectorDecompression(true);
-      showActionToast(
-        `Simulated 1-byte tamper at offset 0x${targetIdx.toString(16).padStart(4, "0").toUpperCase()} — Gate 1 caught payload CRC32 mismatch!`,
-        "error"
-      );
-    });
-
-    bindClick("btn-restore-clean", () => {
-      if (!state.cleanArchiveBytes) return;
-      state.activeArchiveBytes = new Uint8Array(state.cleanArchiveBytes);
-      state.tamperedOffset = -1;
-      runInspectorDecompression(true);
-      showActionToast("Restored clean .ilcde archive — Gate 1, Gate 2 & SHA-256 PASS.", "success");
-    });
+    bindClick("btn-test-binary-error", runBinaryErrorTest);
 
     const fileUploadIlcdeInput = document.getElementById("file-upload-ilcde");
     bindClick("btn-upload-ilcde", () => {
@@ -2788,16 +2680,12 @@
         const reader = new FileReader();
         reader.onload = () => {
           state.activeArchiveBytes = new Uint8Array(reader.result);
-          state.tamperedOffset = -1;
-          runInspectorDecompression(false);
-          if (state.lastRestoredBytes) {
-            showActionToast(
-              `Opened & verified '${file.name}' (${formatBytes(state.activeArchiveBytes.length)} -> ${formatBytes(state.lastRestoredBytes.length)}).`,
-              "success"
-            );
-          } else {
-            showActionToast(`Rejected invalid/corrupted archive '${file.name}'.`, "error");
-          }
+          state.activeArchiveMatchesInput = false;
+          state.lastRestoredBytes = null;
+          resetInspectorResult(`Selected '${file.name}'. Run decompression to validate this archive.`);
+          updateArchiveActions();
+          selectTab(document.getElementById("tab-inspector"), true);
+          showActionToast(`Loaded archive '${file.name}'. Run decompression to validate it.`, "info");
         };
         reader.readAsArrayBuffer(file);
         e.target.value = "";
@@ -2811,8 +2699,6 @@
           `Downloaded 'restored_output.log' (${formatBytes(state.lastRestoredBytes.length)}).`,
           "success"
         );
-      } else {
-        showActionToast("Cannot download restored log while archive is corrupted — click Reset Clean Archive first.", "warn");
       }
     });
 
@@ -2946,56 +2832,11 @@
       showActionToast(msg, "info");
     });
 
-    /* Tab 4 Live Browser Benchmark Runner */
-    bindClick("btn-run-browser-bench", () => {
-      const t0 = nowMs();
-      const specs = [
-        { name: "Live Synthetic 01 — Repetitive (1,600 lines)", profile: "repetitive", lines: 1600 },
-        { name: "Live Synthetic 02 — Template Vars (1,200 lines)", profile: "template_vars", lines: 1200 },
-        { name: "Live Synthetic 03 — Unique 0% Dedup (400 lines)", profile: "unique", lines: 400 },
-        { name: "Live Synthetic 04 — Mixed Realistic (2,000 lines)", profile: "mixed", lines: 2000 }
-      ];
-
-      const liveRows = specs.map((sp) => {
-        const u8 = utf8Encode(generateSyntheticLogs(sp.profile, sp.lines));
-        const intel = compressRawBytesIntelligent(u8);
-        const base = compressRawBytesBaseline(u8);
-        const dec = decompressArchiveBytes(intel.archiveBytes);
-        const exact = sha256HexSync(u8) === sha256HexSync(dec.restoredBytes);
-        const positive = intel.archiveTotalSize <= base.archiveTotalSize;
-        const diffPct = Math.abs(
-          (100 * (base.archiveTotalSize - intel.archiveTotalSize)) / base.archiveTotalSize
-        );
-        return {
-          name: sp.name,
-          profile: sp.profile,
-          lines: sp.lines,
-          rawSize: intel.originalSize,
-          irSize: intel.irSize,
-          baseSize: base.archiveTotalSize,
-          baseCr: `${base.compressionRatio.toFixed(2)}x`,
-          intelSize: intel.archiveTotalSize,
-          intelCr: `${intel.compressionRatio.toFixed(2)}x`,
-          dr: `${intel.dedupRatePct.toFixed(2)}%`,
-          delta:
-            (positive
-              ? `${diffPct.toFixed(1)}% smaller than Raw LZ77`
-              : `+${diffPct.toFixed(1)}% IR metadata overhead`) + (exact ? " • PASS" : " • FAIL"),
-          positive
-        };
-      });
-
-      renderBenchmarkTable(liveRows);
-      showActionToast(
-        `Completed live 4-profile browser benchmark (5,200 total lines compressed, decompressed & SHA-256 verified) in ${(nowMs() - t0).toFixed(1)} ms.`,
-        "success"
-      );
-    });
-
     /* Initial Boot */
-    renderBenchmarkTable(VERIFIED_CPP_BENCHMARKS);
     seedDsaExplorer();
-    runFullPipeline(utf8Encode(SRS_EXAMPLE_TEXT));
+    updateEditorMeta(state.rawBytes);
+    resetInspectorResult("Compress a log or open an archive to begin.");
+    updateArchiveActions();
   }
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {

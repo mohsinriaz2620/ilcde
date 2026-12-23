@@ -40,6 +40,11 @@ body {
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .font-mono-code {
   font-family: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
 }

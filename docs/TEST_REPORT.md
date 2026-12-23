@@ -103,7 +103,7 @@ Let:
 |---|---:|---:|---:|---:|---:|---:|---|
 | `01_highly_repetitive.log` | 1,600 | 114,657 B | 2,052 B | 1,839 B (62.35×) | **504 B (227.49×)** | 99.63% | **-1,335 B (72.6% smaller)** |
 | `02_template_variables.log` | 1,200 | 92,591 B | 43,791 B | 20,622 B (4.49×) | **20,276 B (4.57×)** | 99.17% | **-346 B (1.7% smaller)** |
-| `03_mostly_unique.log` | 400 | 35,628 B | 36,420 B | **11,850 B (3.01×)** | 12,923 B (2.76×) | 0.00% | +1,073 B (+9.1% overhead) |
+| `03_mostly_unique.log` | 400 | 36,028 B | 36,420 B | **11,852 B (3.04×)** | 12,923 B (2.79×) | 0.00% | +1,071 B (+9.0% overhead) |
 | `04_mixed_realistic.log` | 2,000 | 136,368 B | 52,294 B | 19,489 B (7.00×) | **18,857 B (7.23×)** | 94.80% | **-632 B (3.2% smaller)** |
 
 ### 4.3 Additional Verified Empirical Measurements
@@ -122,5 +122,5 @@ Let:
 Empirical testing confirms exactly when intelligent deduplication outperforms raw LZ77 — and when it carries minor overhead:
 
 1. **High Win on Repetitive & Multi-Template Logs (`01`, `02`, `04`, `TC-08`):** Exact duplicates collapse to 1-byte `EXACT_DUP` descriptors and repeated templates collapse to 1-byte template IDs with contiguous parameter pools. Because `01_highly_repetitive.log` spans far beyond a single 32 KB LZ77 window, ILCDE achieves **227.49×** (**72.6% smaller** than Raw LZ77).
-2. **Expected Small Overhead on Unique / Tiny Single-Template Logs (`03_mostly_unique.log`, 200-line sample):** When `DR = 0.00%`, `IRSerializer` cannot amortize its `"IR\x01"` header, template dictionary, per-record descriptor bytes, and LEB128 parameter length prefixes. On `03_mostly_unique.log`, Intelligent mode is **+9.1% larger** (`12,923 B` vs `11,850 B`), and on the tiny 200-line single-template sample it is **+25 B larger** (`1,534 B` vs `1,509 B`).
+2. **Expected Small Overhead on Unique / Tiny Single-Template Logs (`03_mostly_unique.log`, 200-line sample):** When `DR = 0.00%`, `IRSerializer` cannot amortize its `"IR\x01"` header, template dictionary, per-record descriptor bytes, and LEB128 parameter length prefixes. On `03_mostly_unique.log`, Intelligent mode is **+9.0% larger** (`12,923 B` vs `11,852 B`), and on the tiny 200-line single-template sample it is **+25 B larger** (`1,534 B` vs `1,509 B`).
 3. **Worst-Case Incompressible Bound:** Thanks to 8-item flag-bitmask framing, LZ77 never suffers textbook 3×–4× `(offset, length, next_char)` triple inflation; measured expansion on 16 KB pseudo-random data is **12.4939%**, strictly below the theoretical `12.5%` ceiling.
