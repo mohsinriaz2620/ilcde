@@ -7,9 +7,9 @@
 ## 1. Current Project Snapshot
 
 - **Project:** Intelligent Log Compression and Deduplication Engine (ILCDE) — C++17 DSA Project
-- **Last Updated:** `2026-12-20 23:55:39 +05:00`
-- **Current Stage:** **ALL PHASES COMPLETED, VERIFIED & PUSHED (Phases 1.1–4.4 Done — Project Ready for Submission & Live Demonstration)**
-- **Next Immediate Action:** *None — run `.\scripts\demo.ps1` (Windows) or `./scripts/demo.sh` (Linux) anytime for the full 4-act live showcase, or `.\bin\ilcde.exe` for the interactive menu-driven console UI.*
+- **Last Updated:** `2026-12-23 10:50:56 +05:00`
+- **Current Stage:** **Core phases 1.1–4.4 complete; browser workflow simplification, archive integrity demonstration, and instructor-facing documentation verified on the feature branch.**
+- **Next Immediate Action:** *Publish the verified feature branch and merge it into `main` through GitHub.*
 - **Reference Docs:**
   - Requirements: `SRS.md`
   - Technical Design & Binary Spec: `docs/ARCHITECTURE.md`
@@ -419,6 +419,26 @@ All deliverables build and run self-contained inside this workspace folder:
   - **Act 4 (Full Automated Test Suite):** `ilcde_tests.exe` **47,530/47,530**, `test_phase2.exe` **276/276**, `test_phase3.exe` **176/176**, `test_system.exe` **137/137** (**48,119 / 48,119 total passed, 0 failed**; `TC-08` stress run measured `124.79 MB/s` compress / `180.55 MB/s` decompress on `2,236,000 B -> 2,664 B`).
 - **Cleanup & Git Hygiene:** Verified `bin/` contains only the 5 compiled executables (no leftover `demo_*` or `tmp_*` files); `bin/` and `DSA_Project_Ideas.docx` remain ignored by `.gitignore`.
 
+### Browser Showcase & Documentation Review (`2026-12-22 23:22:55 +05:00`)
+- **SRS assessment:** The C++ core implements the compression workflow and integrity checks. `FR-01` remains partially exposed at the CLI: the input layer supports multiple files, while a CLI invocation accepts one input path.
+- **Workflow and GUI changes:** Removed browser-side benchmark work that duplicated native C++ measurements, redundant metric cards, sample/corruption controls without instructional value, and automatic compression/decompression. Compression and verification now run only on explicit user action; unavailable archive actions start disabled.
+- **Documentation:** Simplified `flow.md` around the data-structure pipeline and application purpose; added a six-slide, academically grounded `presentation.md`; linked both from `README.md`. Corrected stale mostly-unique benchmark values in `README.md` and `docs/TEST_REPORT.md`.
+- **Verification:** Strict C++17 build succeeded with `-std=c++17 -O3 -Wall -Wextra -Werror`; all 48,119 assertions passed (47,530 Phase 1, 276 Phase 2, 176 Phase 3, 137 system). `node --check web\app.js` and `git diff --check` passed. Browser canvas checks confirmed explicit compression, both archive CRC gates, and SHA-256 equality for the 236 B sample; DSA template search and complexity view rendered correctly.
+- **Known limitation:** Browser showcase loads Tailwind from its CDN; it is not wholly dependency-free. The C++ core has no external libraries. CLI `FR-01` scope and in-memory processing limitations are stated in the presentation.
+
+### Binary Error Demonstration & GUI Presentation Coverage (`2026-12-22 23:35:31 +05:00`)
+- **Presentation check:** The prior six-slide version described the pipeline and GUI purpose but did not identify each GUI view. Slide 2 now names the pipeline comparison, archive/header and integrity view, DSA operations, and complexity view.
+- **UI behavior:** Added a disabled-until-archive-loaded **Test Binary Error** button. It flips one bit in a temporary archive copy, runs the existing integrity validator, and leaves the active archive unchanged. The SHA-256 card now states when comparison was blocked instead of implying SHA-256 caught CRC32 rejection. When both CRC gates pass, matching or differing source/restored hashes are reported accurately.
+- **Verification:** Browser demonstration on a 68,600 B archive showed a one-bit payload change rejected by Gate 1 CRC32, Gate 2 blocked, and SHA-256 not run; rerunning the untouched active archive passed both CRC gates and SHA-256. A Node check confirmed valid hashes match, payload corruption fails Gate 1, and changed restored bytes produce a different SHA-256. `node --check web\app.js` and `git diff --check` passed.
+- **Tooling note:** The Impeccable detector reported general pre-existing color/type/em-dash warnings in the existing UI; none pointed to the new error-test control. They were left unchanged as unrelated to this request.
+
+### Feature Branch Pre-Publication Verification (`2026-12-23 10:50:56 +05:00`)
+- **Compiler & Flags:** `g++.exe` with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude`
+- **Build:** `.\scripts\build.ps1` → **Exit 0**, all five targets built.
+- **Regression tests:** Phase 1 **47,530/47,530**, Phase 2 **276/276**, Phase 3 **176/176**, System **137/137**; **48,119/48,119 assertions passed**.
+- **Web checks:** `node --check .\web\app.js` and `git diff --check` → **Exit 0**. `bin/` remains ignored.
+- **GitHub route:** Current branch is `mohsinriaz2620-srs-workflow-review`; repository default branch is `main`. Publish this branch and merge through a PR rather than switching or writing to the protected main checkout.
+
 ---
 
 ## 7. Issues, Problems & Solutions Log
@@ -440,6 +460,9 @@ All deliverables build and run self-contained inside this workspace folder:
 | 11 | Phase 4.2 (`2026-12-20 20:46`) | Zero build errors, warnings, or runtime failures. Prevented classic C++ `cin >> int` failure loop and CRLF line-ending mismatch during piped interactive input. | Raw `cin >> int` leaves invalid tokens in the input buffer and breaks subsequent `getline()` calls; piped Windows lines can also include trailing `\r`. | Used `getline()` exclusively for every menu prompt with manual `trim_whitespace`, `strip_trailing_cr`, `parse_int_in_range`, and clean EOF return, verified across invalid inputs, CRUD/traversal, Queue/Stack demos, and piped EOF exit. |
 | 12 | Phase 4.3 (`2026-12-20 22:50`) | Dataset generation script emitted `Cannot convert value "-7046029254386353131" to type "System.UInt64"` and `NaN` casts when building `03_mostly_unique.log`. Zero C++ build or test errors occurred. | PowerShell 5.1 parses 64-bit hex literal `0x9E3779B97F4A7C15` as a negative signed `Int64` before casting to `UInt64`, breaking the LCG loop. | Regenerated `03_mostly_unique.log` (400 completely unique alphabetic lines, `DR = 0.00%`) and `04_mixed_realistic.log` (2,000 mixed lines) using deterministic `[System.Random](42)` with UTF-8 no-BOM; verified 137/137 system assertions and 48,119/48,119 total assertions passing. |
 | 13 | Phase 4.4 (`2026-12-20 23:01`) | Zero build, script, or test errors during final Phase 4.4 delivery. Minor rounding display note observed: `01_highly_repetitive.log` `DR%` (`1594/1600 = 99.625%`) formats as `99.62%` via C++ `setprecision(2)` round-half-to-even vs `99.63%` in round-half-up tables. | Standard IEEE floating-point half-to-even tie-breaking in `iomanip` `fixed << setprecision(2)`. | Kept exact code behavior untouched (C++ source unchanged); verified `scripts/demo.ps1` end-to-end exit `0` across all 4 acts, identical SHA-256 hashes, zero leftover temp files in `bin/`, and all **48,119 / 48,119** assertions passing. |
+| 14 | Browser showcase review (`2026-12-22 23:22`) | The browser performed compression-related work without explicit user action, duplicated native benchmark measurements, and exposed redundant or ineffective controls; benchmark figures in the README and test report were stale. | Startup and input-change handlers ran expensive operations, and the supplemental browser benchmark duplicated the primary CLI evaluation. Several controls did not support a clear workflow. | Made compression and verification explicit, removed the redundant benchmark, SRS sample selector, and corruption-simulation controls, disabled archive actions until usable, and refreshed the mostly-unique measurements in both reports. |
+| 15 | Browser showcase review (`2026-12-22 23:22`) | Browser preview reported a Tailwind CDN production-use warning and a missing `/favicon.ico` (404). | The showcase references Tailwind's CDN and the project has no favicon asset. | Recorded as non-blocking preview limitations; no dependency or asset was introduced as part of this workflow simplification. The C++ core remains dependency-free. |
+| 16 | Browser integrity follow-up (`2026-12-22 23:35`) | Archive corruption was previously labeled as if SHA-256 detected it, although CRC32 rejects a damaged archive before restoration and hashing. The presentation also omitted the purpose of each GUI view. | Integrity failure handling used a generic “CORRUPTION CAUGHT” SHA badge, and the slides summarized the GUI without mapping its four views. | Added a temporary-copy bit-flip test, clarified that SHA-256 is only compared after integrity checks pass, and added the GUI view responsibilities to Slide 2. |
 
 ---
 

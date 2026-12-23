@@ -141,7 +141,7 @@ Examples:
 |---|---:|---:|---:|---:|---:|---|
 | `01_highly_repetitive.log` | 114,657 B | 2,052 B | 1,839 B (62.35×) | **504 B (227.49×)** | 99.63% | **72.6% smaller** than Raw LZ77 |
 | `02_template_variables.log` | 92,591 B | 43,791 B | 20,622 B (4.49×) | **20,276 B (4.57×)** | 99.17% | **1.7% smaller** than Raw LZ77 |
-| `03_mostly_unique.log` | 35,628 B | 36,420 B | **11,850 B (3.01×)** | 12,923 B (2.76×) | 0.00% | +9.1% metadata overhead (expected per SRS 9.4) |
+| `03_mostly_unique.log` | 36,028 B | 36,420 B | **11,852 B (3.04×)** | 12,923 B (2.79×) | 0.00% | +9.0% metadata overhead (expected per SRS 9.4) |
 | `04_mixed_realistic.log` | 136,368 B | 52,294 B | 19,489 B (7.00×) | **18,857 B (7.23×)** | 94.80% | **3.2% smaller** than Raw LZ77 |
 
 - **Large Stress Test (`TC-08`, 40,000 lines):** `2,236,000 B` compressed to `2,664 B` (**839.34×**, **99.88% saved**, **37.27 MB/s** compress, **54.08 MB/s** decompress).
@@ -166,6 +166,8 @@ ilcde/
 ├── docs/            # ARCHITECTURE.md, TEST_REPORT.md
 ├── Makefile         # POSIX build rules
 ├── SRS.md           # Software Requirements Specification
+├── flow.md          # Concise processing and data-structure workflow
+├── presentation.md  # Six-slide instructor-facing project summary
 ├── AGENTS.md        # Persistent coding style & workflow rules
 └── status.md        # SDLC log, timestamps, verification & issues/solutions log
 ```
@@ -176,4 +178,6 @@ ilcde/
 - [SRS.md](SRS.md) — Software Requirements Specification (`FR-01`..`FR-14`, `NFR-01`..`NFR-07`, `TC-01`..`TC-10`)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, 48-byte binary format, and `0x1F` sentinel encoding
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md) — DS justification matrix, complexity analysis, test results, and benchmark findings
+- [flow.md](flow.md) — Concise application workflow and SRS coverage note
+- [presentation.md](presentation.md) — Six-slide academic project overview
 - [status.md](status.md) — Full SDLC progress log, commit history, and Issues/Problems/Solutions log

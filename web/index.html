@@ -36,67 +36,22 @@
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100">
               ILCDE <span class="text-cyan-400">v1.0.0</span> — Intelligent Log Compression &amp; Deduplication Engine
             </h1>
-            <span class="text-[11px] font-mono-code uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              100% Byte-Exact Lossless
-            </span>
           </div>
           <p class="text-xs text-slate-400">
-            Custom C++17 Data Structures &amp; Algorithms • Binary-Compatible Browser Engine (<code class="font-mono-code text-slate-300">.ilcde</code> 48-Byte Container)
+            C++17 data structures applied to template deduplication and lossless log compression.
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 text-xs font-mono-code">
         <span class="px-2.5 py-1 rounded-lg bg-elevated border border-borderline text-slate-300">
-          0 External Libs
-        </span>
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-          48,119 / 48,119 C++ Tests PASS
+          C++ core: no external libraries
         </span>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-    <!-- Live KPI Summary Ribbon -->
-    <section aria-label="Live compression metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="rounded-xl bg-surface border border-borderline p-3.5">
-        <div class="text-xs text-slate-400">Original Log Size</div>
-        <div id="kpi-raw-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-slate-100">236 B</div>
-        <div id="kpi-entry-count" class="text-[11px] text-slate-400 mt-0.5">4 log entries</div>
-      </div>
-
-      <div class="rounded-xl bg-surface border border-borderline p-3.5">
-        <div class="text-xs text-slate-400">Dedup IR (Pre-LZ77)</div>
-        <div id="kpi-ir-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-cyan-200">141 B</div>
-        <div id="kpi-dedup-rate" class="text-[11px] text-cyan-400 mt-0.5">DR: 75.00%</div>
-      </div>
-
-      <div class="rounded-xl bg-surface border border-amber-500/30 p-3.5">
-        <div class="text-xs text-amber-300/90">Baseline (Raw LZ77)</div>
-        <div id="kpi-base-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-amber-300">—</div>
-        <div id="kpi-base-cr" class="text-[11px] text-amber-200/80 mt-0.5">CR: —</div>
-      </div>
-
-      <div class="rounded-xl bg-surface border border-cyan-400/40 p-3.5">
-        <div class="text-xs text-cyan-300">Intelligent (ILCDE)</div>
-        <div id="kpi-intel-size" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-cyan-300">157 B</div>
-        <div id="kpi-intel-cr" class="text-[11px] text-cyan-200/90 mt-0.5">CR: 1.50x</div>
-      </div>
-
-      <div class="rounded-xl bg-surface border border-borderline p-3.5">
-        <div class="text-xs text-slate-400">Space Saved (ILCDE)</div>
-        <div id="kpi-space-saved" class="mt-1 text-lg sm:text-xl font-bold font-mono-code text-emerald-300">33.47%</div>
-        <div id="kpi-templates-summary" class="text-[11px] text-slate-400 mt-0.5">1 unique template</div>
-      </div>
-
-      <div class="rounded-xl bg-surface border border-borderline p-3.5 flex flex-col justify-between">
-        <div class="text-xs text-slate-400">ILCDE vs. Raw LZ77</div>
-        <div id="kpi-delta-badge" class="mt-1 text-sm font-bold font-mono-code text-emerald-300">—</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">incl. 48 B header</div>
-      </div>
-    </section>
 
     <!-- Live Action Feedback Bar -->
     <div
@@ -105,8 +60,8 @@
       aria-live="polite"
       class="rounded-xl bg-surface border border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-mono-code text-cyan-200"
     >
-      <span id="global-action-text">Ready — click any preset, Generate &amp; Compress, or explore the 4 tabs below.</span>
-      <span id="global-action-time" class="text-[11px] text-slate-400 shrink-0">Engine Active</span>
+      <span id="global-action-text">Load or edit a log, then run compression to inspect its data structures and output.</span>
+      <span id="global-action-time" class="text-[11px] text-slate-400 shrink-0">Ready</span>
     </div>
 
     <!-- Accessible Single-Row Tablist -->
@@ -118,16 +73,16 @@
         class="tablist-scroller bg-surface/60 rounded-t-xl px-2"
       >
         <button type="button" role="tab" id="tab-studio" aria-selected="true" class="tab-btn">
-          1. Compression Studio &amp; Pipeline
+          Compression pipeline
         </button>
         <button type="button" role="tab" id="tab-inspector" aria-selected="false" tabindex="-1" class="tab-btn">
-          2. Decompress, Dual CRC32 &amp; 48-B Header
+          Archive verification
         </button>
         <button type="button" role="tab" id="tab-dsa" aria-selected="false" tabindex="-1" class="tab-btn">
-          3. Live DSA Operations Explorer (CRUD)
+          Data structure explorer
         </button>
-        <button type="button" role="tab" id="tab-benchmarks" aria-selected="false" tabindex="-1" class="tab-btn">
-          4. C++ Benchmark Matrix &amp; Big-O Complexity
+        <button type="button" role="tab" id="tab-complexity" aria-selected="false" tabindex="-1" class="tab-btn">
+          Complexity analysis
         </button>
       </div>
 
@@ -141,22 +96,14 @@
             <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-end justify-between gap-4">
               <div class="space-y-1">
                 <div class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                  Synthetic Log Generator &amp; Dataset Presets
+                  Input log
                 </div>
                 <p class="text-xs text-slate-400">
-                  Generate realistic logs on the fly, load the SRS Section 1.2 example, or upload any <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> file from <code class="font-mono-code text-slate-300">datasets/</code>.
+                  Edit or generate a sample, or load a <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> file.
                 </p>
               </div>
 
               <div class="flex flex-wrap items-end gap-2.5">
-                <button
-                  type="button"
-                  id="btn-load-srs"
-                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
-                >
-                  SRS 4-Line Example
-                </button>
-
                 <div>
                   <label for="gen-profile" class="block text-[11px] text-slate-400 mb-1">Log Profile</label>
                   <select
@@ -189,7 +136,7 @@
                   id="btn-generate-logs"
                   class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
                 >
-                  Generate &amp; Compress
+                  Generate sample
                 </button>
 
                 <button
@@ -235,12 +182,13 @@
                     id="btn-compress-now"
                     class="px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
                   >
-                    Run ILCDE Compression Pipeline
+                    Compress &amp; compare
                   </button>
 
                   <button
                     type="button"
                     id="btn-download-ilcde"
+                    disabled
                     class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-emerald-300 border border-emerald-500/30 transition"
                   >
                     Download .ilcde Archive
@@ -258,10 +206,12 @@
                       Stage-by-Stage Byte Reduction Funnel (Baseline vs. Intelligent)
                     </h2>
                     <span id="pipeline-timing-badge" class="text-[11px] font-mono-code text-slate-400">
-                      Pipeline: — ms
+                      Not run
                     </span>
                   </div>
-                  <div id="funnel-bars-container" class="space-y-3 pt-1"></div>
+                  <div id="funnel-bars-container" class="space-y-3 pt-1 text-xs text-slate-400">
+                    Run compression to compare intelligent deduplication with raw LZ77.
+                  </div>
                 </div>
 
                 <!-- Ranked Template Dictionary (MergeSort) -->
@@ -276,11 +226,13 @@
                       </p>
                     </div>
                     <span id="template-count-badge" class="text-xs font-mono-code px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                      1 Template
+                      Not run
                     </span>
                   </div>
 
-                  <div id="template-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                  <div id="template-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs text-slate-400">
+                    Run compression to inspect extracted templates.
+                  </div>
                 </div>
 
               </div>
@@ -293,7 +245,7 @@
                   <h2 id="records-table-caption-heading" class="text-sm font-semibold text-slate-100">
                     Two-Tier Deduplication Stream (Tier-1 <code class="font-mono-code text-amber-300">EXACT_DUP</code> + Tier-2 <code class="font-mono-code text-cyan-300">TEMPLATE_INST</code>)
                   </h2>
-                  <span id="records-summary-badge" class="text-xs font-mono-code text-slate-400"></span>
+                  <span id="records-summary-badge" class="text-xs font-mono-code text-slate-400">Not run</span>
                 </div>
 
                 <div tabindex="0" role="region" aria-labelledby="records-table-caption" class="table-wrapper">
@@ -313,7 +265,9 @@
                         <th scope="col">Extracted Parameters</th>
                       </tr>
                     </thead>
-                    <tbody id="records-preview-tbody"></tbody>
+                    <tbody id="records-preview-tbody">
+                      <tr><th scope="row">—</th><td colspan="4" class="text-slate-400">Run compression to inspect deduplication records.</td></tr>
+                    </tbody>
                   </table>
                 </div>
               </div>
@@ -322,12 +276,14 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-slate-100">Contiguous Parameter Pool</h2>
-                    <span id="param-pool-count" class="text-xs font-mono-code text-cyan-300">8 values</span>
+                    <span id="param-pool-count" class="text-xs font-mono-code text-cyan-300">Not run</span>
                   </div>
                   <p class="text-xs text-slate-400">
                     Grouping parameters contiguously places timestamps (<code class="font-mono-code text-slate-300">10:01:..</code>) and IP subnets (<code class="font-mono-code text-slate-300">192.168.1..</code>) adjacent so 32 KB LZ77 compresses variables too.
                   </p>
-                  <div id="param-pool-preview" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pt-1"></div>
+                  <div id="param-pool-preview" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pt-1 text-xs text-slate-400">
+                    Run compression to inspect extracted parameters.
+                  </div>
                 </div>
 
                 <div class="rounded-lg bg-canvas border border-borderline p-2.5 text-[11px] font-mono-code text-slate-400">
@@ -347,10 +303,10 @@
             <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-semibold text-slate-100">
-                  Dual-Gate Decompression, SHA-256 Proof &amp; 48-Byte <code class="font-mono-code text-cyan-300">"ILCD"</code> Binary Container
+                  Archive integrity and restoration
                 </h2>
                 <p class="text-xs text-slate-400">
-                  Verify lossless restoration, test corruption rejection (<code class="font-mono-code text-rose-300">TC-06</code>), or upload an <code class="font-mono-code text-slate-300">.ilcde</code> archive created by <code class="font-mono-code text-slate-300">bin/ilcde.exe</code>.
+                  Inspect the <code class="font-mono-code text-slate-300">.ilcde</code> header, validate its CRC32 gates, and compare the restored bytes when the source log is available.
                 </p>
               </div>
 
@@ -358,23 +314,19 @@
                 <button
                   type="button"
                   id="btn-decompress-active"
+                  disabled
                   class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition"
                 >
                   Decompress &amp; Verify Now
                 </button>
                 <button
                   type="button"
-                  id="btn-simulate-corrupt"
-                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition"
+                  id="btn-test-binary-error"
+                  disabled
+                  aria-describedby="binary-error-help"
+                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition"
                 >
-                  Simulate 1-Byte Tamper (TC-06)
-                </button>
-                <button
-                  type="button"
-                  id="btn-restore-clean"
-                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
-                >
-                  Reset Clean Archive
+                  Test Binary Error
                 </button>
                 <button
                   type="button"
@@ -387,11 +339,15 @@
                 <button
                   type="button"
                   id="btn-download-restored"
+                  disabled
                   class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-slate-200 border border-borderline transition"
                 >
                   Download Restored .log
                 </button>
               </div>
+              <p id="binary-error-help" class="w-full text-xs text-slate-400">
+                Tests a one-bit change in a temporary archive copy. The integrity gate rejects it before unpacking; SHA-256 compares source and restored bytes only after integrity checks pass.
+              </p>
             </div>
 
             <!-- Dual Integrity Gates + SHA-256 Proof Cards -->
@@ -418,13 +374,16 @@
 
               <div id="sha256-card" class="rounded-xl bg-surface border border-emerald-500/40 p-4 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">SHA-256 Byte-Exact Proof</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">SHA-256 Source Comparison</span>
                   <span id="sha256-badge" class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">0-BYTE DELTA</span>
                 </div>
                 <div class="text-[11px] font-mono-code text-slate-300 space-y-0.5 break-all">
                   <div>Orig: <span id="sha256-orig" class="text-cyan-300">—</span></div>
                   <div>Rest: <span id="sha256-restored" class="text-emerald-300">—</span></div>
                 </div>
+                <p id="sha256-explanation" class="text-[11px] text-slate-400 leading-relaxed" aria-live="polite">
+                  SHA-256 compares the source with restored bytes; a mismatch means the outputs differ.
+                </p>
               </div>
             </div>
 
@@ -627,52 +586,8 @@
         </div>
 
         <!-- ==================== TAB 4: BENCHMARKS & COMPLEXITY ==================== -->
-        <div role="tabpanel" id="panel-benchmarks" aria-labelledby="tab-benchmarks" class="is-hidden" hidden>
+        <div role="tabpanel" id="panel-complexity" aria-labelledby="tab-complexity" class="is-hidden" hidden>
           <div class="pt-5 space-y-6">
-
-            <!-- Verified C++ Benchmark Matrix -->
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-sm font-semibold text-slate-100">
-                    4-Dataset <code class="font-mono-code text-cyan-300">TC-10</code> Benchmark Matrix &amp; <code class="font-mono-code text-emerald-300">TC-08</code> Stress Test (<code class="font-mono-code">g++ 15.2.0 -O3</code>)
-                  </h2>
-                  <p class="text-xs text-slate-400">
-                    Verified C++ metrics from <code class="font-mono-code text-slate-300">docs/TEST_REPORT.md</code> — click any row's button to generate &amp; inspect a matching sample in Tab 1!
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  id="btn-run-browser-bench"
-                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
-                >
-                  Re-Verify Live 4-Profile Benchmark in Browser
-                </button>
-              </div>
-
-              <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
-                <table
-                  class="data-table font-mono-code"
-                  style="--label-2:'Raw Size'; --label-3:'Dedup IR'; --label-4:'Baseline LZ77'; --label-5:'Intelligent ILCDE'; --label-6:'DR%'; --label-7:'Comparison';"
-                >
-                  <caption id="bench-table-caption">
-                    Baseline (Raw LZ77) vs. Intelligent (ILCDE) archive comparison across all benchmark datasets
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Dataset</th>
-                      <th scope="col">Raw Size</th>
-                      <th scope="col">Dedup IR</th>
-                      <th scope="col">Baseline (Raw LZ77)</th>
-                      <th scope="col">Intelligent (ILCDE)</th>
-                      <th scope="col">Dedup Rate</th>
-                      <th scope="col">Delta vs. Raw LZ77</th>
-                    </tr>
-                  </thead>
-                  <tbody id="live-bench-tbody"></tbody>
-                </table>
-              </div>
-            </div>
 
             <!-- DS Justifications & Time/Space Complexity Table -->
             <div tabindex="0" role="region" aria-labelledby="complexity-table-caption" class="table-wrapper">
@@ -681,7 +596,7 @@
                 style="--label-2:'Why Selected'; --label-3:'Insert / Build'; --label-4:'Search / Decomp'; --label-5:'Delete'; --label-6:'Space';"
               >
                 <caption id="complexity-table-caption">
-                  Custom C++17 Data Structures &amp; Core Pipeline Time/Space Complexity Analysis
+                  Data-structure and pipeline complexity
                 </caption>
                 <thead>
                   <tr>
