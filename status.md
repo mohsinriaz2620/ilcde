@@ -581,8 +581,51 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `refactor: simplify GUI and remove demonstration cases`
-- Hash: Recorded after commit
+- Hash: `943d4d7`
 - Next Phase: Phase 5 — Algorithm and Performance Optimization
+
+## Phase 5 — Algorithm and Performance Optimization
+
+- Status: Completed
+- Started: `2026-12-25 00:10:53 +05:00`
+- Completed: `2026-12-25 00:11:55 +05:00`
+
+### Changes
+- Optimized `StreamingLogProcessor::analyze_file` (`src/streaming_processor.cpp`) to bulk-append contiguous line spans (`carry.append(...)`) instead of calling `carry.push_back(ch)` per byte.
+- Added exact `reserve(count_lines(raw_bytes))` pre-allocation in `InputHandler::parse_bytes_to_entries` (`src/input_handler.cpp`) to eliminate repeated array doubling/copying.
+- Added reproducible benchmark suite `tests/bench_algorithms.cpp` comparing `merge_sort<T>`, `std::sort`, `std::stable_sort`, and Counting Sort (`K = 7`), plus single-execution streaming scale runs from 1,000 to 1,000,000 lines.
+
+### Files Changed
+- `src/streaming_processor.cpp`
+- `src/input_handler.cpp`
+- `tests/bench_algorithms.cpp`
+- `status.md`
+
+### Verification & Measured Benchmarks (`GCC 15.2.0`, C++17 `-O3`)
+- **Sorting (`N = 50,000`, 3-run avg):**
+  - `merge_sort<T>` (custom stable): `1.661 ms`
+  - `std::sort` (Introsort, unstable): `0.834 ms`
+  - `std::stable_sort` (merge-based): `1.274 ms`
+  - Counting Sort (`K = 7`, stable): **`0.090 ms`** (18.5× faster than `merge_sort` on bounded severity keys)
+- **Streaming Scale (single execution, 256 KB chunks, `detect_duplicates = false` for O(1) memory):**
+  - `1,000` lines (`72,168 B`): `0.614 ms` (**112.11 MB/s**)
+  - `9,999` lines (`721,607 B`): `2.955 ms` (**232.91 MB/s**)
+  - `10,000` lines (`721,680 B`): `2.906 ms` (**236.84 MB/s**)
+  - `10,001` lines (`721,750 B`): `3.411 ms` (**201.80 MB/s**)
+  - `50,000` lines (`3,608,400 B`): `15.406 ms` (**223.37 MB/s**)
+  - `100,000` lines (`7,216,800 B`): `29.852 ms` (**230.56 MB/s**)
+  - `1,000,000` lines (`72,168,000 B`): `313.647 ms` (**219.43 MB/s**, `200,000` errors counted)
+
+### Technical Decisions
+- Kept `merge_sort<T>` as the general-purpose stable sorter for arbitrary comparable records/templates (preserving worst-case O(N log N) stability and zero external dependencies), and documented Counting Sort as the specialized O(N + K) winner specifically for bounded integer severity sorting.
+
+### Remaining Issues
+- Comprehensive unit/boundary/integration test suite for `LogParser` and `StreamingLogProcessor` is added in Phase 6.
+
+### Git
+- Commit: `perf: optimize log storage and sorting`
+- Hash: Recorded after commit
+- Next Phase: Phase 6 — Testing and Benchmarking
 
 ---
 
