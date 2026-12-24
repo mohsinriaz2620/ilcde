@@ -114,6 +114,9 @@ void InputHandler::parse_bytes_to_entries(const string& raw_bytes,
         return;
     }
 
+    /* Pre-reserve using exact line count to avoid repeated heap reallocations. */
+    out_entries.reserve(count_lines(raw_bytes));
+
     size_t line_start = 0;
     size_t i = 0;
     const size_t n = raw_bytes.size();

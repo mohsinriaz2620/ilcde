@@ -215,9 +215,24 @@ bool StreamingLogProcessor::analyze_file(const string& input_path,
             lines_since_progress += 1;
         }
 
+        size_t seg_start = i;
         while (i < n) {
             char ch = chunk_buf[i];
             if (ch == '\r') {
+                /* Bulk-append the contiguous span before '\r'. */
+                if (i > seg_start) {
+                    size_t seg_len = i - seg_start;
+                    if (carry.size() < line_cap) {
+                        size_t avail = line_cap - carry.size();
+                        size_t take = (seg_len < avail) ? seg_len : avail;
+                        carry.append(chunk_buf.data() + seg_start, take);
+                        if (take < seg_len) {
+                            carry_truncated = true;
+                        }
+                    } else {
+                        carry_truncated = true;
+                    }
+                }
                 if (i + 1 < n) {
                     LineEnding ending = (chunk_buf[i + 1] == '\n') ? LE_CRLF : LE_CR;
                     i += (ending == LE_CRLF) ? 2 : 1;
@@ -233,7 +248,22 @@ bool StreamingLogProcessor::analyze_file(const string& input_path,
                     pending_cr = true;
                     i += 1;
                 }
+                seg_start = i;
             } else if (ch == '\n') {
+                /* Bulk-append the contiguous span before '\n'. */
+                if (i > seg_start) {
+                    size_t seg_len = i - seg_start;
+                    if (carry.size() < line_cap) {
+                        size_t avail = line_cap - carry.size();
+                        size_t take = (seg_len < avail) ? seg_len : avail;
+                        carry.append(chunk_buf.data() + seg_start, take);
+                        if (take < seg_len) {
+                            carry_truncated = true;
+                        }
+                    } else {
+                        carry_truncated = true;
+                    }
+                }
                 i += 1;
                 line_number += 1;
                 process_one_line(line_number, carry, LE_LF, carry_truncated,
@@ -243,12 +273,8 @@ bool StreamingLogProcessor::analyze_file(const string& input_path,
                 carry.clear();
                 carry_truncated = false;
                 lines_since_progress += 1;
+                seg_start = i;
             } else {
-                if (carry.size() < line_cap) {
-                    carry.push_back(ch);
-                } else {
-                    carry_truncated = true;
-                }
                 i += 1;
             }
 
@@ -264,6 +290,21 @@ bool StreamingLogProcessor::analyze_file(const string& input_path,
                     double pct = 100.0 * (double)bytes_read / (double)total_file_bytes;
                     cout << "\r[Progress] " << line_number << " lines (" << (int)pct << "%)..." << flush;
                 }
+            }
+        }
+
+        /* Append trailing partial line bytes at end of chunk. */
+        if (!out_stats.cancelled && n > seg_start) {
+            size_t seg_len = n - seg_start;
+            if (carry.size() < line_cap) {
+                size_t avail = line_cap - carry.size();
+                size_t take = (seg_len < avail) ? seg_len : avail;
+                carry.append(chunk_buf.data() + seg_start, take);
+                if (take < seg_len) {
+                    carry_truncated = true;
+                }
+            } else {
+                carry_truncated = true;
             }
         }
 
