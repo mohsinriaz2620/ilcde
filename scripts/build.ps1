@@ -15,6 +15,8 @@ $DsTestOut = Join-Path $BinDir "ilcde_tests.exe"
 $P2TestOut = Join-Path $BinDir "test_phase2.exe"
 $P3TestOut = Join-Path $BinDir "test_phase3.exe"
 $SysTestOut = Join-Path $BinDir "test_system.exe"
+$StreamTestOut = Join-Path $BinDir "test_streaming.exe"
+$BenchOut = Join-Path $BinDir "bench_algorithms.exe"
 
 Write-Host "[BUILD] Compiling ilcde.exe..."
 $AppArgs = @($Flags) + $SrcFiles + @("-o", $AppOut)
@@ -58,6 +60,26 @@ if (Test-Path $SysTestSrc) {
     & $Compiler @SysTestArgs
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to build test_system.exe (exit code $LASTEXITCODE)"
+    }
+}
+
+$StreamTestSrc = Join-Path $ProjectRoot "tests\test_streaming.cpp"
+if (Test-Path $StreamTestSrc) {
+    Write-Host "[BUILD] Compiling test_streaming.exe..."
+    $StreamTestArgs = @($Flags) + $LibSrcFiles + @($StreamTestSrc, "-o", $StreamTestOut)
+    & $Compiler @StreamTestArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build test_streaming.exe (exit code $LASTEXITCODE)"
+    }
+}
+
+$BenchSrc = Join-Path $ProjectRoot "tests\bench_algorithms.cpp"
+if (Test-Path $BenchSrc) {
+    Write-Host "[BUILD] Compiling bench_algorithms.exe..."
+    $BenchArgs = @($Flags) + $LibSrcFiles + @($BenchSrc, "-o", $BenchOut)
+    & $Compiler @BenchArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build bench_algorithms.exe (exit code $LASTEXITCODE)"
     }
 }
 
