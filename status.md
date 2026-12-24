@@ -441,6 +441,45 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ---
 
+## 9. Log Processing System Transformation Roadmap (Phases 1–9)
+
+## Phase 1 — Repository Analysis
+
+- Status: Completed
+- Started: `2026-12-25 00:05:16 +05:00`
+- Completed: `2026-12-25 00:07:26 +05:00`
+
+### Changes
+- Audited all markdown docs (`README.md`, `status.md`, `docs/ARCHITECTURE.md`, `docs/TEST_REPORT.md`, `flow.md`, `presentation.md`, `AGENTS.md`), build configs (`Makefile`, `scripts/build.ps1`), core/DS/CLI headers and sources, `tests/test_system.cpp`, and `web/index.html` + `web/app.js`.
+- Verified Git branch (`mohsinriaz2620-srs-workflow-review`), remote (`origin`: `https://github.com/mohsinriaz2620/ilcde.git`), and preserved an existing uncommitted modification in `datasets/00_srs_example.log` (unstaged, untouched).
+- Investigated the reported 10,000-line limitation across C++ and JS sources.
+- Built all 5 baseline binaries with `g++ 15.2.0 -std=c++17 -O3 -Wall -Wextra -Werror -Iinclude` and ran all 4 baseline test suites.
+
+### Key Findings
+- **No hardcoded 10,000-line limit exists** in `InputHandler`, `PatternDeduplicator`, `IRSerializer`, `LZ77Engine`, `BinaryFormat`, `CompressionEngine`, `CLIApp`, `ConsoleMenu`, or `web/app.js`. `TC-08` already processes **40,000 lines (2,236,000 B)** in a single run at **114.02 MB/s** compress / **166.01 MB/s** decompress.
+- **Actual scalability bottlenecks:**
+  1. Full in-memory pipeline: `InputHandler::read_raw_bytes` loads the entire file into RAM and retains `raw_bytes`, `entries`, `stream`, `ir_bytes`, `compressed_payload`, and `archive_bytes` simultaneously (~4–6× raw size peak RAM).
+  2. No streaming/chunked processor with bounded memory, progress callbacks, or cancellation.
+  3. No structured log parser (timestamp/severity/message), filtering, search, field-based sorting, or summary statistics API.
+  4. `CLIApp` exposes only single-file input (while `InputHandler::read_multiple_log_files` already supports multi-file).
+  5. `web/` GUI still includes synthetic dummy showcase generators (`01–04` profiles), a pre-populated sample, a `Test Binary Error` showcase button, and a **Complexity analysis** tab.
+  6. No `CMakeLists.txt`, installable C++ library package, umbrella public header, consumer example, or CI workflow (note: `cmake` and `make` are not installed on this Windows `PATH`).
+- **Windows case-insensitivity note:** Existing root file `status.md` serves as the single `STATUS.md` log.
+
+### Baseline Verification
+- Build: `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` → **Exit 0** (0 warnings, 0 errors).
+- `bin\ilcde_tests.exe`: **47,530 / 47,530 PASS**
+- `bin\test_phase2.exe`: **276 / 276 PASS**
+- `bin\test_phase3.exe`: **176 / 176 PASS**
+- `bin\test_system.exe`: **131 / 137 PASS** — all 6 failures (`TC-02`: 5 assertions; `Rubric ConsoleMenu`: 1 assertion expecting `[LOADED] 4 lines`) are strictly caused by the pre-existing uncommitted user modification appending 75 lines to `datasets/00_srs_example.log`.
+
+### Git
+- Commit: `docs: document repository analysis and implementation roadmap`
+- Hash: Recorded after commit
+- Next Phase: Phase 2 — Core Architecture Refactoring
+
+---
+
 ## 7. Issues, Problems & Solutions Log
 
 > Every bug, compiler/build error, environment limitation, or design issue faced across Phases 1–4 is logged here with its root cause and exact resolution.
