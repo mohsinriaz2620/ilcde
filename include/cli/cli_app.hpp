@@ -13,6 +13,7 @@
  *   ilcde stats <input.ilcde>
  *   ilcde compare <input.log>
  *   ilcde verify <file_a> <file_b>
+ *   ilcde analyze <input.log> [options]
  *   ilcde --version | -v
  *   ilcde --help | -h
  *

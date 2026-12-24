@@ -511,8 +511,46 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `refactor: separate log processing core from GUI`
-- Hash: Recorded after commit
+- Hash: `e078695`
 - Next Phase: Phase 3 — Advanced Log Processing
+
+## Phase 3 — Advanced Log Processing
+
+- Status: Completed
+- Started: `2026-12-25 00:08:43 +05:00`
+- Completed: `2026-12-25 00:10:06 +05:00`
+
+### Changes
+- Added `include/core/streaming_processor.hpp` and `src/streaming_processor.cpp` implementing `StreamingLogProcessor` with:
+  - Fixed-size chunked binary reads (default 256 KB) and internal batching (4,096 lines).
+  - Carry-buffer line reassembly and `pending_cr` state preserving exact line endings across chunk boundaries (including split CRLF pairs).
+  - Bounded long-line truncation safety (`max_line_bytes`, default 1 MB) flagged via `truncated_line_count` and `malformed`.
+  - Compact FNV-1a+length duplicate tracking in `HashTable`, multiline continuation merging, progress callback, and clean cancellation support.
+  - Stable field-based sorting (`sort_records`) via `merge_sort<T>` on line number, timestamp, severity, or source.
+- Added the `ilcde analyze` subcommand in `include/cli/cli_app.hpp` and `src/cli_app.cpp` (`--format`, `--min-severity`, `--query`, `--source`, `--malformed`, `--duplicates`, `--sort`, `--desc`, `--limit`, `--progress`) and updated CLI version banner to `ILCDE_VERSION_STRING` (`2.0.0`).
+
+### Files Changed
+- `include/core/streaming_processor.hpp`
+- `src/streaming_processor.cpp`
+- `include/cli/cli_app.hpp`
+- `src/cli_app.cpp`
+- `status.md`
+
+### Verification
+- Built `bin/ilcde.exe` with `g++ -std=c++17 -O3 -Wall -Wextra -Werror -Iinclude src/*.cpp -o bin/ilcde.exe` → **Exit 0** (0 warnings, 0 errors).
+- Smoke test: `.\bin\ilcde.exe analyze datasets/04_mixed_realistic.log --min-severity WARN --sort severity --desc --limit 5` → **Exit 0** (`2000` lines, `136368 B`, `1100` matched, `INFO=900 WARN=500 ERROR=500 FATAL=100`, `969` duplicates, `2.497 ms`, **52.07 MB/s**).
+
+### Technical Decisions
+- Used plain function-pointer callbacks (`ProgressCallback`, `RecordCallback`) with `void* user_data` per `AGENTS.md` to avoid template/functor bloat.
+- Used compact `<16-hex-fnv1a>:<length>` keys inside `StreamingLogProcessor` for duplicate detection so memory stays far smaller than storing full raw lines on 1M-line logs.
+
+### Remaining Issues
+- Comprehensive boundary & scale tests (1k, 9,999, 10,000, 10,001, 50k, 100k, 1M lines) will be executed and recorded in Phase 6.
+
+### Git
+- Commit: `feat: add streaming log processing`
+- Hash: Recorded after commit
+- Next Phase: Phase 4 — GUI Improvements
 
 ---
 
