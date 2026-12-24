@@ -656,8 +656,44 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `test: add log processing boundary and performance tests`
-- Hash: Recorded after commit
+- Hash: `995aa44`
 - Next Phase: Phase 7 — Reusable C++ Library
+
+## Phase 7 — Reusable C++ Library
+
+- Status: Completed
+- Started: `2026-12-25 00:13:03 +05:00`
+- Completed: `2026-12-25 00:13:32 +05:00`
+
+### Changes
+- Added public umbrella header `include/ilcde/ilcde.hpp` exposing the complete `namespace ilcde` API.
+- Added `CMakeLists.txt` (static library default, optional `BUILD_SHARED_LIBS=ON`, `ilcde::ilcde_core` exported target, CLI, consumer example, CTest integration, install rules, and semantic versioning `2.0.0`).
+- Added `cmake/ilcdeConfig.cmake.in` for `find_package(ilcde REQUIRED)`.
+- Added standalone consumer example `examples/consumer_example.cpp`.
+- Added GitHub Actions CI workflow `.github/workflows/ci.yml` (Linux GCC Release, Linux ASan+UBSan, Windows MSVC Release).
+- Added MIT `LICENSE` file for open-source distribution.
+
+### Files Changed
+- `include/ilcde/ilcde.hpp`
+- `CMakeLists.txt`
+- `cmake/ilcdeConfig.cmake.in`
+- `examples/consumer_example.cpp`
+- `.github/workflows/ci.yml`
+- `LICENSE`
+- `status.md`
+
+### Verification
+- Built and ran `examples/consumer_example.cpp` directly against the 9 core translation units with `-std=c++17 -O3 -Wall -Wextra -Werror -Iinclude` → **Exit 0** (`ILCDE Library Consumer Example (v2.0.0)`, `Matched WARN+ records: 3 (duplicates: 1)`, `Compressed 210 B -> 207 B`).
+- Note: `cmake` is not installed on this Windows host, so `CMakeLists.txt` installation/export will be exercised automatically by GitHub Actions CI (`ubuntu-latest` + `windows-latest`).
+
+### Technical Decisions
+- Defaulted `ilcde_core` to a static library (`BUILD_SHARED_LIBS=OFF`) for zero runtime dependencies and clean cross-platform linking without DLL export macro clutter.
+- Did NOT publish to external registries (vcpkg/Conan) per instructions; publication steps are documented in `README.md`.
+
+### Git
+- Commit: `build: add installable C++ library package`
+- Hash: Recorded after commit
+- Next Phase: Phase 8 — Documentation and Portfolio
 
 ---
 
