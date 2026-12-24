@@ -692,8 +692,29 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `build: add installable C++ library package`
-- Hash: Recorded after commit
+- Hash: `b0e170f`
 - Next Phase: Phase 8 — Documentation and Portfolio
+
+## Phase 8 — Documentation and Portfolio
+
+- Status: Completed
+- Started: `2026-12-25 00:13:32 +05:00`
+- Completed: `2026-12-25 00:14:13 +05:00`
+
+### Changes
+- Rewrote `README.md` into a comprehensive, portfolio-ready open-source guide covering problem statement, features, architecture diagrams, repository layout, supported log formats, CMake/PowerShell/Bash build & install instructions, CLI & GUI usage, C++ library integration, 10,000-line root-cause investigation, algorithm selection & complexity tables, rejected alternatives, verified benchmark results, testing instructions, publishing roadmap (GitHub Releases, vcpkg, Conan), limitations, future improvements, and MIT license.
+
+### Files Changed
+- `README.md`
+- `status.md`
+
+### Verification
+- Verified all benchmark figures match exact outputs recorded from `bin\bench_algorithms.exe` and `bin\test_system.exe`.
+
+### Git
+- Commit: `docs: finalize architecture and library documentation`
+- Hash: Recorded after commit
+- Next Phase: Phase 9 — Final Verification
 
 ---
 
