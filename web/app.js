@@ -1863,10 +1863,25 @@
     }
 
     function updateArchiveActions() {
-      document.getElementById("btn-download-ilcde").disabled = !state.cleanArchiveBytes;
-      document.getElementById("btn-decompress-active").disabled = !state.activeArchiveBytes;
-      document.getElementById("btn-test-binary-error").disabled = !state.activeArchiveBytes;
-      document.getElementById("btn-download-restored").disabled = !state.lastRestoredBytes;
+      const dlIlcde = document.getElementById("btn-download-ilcde");
+      const decActive = document.getElementById("btn-decompress-active");
+      const dlRestored = document.getElementById("btn-download-restored");
+      if (dlIlcde) dlIlcde.disabled = !state.cleanArchiveBytes;
+      if (decActive) decActive.disabled = !state.activeArchiveBytes;
+      if (dlRestored) dlRestored.disabled = !state.lastRestoredBytes;
+    }
+
+    function setProcessingProgress(visible, label, pct) {
+      const wrap = document.getElementById("processing-progress-wrap");
+      const labelEl = document.getElementById("processing-progress-label");
+      const pctEl = document.getElementById("processing-progress-pct");
+      const barEl = document.getElementById("processing-progress-bar");
+      if (!wrap || !labelEl || !pctEl || !barEl) return;
+      wrap.hidden = !visible;
+      labelEl.textContent = label;
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      pctEl.textContent = `${clamped}%`;
+      barEl.style.width = `${clamped}%`;
     }
 
     /* ---------- Accessible Tabs Setup ---------- */
@@ -2574,17 +2589,6 @@
 
     /* ---------- Wire Event Listeners (1:1 Aligned with web/index.html) ---------- */
 
-    bindClick("btn-generate-logs", () => {
-      const profileEl = document.getElementById("gen-profile");
-      const linesEl = document.getElementById("gen-lines");
-      const profile = profileEl ? profileEl.value : "mixed";
-      const lines = (linesEl && Number(linesEl.value)) || 1000;
-      const generated = generateSyntheticLogs(profile, lines);
-      logInputArea.value = generated;
-      markStudioInputChanged(utf8Encode(generated));
-      showActionToast(`Generated ${lines.toLocaleString()} '${profile}' lines. Run compression when ready.`, "success");
-    });
-
     const fileUploadLogInput = document.getElementById("file-upload-log");
     bindClick("btn-upload-log", () => {
       if (fileUploadLogInput) fileUploadLogInput.click();
@@ -2613,7 +2617,14 @@
 
     bindClick("btn-compress-now", () => {
       const raw = utf8Encode(logInputArea.value);
+      if (raw.length === 0) {
+        setProcessingProgress(false, "Ready", 0);
+        showActionToast("Upload a .log/.txt file or paste log content before compressing.", "warn");
+        return;
+      }
+      setProcessingProgress(true, `Processing ${formatBytes(raw.length)}...`, 35);
       runFullPipeline(raw);
+      setProcessingProgress(true, `Completed (${state.lastIntelResult.stream.totalEntries.toLocaleString()} lines)`, 100);
       showActionToast(
         `Compressed ${state.lastIntelResult.stream.totalEntries.toLocaleString()} lines (${formatBytes(raw.length)}) -> ${formatBytes(state.lastIntelResult.archiveTotalSize)} (${state.lastIntelResult.compressionRatio.toFixed(2)}x, ${state.lastIntelResult.spaceSavedPct.toFixed(2)}% saved).`,
         "success"
@@ -2665,8 +2676,6 @@
         showActionToast("Integrity Gate rejected corrupted .ilcde archive (TC-06).", "error");
       }
     });
-
-    bindClick("btn-test-binary-error", runBinaryErrorTest);
 
     const fileUploadIlcdeInput = document.getElementById("file-upload-ilcde");
     bindClick("btn-upload-ilcde", () => {
