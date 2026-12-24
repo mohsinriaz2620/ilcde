@@ -79,19 +79,19 @@ if(ILCDE_BUILD_TESTS)
 
     add_executable(ilcde_tests tests/test_ds.cpp)
     target_link_libraries(ilcde_tests PRIVATE ilcde_core)
-    add_test(NAME ds_tests COMMAND ilcde_tests)
+    add_test(NAME ds_tests COMMAND ilcde_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_executable(test_phase2 tests/test_phase2.cpp)
     target_link_libraries(test_phase2 PRIVATE ilcde_core)
-    add_test(NAME phase2_tests COMMAND test_phase2)
+    add_test(NAME phase2_tests COMMAND test_phase2 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_executable(test_phase3 tests/test_phase3.cpp)
     target_link_libraries(test_phase3 PRIVATE ilcde_core)
-    add_test(NAME phase3_tests COMMAND test_phase3)
+    add_test(NAME phase3_tests COMMAND test_phase3 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_executable(test_streaming tests/test_streaming.cpp)
     target_link_libraries(test_streaming PRIVATE ilcde_core)
-    add_test(NAME streaming_tests COMMAND test_streaming)
+    add_test(NAME streaming_tests COMMAND test_streaming WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_executable(test_system
         tests/test_system.cpp
