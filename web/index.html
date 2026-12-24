@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ILCDE v1.0.0 — Interactive Log Compression &amp; DSA Visualizer</title>
+  <title>ILCDE v2.0.0 — Log Processing &amp; Compression Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,11 +34,11 @@
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100">
-              ILCDE <span class="text-cyan-400">v1.0.0</span> — Intelligent Log Compression &amp; Deduplication Engine
+              ILCDE <span class="text-cyan-400">v2.0.0</span> — Log Processing &amp; Compression Engine
             </h1>
           </div>
           <p class="text-xs text-slate-400">
-            C++17 data structures applied to template deduplication and lossless log compression.
+            Process, deduplicate, compress, and verify real <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> files and <code class="font-mono-code text-slate-300">.ilcde</code> archives.
           </p>
         </div>
       </div>
@@ -79,10 +79,7 @@
           Archive verification
         </button>
         <button type="button" role="tab" id="tab-dsa" aria-selected="false" tabindex="-1" class="tab-btn">
-          Data structure explorer
-        </button>
-        <button type="button" role="tab" id="tab-complexity" aria-selected="false" tabindex="-1" class="tab-btn">
-          Complexity analysis
+          Template dictionary
         </button>
       </div>
 
@@ -92,61 +89,37 @@
         <div role="tabpanel" id="panel-studio" aria-labelledby="tab-studio">
           <div class="pt-5 space-y-6">
 
-            <!-- Synthetic Log Generator & File Loader Bar -->
-            <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-end justify-between gap-4">
+            <!-- Real File Loader Bar -->
+            <div class="rounded-xl bg-surface border border-borderline p-4 flex flex-wrap items-center justify-between gap-4">
               <div class="space-y-1">
                 <div class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
                   Input log
                 </div>
                 <p class="text-xs text-slate-400">
-                  Edit or generate a sample, or load a <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> file.
+                  Upload a real <code class="font-mono-code text-slate-300">.log</code> / <code class="font-mono-code text-slate-300">.txt</code> file or paste log content below.
                 </p>
               </div>
 
-              <div class="flex flex-wrap items-end gap-2.5">
-                <div>
-                  <label for="gen-profile" class="block text-[11px] text-slate-400 mb-1">Log Profile</label>
-                  <select
-                    id="gen-profile"
-                    class="rounded-lg bg-canvas border border-borderline text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-cyan-400"
-                  >
-                    <option value="repetitive">01 — Highly Repetitive (Exact + Template)</option>
-                    <option value="mixed" selected>04 — Mixed Realistic Server Log</option>
-                    <option value="template_vars">02 — Multi-Template Changing Variables</option>
-                    <option value="unique">03 — Mostly Unique (0% Dedup Overhead Test)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="gen-lines" class="block text-[11px] text-slate-400 mb-1">Lines</label>
-                  <select
-                    id="gen-lines"
-                    class="rounded-lg bg-canvas border border-borderline text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-cyan-400"
-                  >
-                    <option value="50">50 lines</option>
-                    <option value="300">300 lines</option>
-                    <option value="1000" selected>1,000 lines</option>
-                    <option value="1600">1,600 lines</option>
-                    <option value="3000">3,000 lines</option>
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  id="btn-generate-logs"
-                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
-                >
-                  Generate sample
-                </button>
-
+              <div class="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   id="btn-upload-log"
-                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-cyan-300 border border-cyan-500/30 cursor-pointer transition"
+                  class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer transition"
                 >
                   Upload .log / .txt
                 </button>
                 <input type="file" id="file-upload-log" accept=".log,.txt" hidden />
+              </div>
+            </div>
+
+            <!-- Processing Progress Bar -->
+            <div id="processing-progress-wrap" class="rounded-xl bg-surface border border-borderline px-4 py-3 space-y-1.5" hidden>
+              <div class="flex items-center justify-between text-xs font-mono-code text-slate-300">
+                <span id="processing-progress-label">Ready</span>
+                <span id="processing-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-canvas overflow-hidden">
+                <div id="processing-progress-bar" class="h-full bg-cyan-400 transition-all duration-150" style="width: 0%;"></div>
               </div>
             </div>
 
@@ -161,19 +134,16 @@
                       Raw Input Log Stream
                     </label>
                     <span id="log-input-meta" class="text-[11px] font-mono-code text-slate-400">
-                      236 B • 4 lines • LF
+                      0 B • 0 lines
                     </span>
                   </div>
                   <textarea
                     id="log-input-area"
                     rows="14"
                     spellcheck="false"
+                    placeholder="Paste log lines here or upload a .log / .txt file..."
                     class="w-full rounded-lg bg-canvas border border-borderline p-3 text-xs font-mono-code text-slate-200 leading-relaxed focus:outline-none focus:border-cyan-400 resize-y"
-                  >[10:01:00] ERROR Connection timeout at server 192.168.1.10
-[10:02:00] ERROR Connection timeout at server 192.168.1.11
-[10:03:00] ERROR Connection timeout at server 192.168.1.12
-[10:04:00] ERROR Connection timeout at server 192.168.1.10
-</textarea>
+                  ></textarea>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -321,15 +291,6 @@
                 </button>
                 <button
                   type="button"
-                  id="btn-test-binary-error"
-                  disabled
-                  aria-describedby="binary-error-help"
-                  class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition"
-                >
-                  Test Binary Error
-                </button>
-                <button
-                  type="button"
                   id="btn-upload-ilcde"
                   class="px-3 py-2 rounded-lg text-xs font-semibold bg-elevated hover:bg-slate-700/70 text-cyan-300 border border-cyan-500/30 cursor-pointer transition"
                 >
@@ -345,9 +306,6 @@
                   Download Restored .log
                 </button>
               </div>
-              <p id="binary-error-help" class="w-full text-xs text-slate-400">
-                Tests a one-bit change in a temporary archive copy. The integrity gate rejects it before unpacking; SHA-256 compares source and restored bytes only after integrity checks pass.
-              </p>
             </div>
 
             <!-- Dual Integrity Gates + SHA-256 Proof Cards -->
@@ -585,108 +543,13 @@
           </div>
         </div>
 
-        <!-- ==================== TAB 4: BENCHMARKS & COMPLEXITY ==================== -->
-        <div role="tabpanel" id="panel-complexity" aria-labelledby="tab-complexity" class="is-hidden" hidden>
-          <div class="pt-5 space-y-6">
-
-            <!-- DS Justifications & Time/Space Complexity Table -->
-            <div tabindex="0" role="region" aria-labelledby="complexity-table-caption" class="table-wrapper">
-              <table
-                class="data-table"
-                style="--label-2:'Why Selected'; --label-3:'Insert / Build'; --label-4:'Search / Decomp'; --label-5:'Delete'; --label-6:'Space';"
-              >
-                <caption id="complexity-table-caption">
-                  Data-structure and pipeline complexity
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Structure / Module</th>
-                    <th scope="col">Why Appropriate for ILCDE</th>
-                    <th scope="col">Insert / Compress</th>
-                    <th scope="col">Search / Decompress</th>
-                    <th scope="col">Delete / Inspect</th>
-                    <th scope="col">Space</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">DynamicArray&lt;T&gt;</th>
-                    <td>Contiguous cache-friendly heap storage for entries, templates, param_pool &amp; LZ77 arrays</td>
-                    <td class="font-mono-code">O(1) amort.</td>
-                    <td class="font-mono-code">O(1) index</td>
-                    <td class="font-mono-code">O(1) back / O(n) mid</td>
-                    <td class="font-mono-code">O(n)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">LinkedList&lt;T&gt;</th>
-                    <td>Dynamic separate-chaining buckets inside HashTable; clean node unlink without shifts</td>
-                    <td class="font-mono-code">O(1)</td>
-                    <td class="font-mono-code">O(k) chain</td>
-                    <td class="font-mono-code">O(k) chain</td>
-                    <td class="font-mono-code">O(n)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">HashTable (FNV-1a)</th>
-                    <td>Concrete string -&gt; int map with full key compare so collisions never false-match (FR-05)</td>
-                    <td class="font-mono-code">O(1) avg</td>
-                    <td class="font-mono-code">O(1) avg</td>
-                    <td class="font-mono-code">O(1) avg</td>
-                    <td class="font-mono-code">O(buckets + n)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">Queue&lt;T&gt; (Ring Buffer)</th>
-                    <td>Strict FIFO chronological ingestion from InputHandler into Preprocessor (FR-02)</td>
-                    <td class="font-mono-code">O(1) amort.</td>
-                    <td class="font-mono-code">O(1) front</td>
-                    <td class="font-mono-code">O(1) dequeue</td>
-                    <td class="font-mono-code">O(n)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">Stack&lt;T&gt; (LIFO)</th>
-                    <td>Tracks most recent CRUD operation history in the DSA Operations Explorer</td>
-                    <td class="font-mono-code">O(1) amort.</td>
-                    <td class="font-mono-code">O(1) top</td>
-                    <td class="font-mono-code">O(1) pop</td>
-                    <td class="font-mono-code">O(n)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-cyan-300">merge_sort&lt;T&gt;</th>
-                    <td>Guaranteed worst-case O(T log T) stable frequency ranking of recurring templates</td>
-                    <td class="font-mono-code">—</td>
-                    <td class="font-mono-code">O(T log T) all</td>
-                    <td class="font-mono-code">—</td>
-                    <td class="font-mono-code">O(T) aux</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-emerald-300">Preprocessor + IR</th>
-                    <td>Deterministic character FSM (no regex) + 0x1F sentinels + LEB128 VarInt serialization</td>
-                    <td class="font-mono-code">O(N)</td>
-                    <td class="font-mono-code">O(N)</td>
-                    <td class="font-mono-code">—</td>
-                    <td class="font-mono-code">O(N)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="font-mono-code text-emerald-300">LZ77 + BinaryFormat</th>
-                    <td>32 KB trigram hash chain (cap 64), 8-item flag bitmask &amp; 48-B dual-CRC32 "ILCD" container</td>
-                    <td class="font-mono-code">O(N) typ. (O(N*64))</td>
-                    <td class="font-mono-code">O(N)</td>
-                    <td class="font-mono-code text-emerald-300">O(1) header stats</td>
-                    <td class="font-mono-code">O(N + 32 KB)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-        </div>
-
       </div>
     </div>
 
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-borderline text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
-    <div>ILCDE v1.0.0 • BSCS Semester 3 Data Structures &amp; Algorithms Project</div>
+    <div>ILCDE v2.0.0 • C++17 Log Processing &amp; Compression Engine</div>
     <div class="font-mono-code">Binary Container: "ILCD" v1 (48 B Header + Dual IEEE 802.3 CRC32)</div>
   </footer>
 

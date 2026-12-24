@@ -549,8 +549,40 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `feat: add streaming log processing`
-- Hash: Recorded after commit
+- Hash: `672461b`
 - Next Phase: Phase 4 — GUI Improvements
+
+## Phase 4 — GUI Improvements
+
+- Status: Completed
+- Started: `2026-12-25 00:10:06 +05:00`
+- Completed: `2026-12-25 00:10:53 +05:00`
+
+### Changes
+- Removed synthetic dummy log generator controls (`gen-profile`, `gen-lines`, `btn-generate-logs`) and pre-populated sample text from `web/index.html` and `web/app.js`.
+- Removed the `Test Binary Error` showcase control from the archive inspector view.
+- Removed the **Complexity analysis** tab (`tab-complexity` / `panel-complexity`) from the GUI (complexity analysis lives in `README.md`).
+- Added a clean real-file processing progress bar (`processing-progress-wrap` / `processing-progress-bar`) and empty-input guard on compress.
+- Updated GUI header, title, and footer branding to `ILCDE v2.0.0`.
+
+### Files Changed
+- `web/index.html`
+- `web/app.js`
+- `status.md`
+
+### Verification
+- `node --check web\app.js` → **Exit 0** (no syntax errors).
+
+### Technical Decisions
+- Preserved real `.log`/`.txt` upload, real `.ilcde` archive inspection/verification/download, and template dictionary search/update/delete operations while stripping demo-only artifacts and complexity tables.
+
+### Remaining Issues
+- Browser UI still loads Tailwind from CDN (noted as a preview limitation).
+
+### Git
+- Commit: `refactor: simplify GUI and remove demonstration cases`
+- Hash: Recorded after commit
+- Next Phase: Phase 5 — Algorithm and Performance Optimization
 
 ---
 
