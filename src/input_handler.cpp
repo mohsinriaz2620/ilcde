@@ -148,6 +148,46 @@ void InputHandler::parse_bytes_to_entries(const string& raw_bytes,
 }
 
 /*
+ * Method: InputHandler::count_lines
+ *   Counts logical log entries in O(N) time and O(1) extra space, matching
+ *   the exact CRLF / CR / LF / trailing-line rules of parse_bytes_to_entries.
+ */
+size_t InputHandler::count_lines(const string& raw_bytes) {
+    if (raw_bytes.empty()) {
+        return 0;
+    }
+
+    size_t count = 0;
+    size_t line_start = 0;
+    size_t i = 0;
+    const size_t n = raw_bytes.size();
+
+    while (i < n) {
+        const char ch = raw_bytes[i];
+        if (ch == '\r') {
+            count += 1;
+            if (i + 1 < n && raw_bytes[i + 1] == '\n') {
+                i += 2;
+            } else {
+                i += 1;
+            }
+            line_start = i;
+        } else if (ch == '\n') {
+            count += 1;
+            i += 1;
+            line_start = i;
+        } else {
+            ++i;
+        }
+    }
+
+    if (line_start < n) {
+        count += 1;
+    }
+    return count;
+}
+
+/*
  * Method: InputHandler::read_log_file
  *   High-level helper that checks file extension (when requested), reads
  *   raw bytes from disk, records original size, and parses log entries.

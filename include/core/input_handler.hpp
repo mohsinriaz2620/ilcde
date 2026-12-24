@@ -66,6 +66,13 @@ public:
                                        DynamicArray<RawLogEntry>& out_entries);
 
     /*
+     * Method: count_lines
+     *   Counts the exact number of logical log entries inside raw_bytes
+     *   matching parse_bytes_to_entries without allocating RawLogEntry copies.
+     */
+    static size_t count_lines(const string& raw_bytes);
+
+    /*
      * Method: read_log_file
      *   Validates (optionally) that file_path has a supported extension,
      *   reads raw bytes, stores byte length in out_original_size, and
