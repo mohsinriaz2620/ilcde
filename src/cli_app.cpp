@@ -27,7 +27,10 @@
 #include "core/binary_format.hpp"
 #include "core/deduplicator.hpp"
 #include "core/engine.hpp"
+#include "core/log_record.hpp"
+#include "core/streaming_processor.hpp"
 #include "core/types.hpp"
+#include "core/version.hpp"
 
 using namespace std;
 using namespace ilcde;
@@ -242,14 +245,151 @@ static int handle_verify(int argc, char* argv[]) {
     return 1;
 }
 
+/*
+ * Helper: parse_sort_field_name
+ *   Maps CLI --sort values to LogSortField.
+ */
+static bool parse_sort_field_name(const string& name, LogSortField& out_field) {
+    if (name == "none") { out_field = SORT_NONE; return true; }
+    if (name == "line") { out_field = SORT_LINE_NUMBER; return true; }
+    if (name == "timestamp") { out_field = SORT_TIMESTAMP; return true; }
+    if (name == "severity") { out_field = SORT_SEVERITY; return true; }
+    if (name == "source") { out_field = SORT_SOURCE; return true; }
+    return false;
+}
+
+/*
+ * Helper: handle_analyze
+ *   Executes streaming single-pass log analysis, filtering, sorting, and
+ *   summary statistics reporting on arbitrarily large log files.
+ */
+static int handle_analyze(int argc, char* argv[]) {
+    if (argc < 3) {
+        cerr << "Error: Missing input log path for 'analyze'.\n"
+             << "Usage: ilcde analyze <input.log> [--format F] [--min-severity S] "
+             << "[--query Q] [--source SRC] [--malformed] [--duplicates] "
+             << "[--sort none|line|timestamp|severity|source] [--desc] [--limit N] [--progress]\n";
+        return 1;
+    }
+
+    const string input_path = argv[2];
+    LogParseConfig parse_cfg;
+    LogFilterCriteria filter;
+    StreamOptions stream_opts;
+    LogSortField sort_field = SORT_NONE;
+    bool sort_desc = false;
+    size_t display_limit = 0;
+
+    for (int i = 3; i < argc; ++i) {
+        string flag = argv[i];
+        if (flag == "--format") {
+            if (i + 1 >= argc || !parse_format_name(argv[i + 1], parse_cfg.format)) {
+                cerr << "Error: Invalid value for '--format'. Expected auto|bracketed|iso|syslog|clf|kv|json|plain.\n";
+                return 1;
+            }
+            ++i;
+        } else if (flag == "--min-severity") {
+            if (i + 1 >= argc) {
+                cerr << "Error: '--min-severity' requires a severity level.\n";
+                return 1;
+            }
+            LogSeverity sev = parse_severity_token(argv[i + 1]);
+            if (sev == SEV_UNKNOWN) {
+                cerr << "Error: Invalid severity '" << argv[i + 1] << "'.\n";
+                return 1;
+            }
+            filter.min_severity = sev;
+            ++i;
+        } else if (flag == "--query") {
+            if (i + 1 >= argc) {
+                cerr << "Error: '--query' requires a search string.\n";
+                return 1;
+            }
+            filter.substring_query = argv[i + 1];
+            ++i;
+        } else if (flag == "--source") {
+            if (i + 1 >= argc) {
+                cerr << "Error: '--source' requires a source filter string.\n";
+                return 1;
+            }
+            filter.source_filter = argv[i + 1];
+            ++i;
+        } else if (flag == "--malformed") {
+            filter.only_malformed = true;
+        } else if (flag == "--duplicates") {
+            filter.only_duplicates = true;
+        } else if (flag == "--sort") {
+            if (i + 1 >= argc || !parse_sort_field_name(argv[i + 1], sort_field)) {
+                cerr << "Error: Invalid value for '--sort'. Expected none|line|timestamp|severity|source.\n";
+                return 1;
+            }
+            ++i;
+        } else if (flag == "--desc") {
+            sort_desc = true;
+        } else if (flag == "--limit") {
+            if (i + 1 >= argc || !parse_non_negative_size(argv[i + 1], display_limit)) {
+                cerr << "Error: Invalid value for '--limit'.\n";
+                return 1;
+            }
+            ++i;
+        } else if (flag == "--progress") {
+            stream_opts.print_progress = true;
+        } else {
+            cerr << "Error: Unknown option for 'analyze': " << flag << "\n";
+            return 1;
+        }
+    }
+
+    const bool collect = (display_limit > 0 || sort_field != SORT_NONE);
+    if (collect && display_limit > 0 && sort_field == SORT_NONE) {
+        stream_opts.collect_limit = display_limit;
+    }
+
+    DynamicArray<LogRecord> matched;
+    LogAggregateStats stats;
+    string err;
+    if (!StreamingLogProcessor::analyze_file(input_path,
+                                             parse_cfg,
+                                             filter,
+                                             stream_opts,
+                                             stats,
+                                             err,
+                                             collect ? &matched : nullptr)) {
+        cerr << "Error: " << err << "\n";
+        return 1;
+    }
+
+    stats.print_summary();
+
+    if (collect && !matched.empty()) {
+        if (sort_field != SORT_NONE) {
+            StreamingLogProcessor::sort_records(matched, sort_field, sort_desc);
+        }
+        size_t show = (display_limit > 0 && display_limit < matched.size())
+                          ? display_limit
+                          : matched.size();
+        if (show > 50 && display_limit == 0) {
+            show = 50;
+        }
+        cout << "\nShowing " << show << " of " << matched.size() << " collected records:\n";
+        for (size_t i = 0; i < show; ++i) {
+            matched[i].print_compact();
+        }
+    }
+
+    return 0;
+}
+
 /* -------------------- CLIApp Public Methods -------------------- */
 
 void CLIApp::print_version() {
-    cout << "ILCDE v1.0.0 - Intelligent Log Compression and Deduplication Engine\n";
+    cout << "ILCDE v" << ILCDE_VERSION_STRING
+         << " - Intelligent Log Compression and Deduplication Engine\n";
 }
 
 void CLIApp::print_usage() {
-    cout << "ILCDE v1.0.0 - Intelligent Log Compression and Deduplication Engine\n"
+    cout << "ILCDE v" << ILCDE_VERSION_STRING
+         << " - Intelligent Log Compression and Deduplication Engine\n"
          << "Usage:\n"
          << "  ilcde                       (launch interactive menu-driven UI)\n"
          << "  ilcde menu                  (launch interactive menu-driven UI)\n"
@@ -258,6 +398,9 @@ void CLIApp::print_usage() {
          << "  ilcde stats <input.ilcde>\n"
          << "  ilcde compare <input.log>\n"
          << "  ilcde verify <file_a> <file_b>\n"
+         << "  ilcde analyze <input.log> [--format F] [--min-severity S] [--query Q]\n"
+         << "                            [--source SRC] [--malformed] [--duplicates]\n"
+         << "                            [--sort F] [--desc] [--limit N] [--progress]\n"
          << "  ilcde --version | -v\n"
          << "  ilcde --help | -h\n";
 }
@@ -298,6 +441,9 @@ int CLIApp::run(int argc, char* argv[]) {
     }
     if (cmd == "verify") {
         return handle_verify(argc, argv);
+    }
+    if (cmd == "analyze") {
+        return handle_analyze(argc, argv);
     }
 
     cerr << "Error: Unknown command '" << cmd << "'.\n\n";
