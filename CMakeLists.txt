@@ -76,6 +76,7 @@ endif()
 # -------------------- Tests & Benchmarks --------------------
 if(ILCDE_BUILD_TESTS)
     enable_testing()
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin" "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 
     add_executable(ilcde_tests tests/test_ds.cpp)
     target_link_libraries(ilcde_tests PRIVATE ilcde_core)

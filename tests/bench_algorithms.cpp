@@ -179,7 +179,15 @@ void run_streaming_scale_benchmark() {
 
 int main() {
     cout << "=== ILCDE v2.0.0 Algorithm & Scale Benchmark Suite ===\n";
+#if defined(__clang__)
+    cout << "Compiler: Clang " << __clang_version__ << " (C++17, -O3)\n";
+#elif defined(_MSC_VER)
+    cout << "Compiler: MSVC " << _MSC_VER << " (C++17, -O3)\n";
+#elif defined(__GNUC__)
     cout << "Compiler: GCC " << __VERSION__ << " (C++17, -O3)\n";
+#else
+    cout << "Compiler: unknown (C++17, -O3)\n";
+#endif
     run_sorting_benchmark(50000);
     run_streaming_scale_benchmark();
     return 0;
