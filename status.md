@@ -475,8 +475,44 @@ All deliverables build and run self-contained inside this workspace folder:
 
 ### Git
 - Commit: `docs: document repository analysis and implementation roadmap`
-- Hash: Recorded after commit
+- Hash: `7e1fe93`
 - Next Phase: Phase 2 — Core Architecture Refactoring
+
+## Phase 2 — Core Architecture Refactoring
+
+- Status: Completed
+- Started: `2026-12-25 00:07:26 +05:00`
+- Completed: `2026-12-25 00:08:43 +05:00`
+
+### Changes
+- Added `include/core/version.hpp` centralizing semantic version (`2.0.0`) constants for the core library, CLI, and CMake package.
+- Added `include/core/log_record.hpp` and `src/log_record.cpp` separating structured log record representation, multi-format parsing (Bracketed, ISO-8601, Syslog, Key-Value, JSON Lines, Plain Text), severity classification, multiline continuation detection, configurable parsing rules, filtering criteria, and O(1)-memory running aggregate statistics from the CLI and GUI.
+- Added `InputHandler::count_lines()` (`include/core/input_handler.hpp`, `src/input_handler.cpp`) so Baseline compression counts lines in O(1) extra space without allocating `DynamicArray<RawLogEntry>`.
+- Reduced peak memory lifetime in `CompressionEngine` (`src/engine.cpp`) by releasing `raw_bytes`, `entries`, `stream`, `ir_bytes`, `archive_bytes`, and `compressed_payload` immediately after each stage finishes (preserving 100% `.ilcde` binary compatibility).
+
+### Files Changed
+- `include/core/version.hpp`
+- `include/core/log_record.hpp`
+- `src/log_record.cpp`
+- `include/core/input_handler.hpp`
+- `src/input_handler.cpp`
+- `src/engine.cpp`
+- `status.md`
+
+### Verification
+- Strict compile check passed (`g++ -std=c++17 -O3 -Wall -Wextra -Werror -Iinclude src/log_record.cpp src/input_handler.cpp src/engine.cpp -c` → Exit 0, zero warnings/errors).
+
+### Technical Decisions
+- Followed `AGENTS.md` style rules (concrete non-template classes, flat `namespace ilcde`, deterministic character scanners instead of `std::regex`, `/* ... */` documentation blocks).
+- Used `string().swap(...)` to immediately release heap buffers between compression/decompression stages without changing the `.ilcde` format.
+
+### Remaining Issues
+- Full streaming/bounded-memory file I/O and CLI exposure of analysis/multi-file features are implemented in Phase 3.
+
+### Git
+- Commit: `refactor: separate log processing core from GUI`
+- Hash: Recorded after commit
+- Next Phase: Phase 3 — Advanced Log Processing
 
 ---
 

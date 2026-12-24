@@ -215,24 +215,37 @@ bool CompressionEngine::compress_file_intelligent(const string& input_path,
         }
     } else {
         uint32_t original_crc = BinaryFormat::compute_crc32_str(raw_bytes);
+        uint64_t original_size = (uint64_t)raw_bytes.size();
 
         DynamicArray<RawLogEntry> entries;
         InputHandler::parse_bytes_to_entries(raw_bytes, entries);
+        uint64_t entry_count = (uint64_t)entries.size();
+
+        /* Release raw_bytes early to lower peak memory usage. */
+        string().swap(raw_bytes);
 
         PatternDeduplicator::deduplicate(entries, stream_ref);
+        entries.clear();
 
         string ir_bytes;
         if (!IRSerializer::serialize(stream_ref, ir_bytes, out_error)) {
             return false;
         }
+        uint64_t ir_size = (uint64_t)ir_bytes.size();
+
+        /* Release stream early when caller does not need template details. */
+        if (out_stream == nullptr) {
+            stream_ref.clear();
+        }
 
         string compressed_payload;
         LZ77Engine::compress(ir_bytes, compressed_payload);
+        string().swap(ir_bytes);
 
         if (!BinaryFormat::pack_archive(true,
-                                        (uint64_t)raw_bytes.size(),
-                                        (uint64_t)entries.size(),
-                                        (uint64_t)ir_bytes.size(),
+                                        original_size,
+                                        entry_count,
+                                        ir_size,
                                         original_crc,
                                         compressed_payload,
                                         archive_bytes,
@@ -306,17 +319,17 @@ bool CompressionEngine::compress_file_baseline(const string& input_path,
         }
     } else {
         uint32_t original_crc = BinaryFormat::compute_crc32_str(raw_bytes);
-
-        DynamicArray<RawLogEntry> entries;
-        InputHandler::parse_bytes_to_entries(raw_bytes, entries);
+        uint64_t original_size = (uint64_t)raw_bytes.size();
+        uint64_t entry_count = (uint64_t)InputHandler::count_lines(raw_bytes);
 
         string compressed_payload;
         LZ77Engine::compress(raw_bytes, compressed_payload);
+        string().swap(raw_bytes);
 
         if (!BinaryFormat::pack_archive(false,
-                                        (uint64_t)raw_bytes.size(),
-                                        (uint64_t)entries.size(),
-                                        (uint64_t)raw_bytes.size(),
+                                        original_size,
+                                        entry_count,
+                                        original_size,
                                         original_crc,
                                         compressed_payload,
                                         archive_bytes,
@@ -384,6 +397,8 @@ bool CompressionEngine::decompress_file(const string& archive_path,
     if (!BinaryFormat::unpack_archive(archive_bytes, header, compressed_payload, out_error)) {
         return false;
     }
+    const size_t archive_total_size = archive_bytes.size();
+    string().swap(archive_bytes);
 
     string restored_bytes;
 
@@ -393,16 +408,19 @@ bool CompressionEngine::decompress_file(const string& archive_path,
             if (!LZ77Engine::decompress(compressed_payload, (size_t)header.ir_size, ir_bytes, out_error)) {
                 return false;
             }
+            string().swap(compressed_payload);
 
             DeduplicatedStream stream;
             if (!IRSerializer::deserialize(ir_bytes, stream, out_error)) {
                 return false;
             }
+            string().swap(ir_bytes);
 
             DynamicArray<RawLogEntry> entries;
             if (!PatternDeduplicator::expand_to_entries(stream, entries, out_error)) {
                 return false;
             }
+            stream.clear();
 
             if ((uint64_t)entries.size() != header.entry_count) {
                 out_error = "Corrupted archive: reconstructed entry count does not match header.";
@@ -414,6 +432,7 @@ bool CompressionEngine::decompress_file(const string& archive_path,
             if (!LZ77Engine::decompress(compressed_payload, (size_t)header.original_size, restored_bytes, out_error)) {
                 return false;
             }
+            string().swap(compressed_payload);
         }
     }
 
@@ -439,7 +458,7 @@ bool CompressionEngine::decompress_file(const string& archive_path,
     if (out_stats != nullptr) {
         out_stats->intelligent_mode = header.is_intelligent_mode();
         out_stats->empty_file = header.is_empty_file();
-        out_stats->archive_total_size = archive_bytes.size();
+        out_stats->archive_total_size = archive_total_size;
         out_stats->ir_size = (size_t)header.ir_size;
         out_stats->restored_size = restored_bytes.size();
         out_stats->entry_count = (size_t)header.entry_count;
