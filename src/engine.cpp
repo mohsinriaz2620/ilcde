@@ -232,6 +232,9 @@ bool CompressionEngine::compress_file_intelligent(const string& input_path,
             return false;
         }
         uint64_t ir_size = (uint64_t)ir_bytes.size();
+        const size_t exact_dup_count = stream_ref.exact_dup_count;
+        const size_t unique_templates = stream_ref.templates.size();
+        const size_t template_repeat_count = stream_ref.template_repeat_count;
 
         /* Release stream early when caller does not need template details. */
         if (out_stream == nullptr) {
@@ -253,6 +256,13 @@ bool CompressionEngine::compress_file_intelligent(const string& input_path,
                                         out_error)) {
             return false;
         }
+
+        if (out_stats != nullptr) {
+            out_stats->exact_dup_count = exact_dup_count;
+            out_stats->unique_templates = unique_templates;
+            out_stats->template_repeat_count = template_repeat_count;
+            out_stats->unique_representations = unique_templates;
+        }
     }
 
     if (!InputHandler::write_raw_bytes(output_path, archive_bytes, out_error)) {
@@ -269,10 +279,6 @@ bool CompressionEngine::compress_file_intelligent(const string& input_path,
         out_stats->compressed_payload_size = (size_t)header.compressed_size;
         out_stats->archive_total_size = archive_bytes.size();
         out_stats->total_entries = (size_t)header.entry_count;
-        out_stats->exact_dup_count = stream_ref.exact_dup_count;
-        out_stats->unique_templates = stream_ref.templates.size();
-        out_stats->template_repeat_count = stream_ref.template_repeat_count;
-        out_stats->unique_representations = stream_ref.templates.size();
         out_stats->elapsed_ms = elapsed_ms;
         out_stats->original_crc32 = header.original_crc32;
         out_stats->payload_crc32 = header.payload_crc32;
